@@ -1,3 +1,9 @@
+mongo-fdw (5.6.0-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 5.6.0.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 27 Nov 2026 12:00:00 +0800
+
 mongo-fdw (5.5.3-1PGSTY) unstable; urgency=medium
 
   * Preserve legacy Extended JSON with packaged libbson versions.

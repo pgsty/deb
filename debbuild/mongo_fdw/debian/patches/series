@@ -1,2 +1,1 @@
-mongo_fdw-5.5.3-system-libraries.patch
-mongo_fdw-5.5.3-pg19-compat.patch
+mongo_fdw-5.6.0-system-libraries.patch
