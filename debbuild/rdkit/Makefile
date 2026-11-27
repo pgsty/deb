@@ -54,7 +54,7 @@ setup: check-src
 ifeq ($(PACKAGING_DIR),debian)
 	mkdir -p $(BUILD_DIR)
 	tar -xzf "$(SOURCE_TARBALL)" --strip-components=1 -C $(BUILD_DIR)
-	patch -d $(BUILD_DIR) -p1 --fuzz=0 < patches/rdkit-202609.2-offline.patch
+	patch -d $(BUILD_DIR) -p1 --fuzz=0 < patches/rdkit-202609.3-offline.patch
 	patch -d $(BUILD_DIR) -p1 --fuzz=0 < patches/rdkit-202609.2-pg-config-version.patch
 	cp "$(SOURCE_ENUM)" $(BUILD_DIR)/Code/RDGeneral/enum.h
 	tar -xzf "$(SOURCE_RINGS)" -C $(BUILD_DIR)/External/RingFamilies
