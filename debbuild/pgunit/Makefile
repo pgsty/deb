@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-TARBALL := postgresql-unit-7.10.tar.gz
+TARBALL := postgresql-unit-7.11.tar.gz
 
 # prepare directory
 setup:
