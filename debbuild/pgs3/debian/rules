@@ -2,6 +2,7 @@
 
 SRC_DIR := pgs3
 PKG_NAME := pgs3
+UPSTREAM_VERSION := $(shell dpkg-parsechangelog -S Version | cut -d- -f1)
 PG_VERSIONS := $(shell tr '\n' ' ' < debian/pgversions)
 
 %:
@@ -22,9 +23,8 @@ override_dh_auto_install:
 		SRC_ROOT=target/release/$$DIR_NAME/usr; \
 		test -f $$SRC_ROOT/lib/postgresql/$$PG_VERSION/lib/$(SRC_DIR).so; \
 		test -f $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension/$(SRC_DIR).control; \
-		test -f $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension/$(SRC_DIR)--0.1.1.sql; \
-		test -f $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension/$(SRC_DIR)--0.1.0--0.1.1.sql; \
-		test "$$(find $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension -maxdepth 1 -type f -name '$(SRC_DIR)*.sql' | wc -l)" -eq 2; \
+		test -f $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension/$(SRC_DIR)--$(UPSTREAM_VERSION).sql; \
+		for sql in sql/$(SRC_DIR)--*--*.sql; do test -f $$SRC_ROOT/share/postgresql/$$PG_VERSION/extension/$${sql##*/}; done; \
 		dh_installdirs -p$$FULL_NAME; \
 		mkdir -p $(CURDIR)/debian/$$FULL_NAME/usr/lib/postgresql/$$PG_VERSION/lib; \
 		mkdir -p $(CURDIR)/debian/$$FULL_NAME/usr/share/postgresql/$$PG_VERSION/extension; \

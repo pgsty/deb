@@ -5,9 +5,9 @@ export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
 
 all: move
 
-VERSION := 0.1.1
-TARBALL := pgs3-0.1.1.tar.gz
-TARBALL_SHA256 := 03d5ba5f221167a6ea28a72e1a23bbe21151203e5736542ae5670944b287fcd7
+VERSION := 0.1.2
+TARBALL := pgs3-$(VERSION).tar.gz
+TARBALL_SHA256 := d1801079a89a7588223ef233a57c316841e6c002a70e2afaacbb3f9a25ee1c2f
 SOURCE_TARBALL ?= $(or $(wildcard $(HOME)/ext/src/$(TARBALL)),$(wildcard ../SOURCES/$(TARBALL)))
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -32,7 +32,6 @@ setup: clean-artifacts check-src
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
 	OS_CODENAME=$$(lsb_release -sc 2>/dev/null || (test -f /etc/os-release && . /etc/os-release && echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) || echo unknown); \
 	perl -0pi -e "s/PGSTY\\)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog
-	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pgs3-0.1.1-pgrx-0.20.1.patch
 
 build: packaging
 
