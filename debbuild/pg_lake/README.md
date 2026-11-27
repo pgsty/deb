@@ -1,15 +1,15 @@
-# pg_lake 3.7.1
+# pg_lake 3.7.3
 
-This recipe builds the upstream `pg_lake` 3.7.1 bundle for PostgreSQL 16,
+This recipe builds the upstream `pg_lake` 3.7.3 bundle for PostgreSQL 16,
 17, 18 and 19. The single DEB source produces the eight extensions
 `pg_extension_updater`, `pg_lake`, `pg_extension_base`, `pg_lake_iceberg`,
 `pg_lake_engine`, `pg_map`, `pg_lake_table` and `pg_lake_copy`.
 
 - Upstream: <https://github.com/Snowflake-Labs/pg_lake>
-- Release: <https://github.com/Snowflake-Labs/pg_lake/releases/tag/v3.7.1>
-- Source: `pg_lake-3.7.1.tar.gz`
-- Source SHA-256: `96c63bbc36fdf0101f5e2ad94dd230914239b69963d39acd9eb30a5d0a878254`
-- Upstream commit: `46c3eeef8ef9c59bf0dd8d01ffb0c7a10d266972`
+- Release: <https://github.com/Snowflake-Labs/pg_lake/releases/tag/v3.7.3>
+- Source: `pg_lake-3.7.3.tar.gz`
+- Source SHA-256: `c3ce0b5ed3456d1c2d6e98ce5ed6e585dcc477a216361836e1271d7e5c89d2c3`
+- Upstream commit: `05d2141ffaa311496882e041e3a7357f2f5c0a2f`
 - Packaging patch: `patches/pg_lake-3.7.0-packaging.patch`
 - Patch SHA-256: `73ee6bf08f316a075e926992bc74152da8a4cf258caacf5ceeb30d804b5f1df9`
 
@@ -43,8 +43,8 @@ select those directories when present; otherwise CMake uses the upstream
 pinned repositories. Verify each checkout's commit before building. License
 installation covers both FetchContent's build directories and these overrides.
 
-Upstream 3.7.1 includes the Brotli block-switch fix and its regression test.
-The packaging patch preserves upstream 3.7.1's fail-fast extension-patch staging.
+Upstream 3.7.3 includes the Brotli block-switch fix and its regression test.
+The packaging patch preserves upstream 3.7.3's fail-fast extension-patch staging.
 A checksum stamp prevents overlapping patches from being reapplied on install;
 changed patch inputs require a fresh source extraction.
 
@@ -53,7 +53,7 @@ distinct type name. The pinned httpfs defines a different `S3DeleteBatch`
 layout in the same namespace, which otherwise produces an LTO ODR warning.
 The patch changes no deletion behavior or external API.
 
-Upstream 3.7.1 supports PostgreSQL 16–19 and rejects PG15 in
+Upstream 3.7.3 supports PostgreSQL 16–19 and rejects PG15 in
 `pg_extension_base`. Its CI explicitly covers 16, 17, 18 and 19; the PG19
 `<limits.h>` compatibility fix is already upstream. No local PostgreSQL API
 patch is needed. The recipe defaults to that same 16–19 subset.

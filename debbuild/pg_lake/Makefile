@@ -1,6 +1,6 @@
 all: move
 
-VERSION := 3.7.1
+VERSION := 3.7.3
 TARBALL := pg_lake-$(VERSION).tar.gz
 BUILD_DIR := build
 PG_VERSIONS := 16 17 18 19
