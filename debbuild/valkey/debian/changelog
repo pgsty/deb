@@ -1,3 +1,9 @@
+valkey (9.2.1-1PGSTY~@RELEASE@) unstable; urgency=medium
+
+  * Update to upstream 9.2.1.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 27 Nov 2026 12:00:00 +0800
+
 valkey (9.2.0-1PGSTY~@RELEASE@) unstable; urgency=medium
 
   * Update to upstream 9.2.0.
