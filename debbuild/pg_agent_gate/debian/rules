@@ -28,6 +28,5 @@ override_dh_auto_install:
 	    cp sql/pg_agent_gate--*.sql debian/$$PKG/usr/share/postgresql/$$PG_VERSION/extension/; \
 	done
 
-ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
+# Keep Rust DWARF intact for dh_strip to split into dbgsym packages.
 override_dh_dwz:
-endif

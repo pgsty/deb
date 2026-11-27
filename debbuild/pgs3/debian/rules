@@ -36,6 +36,5 @@ override_dh_auto_install:
 override_dh_installdocs:
 	dh_installdocs --all README.md docs/guc.md docs/known-limitations.md docs/operations.md
 
-ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
+# Keep Rust DWARF intact for dh_strip to split into dbgsym packages.
 override_dh_dwz:
-endif
