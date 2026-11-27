@@ -7,7 +7,7 @@ all: setup build move
 
 .NOTPARALLEL:
 
-VERSION := 1.28.0
+VERSION := 1.29.0
 TARBALL := timescaledb-toolkit-$(VERSION).tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
@@ -15,7 +15,7 @@ PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 PG_VERSIONS := 16 17 18 19
 PGRX_VERSION := 0.20.1
 CRATE_DIR := extension
-SOURCE_PATCH := patches/timescaledb-toolkit-1.28.0-pgrx-0.20.1.patch
+SOURCE_PATCH := patches/timescaledb-toolkit-1.29.0-pgrx-0.20.1.patch
 
 check-src:
 	@test -f "$(SOURCE_TARBALL)" || (echo "missing $(SOURCE_TARBALL), run pig build get first; if needed, copy $(TARBALL) into ../SOURCES"; exit 1)
