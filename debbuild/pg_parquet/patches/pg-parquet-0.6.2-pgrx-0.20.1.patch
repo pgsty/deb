@@ -1436,6 +1436,15 @@
              relation_form.reltuples as f64,
 --- a/src/pgrx_utils.rs
 +++ b/src/pgrx_utils.rs
+@@ -35,7 +35,7 @@
+     };
+ 
+     let mut attributes = vec![];
+-    let mut attributes_set = HashSet::<&str>::new();
++    let mut attributes_set = HashSet::<String>::new();
+ 
+     for i in 0..tupdesc.len() {
+         let attribute = tupdesc.get(i).expect("failed to get attribute");
 @@ -43,7 +43,7 @@
              continue;
          }
@@ -1445,6 +1454,15 @@
              continue;
          }
  
+@@ -52,7 +52,7 @@
+         if attributes_set.contains(name) {
+             panic!("duplicate attribute \"{name}\" is not allowed in parquet schema");
+         }
+-        attributes_set.insert(name);
++        attributes_set.insert(name.to_owned());
+ 
+         // a domain attribute is collected as its base type, so that every conversion below
+         // dispatches on the type the value is written and read as rather than ending in the
 @@ -106,7 +106,7 @@
  }
  
@@ -1467,45 +1485,3 @@
  
          if len < 2 {
              return None;
---- a/src/parquet_copy_hook/copy_to.rs
-+++ b/src/parquet_copy_hook/copy_to.rs
-@@ -129,6 +129,8 @@
-         raw_query.stmt = select_stmt.into_pg() as _;
-     } else {
-         raw_query.stmt = copy_stmt.query;
-+    } else {
-+        raw_query.stmt = copy_stmt.query;
-     }
- 
-     raw_query
---- a/src/pgrx_utils.rs
-+++ b/src/pgrx_utils.rs
-@@ -35,7 +35,7 @@
-     };
- 
-     let mut attributes = vec![];
--    let mut attributes_set = HashSet::<&str>::new();
-+    let mut attributes_set = HashSet::<String>::new();
- 
-     for i in 0..tupdesc.len() {
-         let attribute = tupdesc.get(i).expect("failed to get attribute");
-@@ -52,7 +52,7 @@
-         if attributes_set.contains(name) {
-             panic!("duplicate attribute \"{name}\" is not allowed in parquet schema");
-         }
--        attributes_set.insert(name);
-+        attributes_set.insert(name.to_owned());
- 
-         // a domain attribute is collected as its base type, so that every conversion below
-         // dispatches on the type the value is written and read as rather than ending in the
---- a/src/parquet_copy_hook/copy_to.rs
-+++ b/src/parquet_copy_hook/copy_to.rs
-@@ -129,8 +129,6 @@
-         raw_query.stmt = select_stmt.into_pg() as _;
-     } else {
-         raw_query.stmt = copy_stmt.query;
--    } else {
--        raw_query.stmt = copy_stmt.query;
-     }
- 
-     raw_query

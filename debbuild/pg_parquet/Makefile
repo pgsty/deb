@@ -5,7 +5,7 @@ export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
 
 all: setup build move
 
-TARBALL := pg_parquet-v0.6.1.tar.gz
+TARBALL := pg_parquet-v0.6.2.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -14,7 +14,7 @@ PG_VERSIONS ?= 15 16 17 18 19
 PGRX_INIT_ARGS := $(foreach v,$(PG_VERSIONS),--pg$(v)=/usr/lib/postgresql/$(v)/bin/pg_config)
 CARGO_NET_GIT_FETCH_WITH_CLI ?= true
 LOCK_SNAPSHOT := $(CURDIR)/$(BUILD_DIR)/.Cargo.lock.before
-LOCK_EXPECTED := a1944e771f092479f581fea23d1377a174d83f1e941abcecfc48ce5f4b75ec2f
+LOCK_EXPECTED := 526b8bc4aaac9868cef71eca5ca3ba21e1ea861a4fc4f975c5ca10f14c42b9e6
 LIBCLANG_PATH ?= $(lastword $(sort $(wildcard /usr/lib/llvm-*/lib)))
 export LIBCLANG_PATH
 
@@ -26,7 +26,7 @@ setup:
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	find $(BUILD_DIR) \( -name '._*' -o -name '.DS_Store' \) -delete
-	patch --batch --fuzz=0 -d $(BUILD_DIR) -p1 < patches/pg-parquet-0.6.1-pgrx-0.20.1.patch
+	patch --batch --fuzz=0 -d $(BUILD_DIR) -p1 < patches/pg-parquet-0.6.2-pgrx-0.20.1.patch
 	cd $(BUILD_DIR) && echo "$(LOCK_EXPECTED)  Cargo.lock" | sha256sum -c -
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
