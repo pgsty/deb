@@ -16,7 +16,7 @@ ORIG_FILE := rdkit_202303.3.orig.tar.xz
 DEBIAN_FILE := rdkit_202303.3-3.pgdg22.04+1.debian.tar.xz
 PACKAGING_DIR := debian-legacy
 else ifneq ($(filter $(SUITE),trixie noble resolute),)
-TARBALL := rdkit-Release_2026_09_2.tar.gz
+TARBALL := rdkit-Release_2026_09_3.tar.gz
 PACKAGING_DIR := debian
 else
 DSC_FILE := unsupported

@@ -77,5 +77,5 @@ Description: RDKit cartridge for PostgreSQL PGVERSION
  RDKit adds cheminformatics data types, operators, and functions to
  PostgreSQL.
  .
- This package is built together with matching RDKit 2026.09.1 runtime,
+ This package is built together with matching RDKit runtime,
  Python bindings, data, and development files using distribution Boost.
