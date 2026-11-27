@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-TARBALL := pg-uint128-1.3.0.tar.gz
+TARBALL := pg-uint128-1.4.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
@@ -16,7 +16,6 @@ setup: check-src
 	tar -C build --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	pg_buildext updatecontrol
 	rm -rf build/debian; cp -r debian build/debian
-	patch -d build -p1 --fuzz=0 < patches/pg_uint128-1.3.0-pg19-int8-datum.patch
 	OS_CODENAME=$(shell lsb_release -sc); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" build/debian/changelog
 
