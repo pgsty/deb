@@ -3,8 +3,8 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: move
 
-TARBALL := hdfs_fdw-2.3.3.tar.gz
-TARBALL_SHA256 := c693492ab46a510c27ec05d565b1b0577b2904b606ba922b148201e762dcc754
+TARBALL := hdfs_fdw-2.4.0.tar.gz
+TARBALL_SHA256 := eea6ac2321bd21d58092213039f46964133658f7ffe9d5c27a4690251e4d8992
 SOURCE_TARBALL ?= $(or $(wildcard $(HOME)/ext/src/$(TARBALL)),$(wildcard ../SOURCES/$(TARBALL)))
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg

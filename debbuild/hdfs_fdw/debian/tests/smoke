@@ -6,8 +6,16 @@ for version in $(cat debian/pgversions); do
 SET hdfs_fdw.jvmpath = '/usr/lib/jvm/default-java/lib/server';
 SET hdfs_fdw.classpath = '/usr/share/java/postgresql-$version-hdfs-fdw/HiveJdbcClient-1.0.jar';
 CREATE EXTENSION hdfs_fdw;
-SELECT hdfs_fdw_version() = 20303;
 CREATE SERVER hdfs_smoke FOREIGN DATA WRAPPER hdfs_fdw OPTIONS (host '127.0.0.1');
-SELECT count(*) = 1 FROM pg_foreign_server WHERE srvname = 'hdfs_smoke';
+DO \$checks\$
+BEGIN
+    IF hdfs_fdw_version() IS DISTINCT FROM 20400 THEN
+        RAISE EXCEPTION 'unexpected hdfs_fdw version %', hdfs_fdw_version();
+    END IF;
+    IF NOT EXISTS (SELECT FROM pg_foreign_server WHERE srvname = 'hdfs_smoke') THEN
+        RAISE EXCEPTION 'hdfs_smoke server is missing';
+    END IF;
+END
+\$checks\$;
 SQL
 done
