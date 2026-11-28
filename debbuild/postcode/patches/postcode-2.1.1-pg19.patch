@@ -1,0 +1,25 @@
+PostgreSQL 19 headers require C11 static assertions and an explicit
+header for BOOLOID. The server now reports an ambiguous call using
+separate DETAIL and HINT fields.
+
+--- a/Makefile
++++ b/Makefile
+@@ -11,3 +11,3 @@
+ REGRESS_OPTS = --load-extension=$(EXTENSION)
+-PG_CPPFLAGS  = -std=c99 -Wall -DEXTVERSION=$(EXTVERSION) -DTRUE=true -DFALSE=false
++PG_CPPFLAGS  = -std=c11 -Wall -DEXTVERSION=$(EXTVERSION) -DTRUE=true -DFALSE=false
+
+--- a/postcode.c
++++ b/postcode.c
+@@ -16,2 +16,3 @@
+ #include <nodes/supportnodes.h> // SupportRequestSimplify
++#include <catalog/pg_type_d.h>  // BOOLOID
+ #include <catalog/namespace.h>  // OpernameGetOprid()
+--- a/expected/parts.out
++++ b/expected/parts.out
+@@ -246,3 +246,4 @@
+                ^
+-HINT:  Could not choose a best candidate function. You might need to add explicit type casts.
++DETAIL:  Could not choose a best candidate function.
++HINT:  You might need to add explicit type casts.
+ SELECT part('SW1A 1AA'::postcode, 'area'), part('GB-SW1A 1AA'::postal_code, 'area');

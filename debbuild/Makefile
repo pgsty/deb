@@ -504,6 +504,10 @@ pg_xenophile:
 iban:
 	$(MAKE) -C iban
 
+.PHONY: postcode
+postcode:
+	$(MAKE) -C postcode
+
 pg_currency:
 	cd pg_currency && make
 

@@ -1,0 +1,15 @@
+Source: postcode
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/John-Cameron-Burns/pg-postcode
+
+Package: postgresql-PGVERSION-postcode
+Architecture: any
+Depends: ${postgresql:Depends}, ${misc:Depends}, ${shlibs:Depends}
+Description: UK and international postal code types for PostgreSQL
+ postcode provides a compact UK postcode type and a country-qualified
+ postal_code type with validation, normalization and indexed prefix searches.
