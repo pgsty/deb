@@ -1,0 +1,16 @@
+Source: pg-plan-guard
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Manuelreyesbravo/pg_plan_guard
+
+Package: postgresql-PGVERSION-pg-plan-guard
+Architecture: all
+Depends: ${postgresql:Depends}, ${misc:Depends}
+Suggests: postgresql-PGVERSION-pg-living-assertions (>= 0.5.6)
+Description: Track drift from approved PostgreSQL query plans
+ pg_plan_guard captures and verifies query plan baselines using the
+ PostgreSQL 19 pg_plan_advice module. It records changes in a drift log.

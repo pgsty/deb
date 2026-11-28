@@ -1,0 +1,5 @@
+pg-plan-guard (1.1.12-1PGSTY) unstable; urgency=medium
+
+  * Package upstream 1.1.12.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 28 Nov 2026 12:00:00 +0800

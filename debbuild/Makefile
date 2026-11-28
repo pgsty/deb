@@ -403,6 +403,10 @@ pg_ttl_index:
 index_advisor:
 	cd index_advisor && make
 
+.PHONY: pg_plan_guard
+pg_plan_guard:
+	$(MAKE) -C pg_plan_guard
+
 pg_plan_filter:
 	cd pg_plan_filter && make
 
