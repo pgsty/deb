@@ -500,6 +500,10 @@ pg_country:
 pg_xenophile:
 	cd pg_xenophile && make
 
+.PHONY: iban
+iban:
+	$(MAKE) -C iban
+
 pg_currency:
 	cd pg_currency && make
 

@@ -1,0 +1,16 @@
+Source: iban
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS, g++
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/yorickdewid/PostgreSQL-IBAN
+
+Package: postgresql-PGVERSION-iban
+Architecture: any
+Depends: ${postgresql:Depends}, ${misc:Depends}, ${shlibs:Depends}
+Description: International Bank Account Number data type for PostgreSQL
+ The iban type normalizes and validates International Bank Account Numbers.
+ It checks country-specific formats and check digits and supports B-tree and
+ hash indexes.
