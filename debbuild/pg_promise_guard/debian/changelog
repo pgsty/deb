@@ -1,0 +1,5 @@
+pg-promise-guard (0.2.11-1PGSTY) unstable; urgency=medium
+
+  * Package upstream 0.2.11.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 28 Nov 2026 12:00:00 +0800

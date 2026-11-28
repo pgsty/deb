@@ -1326,6 +1326,10 @@ macavity:
 pgq_node:
 	$(MAKE) -C pgq_node
 
+.PHONY: pg_promise_guard
+pg_promise_guard:
+	$(MAKE) -C pg_promise_guard
+
 pg_living_assertions:
 	cd pg_living_assertions && $(MAKE)
 

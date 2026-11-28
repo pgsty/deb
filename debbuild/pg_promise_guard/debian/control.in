@@ -1,0 +1,17 @@
+Source: pg-promise-guard
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Manuelreyesbravo/pg_promise_guard
+
+Package: postgresql-PGVERSION-pg-promise-guard
+Architecture: all
+Depends: ${postgresql:Depends}, ${misc:Depends}
+Suggests: postgresql-PGVERSION-pg-living-assertions (>= 0.5.6)
+Description: Find PostgreSQL constraints, indexes and triggers that are no longer enforced
+ pg_promise_guard reads the PostgreSQL catalogs to find invalid indexes,
+ unvalidated constraints, disabled triggers and gaps in row-level security.
+ The optional watch() function records scans with pg_living_assertions.
