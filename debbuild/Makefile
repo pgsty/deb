@@ -1314,6 +1314,10 @@ pg_circuit:
 macavity:
 	cd macavity && $(MAKE)
 
+.PHONY: pgq_node
+pgq_node:
+	$(MAKE) -C pgq_node
+
 pg_living_assertions:
 	cd pg_living_assertions && $(MAKE)
 

@@ -1,0 +1,15 @@
+Source: pgq-node
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS, python3
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgq/pgq-node
+
+Package: postgresql-PGVERSION-pgq-node
+Architecture: all
+Depends: ${postgresql:Depends}, ${misc:Depends}, postgresql-PGVERSION-pgq3
+Description: Cascaded queue coordination for PgQ
+ pgq_node registers nodes, subscribers and consumers for cascaded PgQ queues
+ and tracks their watermarks.
