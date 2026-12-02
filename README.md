@@ -2,9 +2,10 @@
 
 Extension build scripts for PostgreSQL 15–19 on Debian 12/13 and Ubuntu 22.04/24.04/26.04.
 
-- [Pigsty PGSQL Repo](https://pgext.cloud/repo/pgsql)
-- [DEB Change Log](https://pgext.cloud/release/deb)
+- [Pigsty PGSQL Repo](https://ext.pgsty.com/repo/pgsql/)
+- [DEB Change Log](https://ext.pgsty.com/release/deb/)
 
+Update `deb.md` and `deb.zh.md` together in `~/pgsty/pgext.cloud/content/release/` for each repository release batch. Record individual package revisions in the recipe's `debian/changelog`.
 
 ## Current build scope
 
@@ -26,7 +27,7 @@ necessity, scope, validation limits and the per-extension commits.
 
 ## Use with pig
 
-You can build extension DEBs with [pig](https://pgext.cloud/pig).
+You can build extension DEBs with [pig](https://pig.pgsty.com/).
 
 ```bash
 curl https://repo.pigsty.cc/pig | bash -s 0.9.1
