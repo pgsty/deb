@@ -1,3 +1,9 @@
+pg-cardano (1.2.1-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 1.2.1 with native pgrx 0.20.1 support.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 30 Nov 2026 17:30:00 +0800
+
 pg-cardano (1.2.0-4PGSTY) unstable; urgency=medium
 
   * Rebuild for PostgreSQL 15 through 19 with pgrx 0.20.1.
