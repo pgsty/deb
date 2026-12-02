@@ -1,3 +1,9 @@
+orafce (4.17.3-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 4.17.3.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 30 Nov 2026 17:30:00 +0800
+
 orafce (4.17.2-1PGSTY) unstable; urgency=medium
 
   * Package upstream 4.17.2 for PostgreSQL 15 through 19.

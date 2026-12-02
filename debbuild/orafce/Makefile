@@ -1,8 +1,8 @@
 all: move
 
-# Source: https://codeload.github.com/orafce/orafce/tar.gz/refs/tags/VERSION_4_17_2
-# SHA256: 0578c82efbe4e088fd0fe5680122e8743d710b0b97a57e05000fa5c437ba5500
-TARBALL := orafce-4.17.2.tar.gz
+# Source: https://codeload.github.com/orafce/orafce/tar.gz/refs/tags/VERSION_4_17_3
+# SHA256: d1df724c6bf2cc1da158c0d6795ea479e6232aee88f74b9c202133a047c336d1
+TARBALL := orafce-4.17.3.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
