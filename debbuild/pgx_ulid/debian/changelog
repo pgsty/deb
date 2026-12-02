@@ -1,3 +1,10 @@
+pgx-ulid (0.3.0-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 0.3.0 with native pgrx 0.20.1 support.
+  * Align the root crate version in the upstream lockfile.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 30 Nov 2026 17:30:00 +0800
+
 pgx-ulid (0.2.3-4PGSTY) unstable; urgency=medium
 
   * Rebuild for PostgreSQL 15 through 19 with pgrx 0.20.1.
