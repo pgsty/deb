@@ -1,5 +1,11 @@
 ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
 
+  * Rebuild the bundled PGroonga against Groonga 16.1.8.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 01 Dec 2026 19:17:00 +0800
+
+ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-1PGSTY) unstable; urgency=medium
+
   * Match the verified IvorySQL 5.6 payload with 31 upstream source projects.
   * Add eight projects and update PGroonga and pgvector, retaining GIS versions.
   * Preserve native and Rust debug information and install only upstream SQL.
