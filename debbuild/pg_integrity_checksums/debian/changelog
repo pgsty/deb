@@ -1,3 +1,9 @@
+pg-integrity-checksums (2.9.2-2PGSTY) unstable; urgency=medium
+
+  * Correct the project license and document the bundled xxHash license.
+
+ -- Ruohang Feng <rh@vonng.com>  Thu, 26 Nov 2026 13:00:00 +0800
+
 pg-integrity-checksums (2.9.2-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 2.9.2.
