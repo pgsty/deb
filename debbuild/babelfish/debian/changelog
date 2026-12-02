@@ -1,4 +1,4 @@
-babelfish-@PG_MAJOR@ (@DEB_VERSION@) unstable; urgency=medium
+babelfish-@PG_MAJOR@ (@DEB_VERSION@~@CODENAME@) unstable; urgency=medium
 
   * Bundle Babelfish PG @PG_VERSION@ kernel and @BBF_VERSION@ core extensions.
   * Refresh the PostgreSQL 17.11 and 18.6 source bases.

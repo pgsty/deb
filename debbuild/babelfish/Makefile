@@ -3,7 +3,12 @@ all: setup build move
 PG_MAJOR ?= 17
 PG_VERSION ?= 17.11
 BBF_VERSION ?= 5.7.0
+ifeq ($(PG_MAJOR),18)
+DEB_VERSION ?= $(BBF_VERSION)-2PGSTY
+TDS_TLS_PATCH := babelfish-6.2.0-pg18-tds-tls.patch
+else
 DEB_VERSION ?= $(BBF_VERSION)-1PGSTY
+endif
 TARBALL := babelfish-$(PG_MAJOR)-$(PG_VERSION)-$(BBF_VERSION).tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
@@ -27,13 +32,19 @@ setup: check-src
 		cp -a $(BUILD_DIR)/babelfish_extensions/contrib/$$ext $(BUILD_DIR)/buildsrc/contrib/; \
 	done
 	rm -rf $(BUILD_DIR)/buildsrc/debian; cp -r debian $(BUILD_DIR)/buildsrc/debian
+ifeq ($(PG_MAJOR),18)
+	cp pg18/$(TDS_TLS_PATCH) $(BUILD_DIR)/buildsrc/debian/patches/
+	echo $(TDS_TLS_PATCH) >> $(BUILD_DIR)/buildsrc/debian/patches/series
+	(cat pg18/changelog && echo && sed 's/@DEB_VERSION@/6.2.0-1PGSTY/' debian/changelog) \
+		> $(BUILD_DIR)/buildsrc/debian/changelog
+endif
 	OS_CODENAME=$$(lsb_release -sc 2>/dev/null || true); \
 	if [ -z "$$OS_CODENAME" ] && [ -r /etc/os-release ]; then \
 		. /etc/os-release; \
 		OS_CODENAME=$${VERSION_CODENAME:-$${UBUNTU_CODENAME:-}}; \
 	fi; \
 	OS_CODENAME=$${OS_CODENAME:-unknown}; \
-	perl -pi -e "s/\\@PG_MAJOR\\@/$(PG_MAJOR)/g; s/\\@PG_VERSION\\@/$(PG_VERSION)/g; s/\\@BBF_VERSION\\@/$(BBF_VERSION)/g; s/\\@DEB_VERSION\\@/$(DEB_VERSION)~$${OS_CODENAME}/g" \
+	perl -pi -e "s/\\@PG_MAJOR\\@/$(PG_MAJOR)/g; s/\\@PG_VERSION\\@/$(PG_VERSION)/g; s/\\@BBF_VERSION\\@/$(BBF_VERSION)/g; s/\\@DEB_VERSION\\@/$(DEB_VERSION)/g; s/\\@CODENAME\\@/$${OS_CODENAME}/g" \
 		$(BUILD_DIR)/buildsrc/debian/control \
 		$(BUILD_DIR)/buildsrc/debian/changelog \
 		$(BUILD_DIR)/buildsrc/debian/install \

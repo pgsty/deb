@@ -1,0 +1,6 @@
+babelfish-18 (@DEB_VERSION@~@CODENAME@) unstable; urgency=medium
+
+  * Backport upstream #5091 so TDS accepts the default PostgreSQL 18 TLS
+    groups and cipher suites.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 28 Nov 2026 00:00:00 +0000
