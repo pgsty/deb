@@ -1,3 +1,9 @@
+pgroonga (4.1.0-2PGSTY) unstable; urgency=medium
+
+  * Rebuild against Groonga 16.1.8.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 01 Dec 2026 19:17:00 +0800
+
 pgroonga (4.1.0-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 4.1.0.
