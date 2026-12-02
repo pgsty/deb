@@ -30,6 +30,5 @@ override_dh_auto_install:
 	    cp target/release/$$DIR_NAME/usr/share/postgresql/$$PG_VERSION/extension/* $(CURDIR)/debian/$$FULL_NAME/usr/share/postgresql/$$PG_VERSION/extension/; \
 	done
 
-ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
+# Preserve Rust DWARF sections unsupported by dwz. dh_strip creates the dbgsym package.
 override_dh_dwz:
-endif
