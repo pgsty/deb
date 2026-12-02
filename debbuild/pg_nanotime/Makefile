@@ -1,8 +1,7 @@
 all: move
 
-# Source: https://api.github.com/repos/bunko666-cloud/pg_nanotime/tarball/v0.3.0
-# Normalize the official tag archive root to pg_nanotime-0.3.0 with GNU tar.
-TARBALL := pg_nanotime-0.3.0.tar.gz
+# Source: https://api.github.com/repos/bunko666-cloud/pg_nanotime/tarball/v0.4.0
+TARBALL := pg_nanotime-0.4.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -18,7 +17,6 @@ setup: check-src
 	rm -rf $(BUILD_DIR)/debian
 	cp -r debian $(BUILD_DIR)/debian
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
-	patch -d $(BUILD_DIR) -p1 --fuzz=0 < patches/pg_nanotime-0.3.0-pg19-tuple-header.patch
 	OS_CODENAME=$$(lsb_release -sc); \
 		sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog
 
