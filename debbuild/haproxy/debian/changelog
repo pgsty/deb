@@ -1,3 +1,11 @@
+haproxy (3.4.9-1PGSTY) unstable; urgency=medium
+
+  * Update to HAProxy 3.4.9, fixing an HTTP/3 worker crash and HTTP/2
+    backend connection leaks.
+  * Honor debhelper's parallel build setting when compiling HAProxy.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 02 Dec 2026 20:00:00 +0800
+
 haproxy (3.4.8-1PGSTY) unstable; urgency=medium
 
   * Update to upstream maintenance release 3.4.8.

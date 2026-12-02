@@ -1,16 +1,16 @@
 # HAProxy
 
-This recipe builds HAProxy 3.4.8 from the official upstream tarball with one
+This recipe builds HAProxy 3.4.9 from the official upstream tarball with one
 portable Debian packaging overlay.
 
 The overlay tracks Debian's `3.4.2-1` packaging where it is portable across the
-supported builders and is refreshed for HAProxy 3.4.8.
+supported builders and is refreshed for HAProxy 3.4.9.
 
 ## Shared downstream assets
 
 Since `3.4.3-2PIGSTY` this recipe and the Pigsty RPM spec consume the very same
 versioned `haproxy-utils` archive. For this update that archive is
-`haproxy-utils-3.4.8.tar.gz`. The `Makefile` unpacks it into `utils/`
+`haproxy-utils-3.4.9.tar.gz`. The `Makefile` unpacks it into `utils/`
 in the build tree and `debian/rules` installs from there, so there is exactly
 one source of truth for:
 
@@ -30,9 +30,8 @@ has collapsed to a single Debian specific change
 flags out of the reproducible `haproxy -vv` banner).
 
 The shipped unit is a downstream file rather than something generated at build
-time. Both recipes verify the upstream template it was derived from against a
-fixed SHA-256, so an upstream revision fails the build instead of silently
-diverging.
+time. The DEB build checks the upstream template against a fixed SHA-256
+before installing the shared unit.
 
 ## Supported builders
 
@@ -40,15 +39,18 @@ diverging.
 - Ubuntu 22.04 / 24.04 / 26.04 (`u22`, `u22a`, `u24`, `u24a`, `u26`, `u26a`)
 
 The package version is suffixed with the builder codename, for example
-`3.4.8-1PGSTY~bookworm` or `3.4.8-1PGSTY~noble`.
+`3.4.9-1PGSTY~bookworm` or `3.4.9-1PGSTY~noble`.
 
 ## Build features
 
 The build enables OpenSSL, PCRE2 JIT, Lua, SLZ, QUIC and the Prometheus
-exporter (`USE_PROMEX=1`). It uses OpenSSL's native QUIC API on 3.5.2 and newer
-and the HAProxy compatibility layer on older targets. OpenTracing is
-intentionally omitted: it is deprecated upstream and its development package
-is not available across the full supported distribution matrix.
+exporter (`USE_PROMEX=1`). The build selects native QUIC with OpenSSL 3.5.2
+or newer. If `haproxy -vv` reports `+QUIC_OPENSSL_COMPAT`, add
+`limited-quic` to the `global` section before enabling a QUIC listener.
+This mode supports HTTP/3 with 0-RTT disabled.
+
+OpenTracing is deprecated upstream. Its development package is available
+on only part of the supported distribution matrix, so this build omits it.
 
 The package links against the system allocator. jemalloc is a supported
 upstream option and measurably lowers CPU use on connection churn heavy
@@ -81,7 +83,7 @@ and Ubuntu releases, and because they have no Enterprise Linux equivalent:
   guarded by `getent` so it behaves the same from Debian 11 onwards
 - the compatibility SysV init script
 - the `vim-haproxy` addon, following the Debian vim policy
-- HTML documentation built with the packaged dconv adaptations
+- upstream text documentation and manual pages
 - `/etc/haproxy/errors`, kept alongside the shared `/usr/share/haproxy` so that
   existing Debian configurations keep resolving
 
@@ -93,33 +95,30 @@ path on every supported target.
 
 ```bash
 cd ~/debbuild
-pig build get -f haproxy-3.4.8.tar.gz haproxy-utils-3.4.8.tar.gz haproxy_3.4.2-1~bpo13+1.debian.tar.xz
+pig build get -f haproxy-3.4.9.tar.gz haproxy-utils-3.4.9.tar.gz
 make haproxy
 ```
 
 Use `-f` only after the public source mirror has been synchronized and
 verified. If a mirror input is missing, copy only that archive into
-`~/debbuild/SOURCES/` before building. The documentation converter is extracted
-from the fixed Debian packaging archive, whose SHA-256 is checked before
-unpacking. `dconv.patch` retains the local documentation adaptations; the
-converter sources and image assets are kept outside this recipe repository.
+`~/debbuild/SOURCES/` before building.
 
 ## Regenerating the shared archive
 
 The archive is generated from a staging directory named `haproxy-utils` with
 GNU tar and gzip. File order, ownership, timestamps, archive format, and gzip
-header are fixed. For 3.4.8 the exact command is:
+header are fixed. For 3.4.9 the exact command is:
 
 ```bash
 COPYFILE_DISABLE=1 TZ=UTC gtar \
   --sort=name --owner=0 --group=0 --numeric-owner \
   --mtime='2026-08-31 00:00:00 UTC' --format=gnu \
   --no-xattrs --no-acls -cf - haproxy-utils | \
-  gzip -n -9 > haproxy-utils-3.4.8.tar.gz
+  gzip -n -9 > haproxy-utils-3.4.9.tar.gz
 ```
 
 Running the command twice must produce SHA-256
 `fc929e99ef9441b3b054051d59b1b8eb02e65f29bb7563bdba9afa3583149f1d`.
-The 3.4.8 upstream systemd template is byte-identical to 3.4.3, so the shared
+The 3.4.9 upstream systemd template is byte-identical to 3.4.3, so the shared
 downstream files and deterministic archive bytes are unchanged; only the
 versioned filename advances.

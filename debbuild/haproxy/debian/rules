@@ -67,7 +67,7 @@ override_dh_auto_configure:
 	install -m 0644 utils/haproxy.tmpfiles debian/haproxy.tmpfile
 
 override_dh_auto_build-arch:
-	make $(MAKEARGS) EXTRA="$(USER_TOOLS)"
+	dh_auto_build -- $(MAKEARGS) EXTRA="$(USER_TOOLS)"
 
 override_dh_auto_build-indep:
 	# Architecture-independent files are shipped directly from upstream.
