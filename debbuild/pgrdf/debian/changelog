@@ -1,3 +1,15 @@
+pgrdf (0.6.44-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 0.6.44.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 01 Dec 2026 19:14:00 +0800
+
+pgrdf (0.6.43-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 0.6.43 with native pgrx 0.20.1 support.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 30 Nov 2026 17:30:00 +0800
+
 pgrdf (0.6.41-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 0.6.41.

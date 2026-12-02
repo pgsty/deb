@@ -1,0 +1,15 @@
+--- a/src/storage/partition.rs
++++ b/src/storage/partition.rs
+@@ -400,7 +400,11 @@
+         if tup.is_null() {
+             return None;
+         }
+-        let owner = (*(pgrx::pg_sys::GETSTRUCT(tup) as pgrx::pg_sys::Form_pg_class)).relowner;
++        #[cfg(any(feature = "pg15", feature = "pg16", feature = "pg17"))]
++        let form = pgrx::pg_sys::GETSTRUCT!(tup).get().cast::<pgrx::pg_sys::FormData_pg_class>();
++        #[cfg(any(feature = "pg18", feature = "pg19"))]
++        let form = pgrx::pg_sys::GETSTRUCT(tup).cast::<pgrx::pg_sys::FormData_pg_class>();
++        let owner = (*form).relowner;
+         pgrx::pg_sys::ReleaseSysCache(tup);
+         Some(owner)
+     }
