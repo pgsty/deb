@@ -1,3 +1,10 @@
+pg-stat-ch (0.4.3-1PGSTY) unstable; urgency=medium
+
+  * Update to 0.4.3 with the bundled upstream clickhouse-c sources.
+  * Use the upstream package version override and retain dependency DWARF.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
+
 pg-stat-ch (0.4.2-1PGSTY) unstable; urgency=medium
 
   * Upgrade to upstream 0.4.2 with PostgreSQL 19 support.

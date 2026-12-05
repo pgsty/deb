@@ -2,7 +2,7 @@ all: setup build move
 
 # Keep the filename normalized because the local archive is repacked from the
 # upstream PGXN zip release into a tarball for builder compatibility.
-TARBALL := pg_stat_ch-0.4.2.tar.gz
+TARBALL := pg_stat_ch-0.4.3.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
