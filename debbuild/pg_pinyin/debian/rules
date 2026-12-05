@@ -32,3 +32,16 @@ override_dh_auto_install:
 ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
 override_dh_dwz:
 endif
+
+# Match the server minor versions supported by the upstream release.
+PG_MIN_15 := 15.20
+PG_MIN_16 := 16.16
+PG_MIN_17 := 17.12
+PG_MIN_18 := 18.7
+PG_MIN_19 := 19.0
+
+override_dh_gencontrol:
+	set -e; $(foreach pg,$(PG_VERSIONS), \
+	    built=$$(/usr/lib/postgresql/$(pg)/bin/pg_config --version | cut -d" " -f2); \
+	    dpkg --compare-versions "$$built" ge "$(PG_MIN_$(pg))"; \
+	    dh_gencontrol -ppostgresql-$(pg)-pinyin -- -Vpostgresql:Depends="postgresql-$(pg) (>= $(PG_MIN_$(pg)))";)

@@ -1,3 +1,10 @@
+pg-pinyin (0.0.10-1PGSTY) unstable; urgency=medium
+
+  * Update to 0.0.10 with upstream pgrx 0.20.1 and PostgreSQL 19 support.
+  * Require the minimum PostgreSQL minor supported by this release.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
+
 pg-pinyin (0.0.9-1PGSTY) unstable; urgency=medium
 
   * Update to 0.0.9 and build for PostgreSQL 15 through 19 with pgrx 0.20.1.
