@@ -7,6 +7,13 @@ export LLVM_BINPATH ?= $(shell p="$$(command -v llvm-config-20 || command -v llv
 include /usr/share/postgresql-common/pgxs_debian_control.mk
 
 override_dh_auto_configure:
+	# Citus uses GNU99 even when PostgreSQL was built with C23 keywords.
+	set -e; \
+	header="$$(pg_config --includedir-server)/pg_config.h"; \
+	if grep -qx '#define HAVE_TYPEOF_UNQUAL 1' "$$header" && \
+	   ! grep -q '^#define typeof_unqual ' "$$header"; then \
+		export CPPFLAGS="$${CPPFLAGS-$$(dpkg-buildflags --get CPPFLAGS)} -Dtypeof_unqual=__typeof_unqual__"; \
+	fi; \
 	./configure
 
 override_dh_auto_build:
