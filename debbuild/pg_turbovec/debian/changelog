@@ -1,3 +1,9 @@
+pg-turbovec (2.17.0-1PGSTY) unstable; urgency=medium
+
+  * Update to 2.17.0 and refresh the pgrx 0.20.1 adaptation.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
+
 pg-turbovec (2.16.4-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 2.16.4.

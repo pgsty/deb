@@ -773,10 +773,12 @@
  
  [[package]]
  name = "page_size"
-@@ -1389,36 +940,8 @@
+@@ -1387,34 +938,6 @@
+ version = "1.0.15"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
- 
- [[package]]
+-
+-[[package]]
 -name = "pathsearch"
 -version = "0.2.0"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -803,14 +805,9 @@
 - "indexmap",
 - "serde",
 -]
--
--[[package]]
+ 
+ [[package]]
  name = "pg_turbovec"
--version = "2.16.1"
-+version = "2.16.4"
- dependencies = [
-  "criterion",
-  "gemm",
 @@ -1428,7 +951,7 @@
   "parking_lot",
   "pgrx",
@@ -1285,9 +1282,9 @@
 -version = "0.39.6"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "d2071df9448915b71c4fe6d25deaf1c22f12bd234f01540b77312bb8e41361e6"
-+version = "0.40.4"
++version = "0.40.5"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "3e80749408e2d8bec0ffa303012cf4e1b3b355f4a09087b4fdf7473680f6a2de"
++checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
  dependencies = [
   "libc",
   "memchr",
@@ -1450,7 +1447,7 @@
  
  [[package]]
 @@ -2367,7 +1649,7 @@
- source = "git+https://github.com/gburd/turbovec.git?rev=545febcc45f79df22469cfc574042aaec1aeb88f#545febcc45f79df22469cfc574042aaec1aeb88f"
+ source = "git+https://github.com/gburd/turbovec.git?rev=e3d6bb559f611625df9d29c0a0c71abc9460d77a#e3d6bb559f611625df9d29c0a0c71abc9460d77a"
  dependencies = [
   "ordered-float",
 - "rand 0.8.8",
@@ -1820,7 +1817,7 @@
  [dependencies]
 -pgrx = "=0.19.4"
 +pgrx = "=0.20.1"
- turbovec = { git = "https://github.com/gburd/turbovec.git", rev = "545febcc45f79df22469cfc574042aaec1aeb88f", features = ["mask-skip-counter"] }
+ turbovec = { git = "https://github.com/gburd/turbovec.git", rev = "e3d6bb559f611625df9d29c0a0c71abc9460d77a", features = ["mask-skip-counter"] }
  # ^ turbovec 1.1.2 (upstream c3b043b: staged search keeps the scan's recall on
  #   bunched corpora) + SIX additive fork carries on branch
 @@ -93,7 +91,7 @@
@@ -1854,16 +1851,34 @@
                  #[cfg(any(test, feature = "pg_test"))]
 --- a/src/index/build.rs
 +++ b/src/index/build.rs
-@@ -1149,7 +1149,7 @@
-     // train_kmeans's Lloyd loop needs an interrupt callback threaded
-     // into the pure-Rust ivf module (tracked follow-up); stage-
-     // boundary polling is the first, lock-free increment.
+@@ -247,7 +247,7 @@
+ /// are held off `check_for_interrupts!` does not raise; the build cannot
+ /// continue without a result, so it fails instead.
+ fn raise_pending_interrupt<T>() -> T {
+-    pg_sys::check_for_interrupts!();
++    pgrx::check_for_interrupts();
+     error!("turbovec ambuild: coarse training was cancelled while interrupts were held off");
+ }
+ 
+@@ -364,7 +364,7 @@
+     if tup.is_null() {
+         return false;
+     }
+-    let form = pg_sys::GETSTRUCT(tup) as pg_sys::Form_pg_opfamily;
++    let form = pg_sys::GETSTRUCT!(tup).get().cast::<pg_sys::FormData_pg_opfamily>();
+     let fname = std::ffi::CStr::from_ptr((*form).opfname.data.as_ptr()).to_bytes();
+     let is_filter = fname.starts_with(b"filter_") && fname.ends_with(b"_ops");
+     pg_sys::ReleaseSysCache(tup);
+@@ -1246,7 +1246,7 @@
+     // `CREATE INDEX` cancellable at stage granularity (k-means /
+     // assign-sweep / encode / persist); coarse training itself polls
+     // `cancel_requested` once per Lloyd iteration / e-means batch.
 -    pg_sys::check_for_interrupts!();
 +    pgrx::check_for_interrupts();
      // Read the trainer GUCs on the BACKEND thread (GucSetting::get must
      // not run on a rayon worker; see guc.rs). e-means is the default.
      let trainer = ivf_trainer_from_guc();
-@@ -1177,7 +1177,7 @@
+@@ -1282,7 +1282,7 @@
      // exactly one cell, so the downstream soft permutation reduces to
      // the single permutation bit-for-bit (verified by
      // ivf_build_permutation_soft_expands_duplicates's M=1 case).
@@ -1872,7 +1887,7 @@
      let t0 = std::time::Instant::now();
      let assignments: Vec<Vec<u32>> = {
          let mut assignments: Vec<Vec<u32>> = Vec::with_capacity(n_vectors);
-@@ -1321,7 +1321,7 @@
+@@ -1426,7 +1426,7 @@
      // First buffer must hold the larger of the calibration prefix and
      // a normal stream chunk.
      let first_cap = calib_rows.max(chunk_rows);
@@ -1881,7 +1896,7 @@
      let t0 = std::time::Instant::now();
      {
          let mut chunk_flat = vec![0.0f32; first_cap * dim];
-@@ -1366,7 +1366,7 @@
+@@ -1471,7 +1471,7 @@
      let built = idx.slot_to_id().len();
      debug_assert_eq!(built, n_slots);
  
@@ -1890,7 +1905,7 @@
      let t0 = std::time::Instant::now();
      super::build_pool::install(build_pool, || idx.prepare());
  
-@@ -1467,7 +1467,7 @@
+@@ -1572,7 +1572,7 @@
          return 0;
      }
  
@@ -1899,7 +1914,7 @@
      let mut flat = vec![0.0f32; n_vectors * dim];
      let mut ids = vec![0u64; n_vectors];
      spill.read_block(0, n_vectors, &mut ids, &mut flat);
-@@ -1490,7 +1490,7 @@
+@@ -1595,7 +1595,7 @@
      // corpus still collapsed AFTER centering (constant or
      // near-constant): every code is identical, Hamming is uniformly 0,
      // and the index would silently return arbitrary rows.
@@ -1908,7 +1923,7 @@
      if onebit::is_degenerate(&centered_all, dim) {
          error!(
              "turbovec: bit_width = 1 (binary quantization) cannot index this corpus -- \
-@@ -1507,7 +1507,7 @@
+@@ -1612,7 +1612,7 @@
      debug_assert_eq!(codes.len(), n_vectors * stride);
      drop(centered_all);
  
@@ -1917,7 +1932,7 @@
      relfile::write_full_bq(
          index_relation,
          dim as u32,
-@@ -1595,7 +1595,7 @@
+@@ -1700,7 +1700,7 @@
      //    comment. Deterministic: seeded k-means++ + Lloyd's.
      let sample = std::mem::take(&mut state.ivf_sample);
      let sample_count = state.ivf_sample_count;
@@ -1925,8 +1940,8 @@
 +    pgrx::check_for_interrupts(); // stage boundary; no lock held
      let trainer = ivf_trainer_from_guc();
      let model = super::build_pool::install(build_pool, || {
-         ivf::train_kmeans_with(&sample, sample_count, lists, dim, trainer)
-@@ -1611,7 +1611,7 @@
+         ivf::train_kmeans_cancellable(
+@@ -1724,7 +1724,7 @@
      //    probe always normalises; the query centring follows the
      //    `normalize_on_insert` GUC).
      let block_rows = ivf_assign_block_rows(dim);
@@ -1935,7 +1950,7 @@
      let mut mean_sums = vec![0.0f64; dim];
      let assignments: Vec<Vec<u32>> = {
          let mut assignments: Vec<Vec<u32>> = Vec::with_capacity(n_vectors);
-@@ -1667,7 +1667,7 @@
+@@ -1780,7 +1780,7 @@
      let mean = onebit::finish_mean(&mean_sums, n_vectors);
  
      // 3. Stable cell-contiguous permutation + cell directory.
@@ -1944,7 +1959,7 @@
      let (permutation, directory) = ivf::build_permutation_soft(&assignments, lists);
      let n_slots = permutation.len();
      debug_assert!(directory.validate_partition(n_slots as u64).is_ok());
-@@ -1679,7 +1679,7 @@
+@@ -1792,7 +1792,7 @@
      //    (`n_slots * dim/8`) and one chunk of f32 are resident; the codes
      //    buffer is the thing we must persist regardless.
      let stride = onebit::codes_stride(dim);
@@ -1953,7 +1968,7 @@
      let mut codes = Vec::with_capacity(n_slots * stride);
      let mut perm_ids = vec![0u64; n_slots];
      {
-@@ -1710,7 +1710,7 @@
+@@ -1823,7 +1823,7 @@
      // equivalent to `is_degenerate` on the centered corpus, since
      // `pack_signs` is a per-row pure function. See `bq_build_and_write`
      // for why the check must be on the CENTERED data.
@@ -1962,7 +1977,7 @@
      if onebit::codes_are_degenerate(&codes, stride, n_slots) {
          error!(
              "turbovec: bit_width = 1 (binary quantization) cannot index this corpus -- \
-@@ -1732,7 +1732,7 @@
+@@ -1845,7 +1845,7 @@
          // discriminator and KIND_COLBERT / KIND_BQ are exclusive.
          colbert: false,
      };
@@ -1971,7 +1986,7 @@
      relfile::write_full_bq_ivf(
          index_relation,
          dim as u32,
-@@ -1800,7 +1800,7 @@
+@@ -1913,7 +1913,7 @@
      // module (same tracked follow-up the IVF Lloyd loop has); stage
      // granularity is the lock-free first increment and is what makes
      // the build cancellable.
@@ -1980,7 +1995,7 @@
      let mut flat = vec![0.0f32; n_vectors * dim];
      let mut ids = vec![0u64; n_vectors];
      spill.read_block(0, n_vectors, &mut ids, &mut flat);
-@@ -1814,7 +1814,7 @@
+@@ -1927,7 +1927,7 @@
      // soft-assign duplicates, kept here for symmetry even though a
      // graph build's slot ids and external ids happen to already be
      // in the same order (no permutation).
@@ -1989,7 +2004,7 @@
      let mut idx = IdMapIndex::new(dim, bit_width as usize)
          .expect("turbovec ambuild (graph): invalid (dim, bit_width)");
      let synthetic_ids: Vec<u64> = (0..n_vectors as u64).collect();
-@@ -1832,7 +1832,7 @@
+@@ -1945,7 +1945,7 @@
      // the identical on-disk CSR shape (no wire change); the
      // partitioned build is what lets the graph kind scale to millions
      // of rows (the single-pass build is inherently serial).
@@ -1998,7 +2013,7 @@
      let partitions =
          crate::guc::graph_build_partitions(n_vectors, super::build_pool::resolve_pool_size());
      // FINDING#2: install the driver-thread interrupt hook so the
-@@ -1843,7 +1843,7 @@
+@@ -1956,7 +1956,7 @@
      // hook in its TLS, i.e. on every rayon worker, so the longjmp can
      // only ever happen on this (the backend's own) thread.
      let _interrupt_guard = graph::install_interrupt_hook(|| {
@@ -2007,7 +2022,7 @@
      });
      // Companion to the TLS hook above, for the PARALLEL build. The hook
      // is invisible to rayon workers by design (a worker must never
-@@ -1873,10 +1873,10 @@
+@@ -1983,10 +1983,10 @@
      // workers cannot raise). Now that we are back on the backend thread,
      // honour it here -- this longjmps out of the build with PG's own
      // cancel/terminate error rather than persisting a half-built graph.
@@ -2020,7 +2035,7 @@
      super::build_pool::install(build_pool, || idx.prepare());
  
      let prepared = relfile::PreparedParts {
-@@ -1896,7 +1896,7 @@
+@@ -2006,7 +2006,7 @@
      // lock and polls its own interrupts per GenericXLog batch inside
      // `write_chain_at`, so a cancel here is the last one that costs
      // nothing.
@@ -2029,6 +2044,17 @@
      relfile::write_full_with_prepared_graph(
          index_relation,
          bit_width,
+--- a/src/index/filter.rs
++++ b/src/index/filter.rs
+@@ -316,7 +316,7 @@
+     if tup.is_null() || (*tup).t_data.is_null() {
+         return false;
+     }
+-    let xmin = pg_sys::submodules::htup::HeapTupleHeaderGetXmin((*tup).t_data);
++    let xmin = pg_sys::HeapTupleHeaderGetXmin!((*tup).t_data).get().into();
+     pg_sys::TransactionIdPrecedes(xmin, pg_sys::TransactionXmin)
+ }
+ 
 --- a/src/index/graph.rs
 +++ b/src/index/graph.rs
 @@ -76,7 +76,7 @@
@@ -2069,7 +2095,7 @@
      pg_sys::PageInit(page, BLCKSZ, 0);
  }
  
-@@ -516,7 +516,7 @@
+@@ -528,7 +528,7 @@
          // at the TOP of the outer batch loop, before GenericXLogStart
          // — no buffer content lock is held here, so a cancel unwinds
          // cleanly. (Never poll between RegisterBuffer and Finish.)
@@ -2078,7 +2104,7 @@
          // The `GenericXLog` state is started LAZILY, on the first page
          // in this batch that actually needs writing. When every page in
          // a batch is skipped as unchanged (the common case for a
-@@ -566,7 +566,7 @@
+@@ -578,7 +578,7 @@
                  // Shared lock is enough to compare; upgrade to the
                  // exclusive write path only if it actually differs.
                  let buf = read_block(rel, blkno, /*exclusive=*/ false);
@@ -2089,7 +2115,7 @@
                  if no_hole {
 --- a/src/index/scan.rs
 +++ b/src/index/scan.rs
-@@ -510,7 +510,7 @@
+@@ -538,7 +538,7 @@
      // internally uninterruptible pending a turbovec block-scoring API
      // (tracked follow-up), but the executor still checks between the
      // amgettuple calls that drain the batch.
@@ -2111,7 +2137,7 @@
          // Move `last -> s` (a no-op move when s == last) AND shrink to
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -15185,7 +15185,7 @@
+@@ -16044,7 +16044,7 @@
                  buf,
                  crate::index::relfile::lock_buffer_mode(pg_sys::BUFFER_LOCK_SHARE),
              );
@@ -2120,7 +2146,7 @@
              // Skip the 24-byte page header; compare only the data
              // region (LSN/checksum-free).
              let data = page.cast::<u8>().add(crate::index::page::PAGE_HEADER_BYTES);
-@@ -15799,7 +15799,7 @@
+@@ -16658,7 +16658,7 @@
                          buf,
                          crate::index::relfile::lock_buffer_mode(pg_sys::BUFFER_LOCK_SHARE),
                      );
@@ -2129,7 +2155,7 @@
                      let data =
                          std::slice::from_raw_parts(page as *const u8, crate::index::page::BLCKSZ);
                      out.extend_from_slice(data);
-@@ -15881,3 +15881,12 @@
+@@ -16740,3 +16740,12 @@
          vec![]
      }
  }
