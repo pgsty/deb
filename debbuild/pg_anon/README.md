@@ -1,14 +1,15 @@
-# PostgreSQL Anonymizer 3.3.2
+# PostgreSQL Anonymizer 3.4.0
 
-源码归档为 `postgresql_anonymizer-3.3.2.tar.gz`，SHA-256：
-`cfeb2d3dd4db981d58a7f5062665a8e52b7225cf45dabbccd435110f8f6f43da`。
-本配方支持 PostgreSQL 15–19，使用 Rust 1.100.0 和 cargo-pgrx 0.20.1。
+源码归档为 `postgresql_anonymizer-3.4.0.tar.gz`，SHA-256 为
+`bf37fa28e61a459d0dbfe1f7bfa15a949a3a80e07cbfc673d636e334cf55d3dd`。本配方使用 Rust 1.100.0 和 cargo-pgrx 0.20.1，支持 PostgreSQL 15–19。
 
-归档中的 Cargo.toml 已为 3.3.2，但根 Cargo.lock 条目仍为 3.3.1。
-`patches/pg-anon-3.3.2-lock-version.patch` 修正根版本。随后应用
-`patches/pg-anon-3.3.2-pgrx-0.20.1.patch`，最终锁文件的 SHA-256 为
-`5053e08ff38c8ae3d29e0e79503c8fd71a178cb663f8284f2acfb7234ab88c15`。
-构建先执行 `cargo fetch --locked`，再离线打包，前后核对锁文件校验值。
+上游 Cargo.lock 已记录 3.4.0。`pg-anon-3.4.0-pgrx-0.20.1.patch` 适配 pgrx API，
+`pg-anon-3.4.0-sql-order.patch` 声明安装 SQL 所引用的函数依赖。
+适配后的 Cargo.lock 的 SHA-256 为
+`15300819ec91f0befad84bbe8c330757d070991ad07e794a604aa80c87b068e5`。构建使用 `cargo fetch --locked`，
+随后离线打包并核对锁文件校验值。
+
+已有数据库按上游 3.4 说明重建扩展。具体步骤见[上游升级说明](https://gitlab.com/dalibo/postgresql_anonymizer/-/blob/3.4.0/docs/UPGRADE.md)。
 
 在 builder 中先执行 `pig build get pg_anon`；缺少本版本归档时，仅复制上述
 具体文件到 `~/ext/src/`。安装 `debian/control.in` 声明的构建依赖，以及

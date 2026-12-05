@@ -5,7 +5,7 @@ export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
 
 all: move
 
-TARBALL := postgresql_anonymizer-3.3.2.tar.gz
+TARBALL := postgresql_anonymizer-3.4.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -19,13 +19,12 @@ setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	find $(BUILD_DIR) -name '._*' -delete
-	cd $(BUILD_DIR) && patch --batch --fuzz=0 -p1 < ../patches/pg-anon-3.3.2-lock-version.patch
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
 	OS_CODENAME=$$(lsb_release -sc 2>/dev/null || (test -f /etc/os-release && . /etc/os-release && echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) || echo unknown); \
 	perl -0pi -e "s/PGSTY\\)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog
-	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pg-anon-3.3.2-pgrx-0.20.1.patch
-	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pg-anon-3.3.2-sql-order.patch
+	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pg-anon-3.4.0-pgrx-0.20.1.patch
+	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pg-anon-3.4.0-sql-order.patch
 
 build: packaging
 
