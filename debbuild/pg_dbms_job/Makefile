@@ -3,8 +3,8 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: move
 
-TARBALL := pg_dbms_job-2.0.tar.gz
-TARBALL_SHA256 := db9285d2fb16c2fd9e33dddf273217e0bab53653e6cf40df8e8b1880579995c3
+TARBALL := pg_dbms_job-2.1.tar.gz
+TARBALL_SHA256 := d37fd3032237c9d39f0eb95bf49197f7a9fbbf33c5c46cea90592de8911ed372
 SOURCE_TARBALL ?= $(or $(wildcard $(HOME)/ext/src/$(TARBALL)),$(wildcard ../SOURCES/$(TARBALL)))
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
