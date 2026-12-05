@@ -6,23 +6,21 @@ all: build move
 export DPKG_EXPORT_BUILDFLAGS = 1
 include /usr/share/dpkg/buildflags.mk
 
-TARBALL_13_5 := citus-13.5.0.tar.gz
-TARBALL_14_3 := citus-14.3.0.tar.gz
-TARBALL_15_0 := citus-15.0.0.tar.gz
 PG_MAJOR ?= 19
-PG_VERSIONS ?= 19 18 17
+PG_VERSIONS ?= 19 18 17 16 15
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
 ifeq ($(filter $(PG_MAJOR),15 16 17 18 19),)
 $(error citus supports PostgreSQL 15 through 19)
 endif
 ifeq ($(PG_MAJOR),15)
-TARBALL := $(TARBALL_13_5)
+CITUS_VERSION := 13.6.0
 else ifeq ($(PG_MAJOR),16)
-TARBALL := $(TARBALL_14_3)
+CITUS_VERSION := 14.4.1
 else
-TARBALL := $(TARBALL_15_0)
+CITUS_VERSION := 15.0.0
 endif
+TARBALL := citus-$(CITUS_VERSION).tar.gz
 
 # prepare directory
 setup:
@@ -30,15 +28,12 @@ setup:
 	rm -rf build
 	mkdir -p build
 	tar -C build --strip-components=1 -xf ../SOURCES/$(TARBALL)
+	# Parallel PGXS installs must finish writing the decoder Makefiles before using them.
+	sed -i 's/^install-cdc:$$/install-cdc: cdc/' build/src/backend/distributed/Makefile
 	rm -rf build/debian
 	cp -r debian build/debian
-ifeq ($(PG_MAJOR),15)
-	sed -n '/^citus (13\.5\.0-9PGSTY)/,$$p' debian/changelog > build/debian/changelog
+	awk -v prefix='citus ($(CITUS_VERSION)-' 'index($$0, prefix) == 1 { found=1 } found { print }' debian/changelog > build/debian/changelog
 	test -s build/debian/changelog
-else ifeq ($(PG_MAJOR),16)
-	sed -n '/^citus (14\.3\.0-9PGSTY)/,$$p' debian/changelog > build/debian/changelog
-	test -s build/debian/changelog
-endif
 	OS_CODENAME=$(shell lsb_release -sc); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" build/debian/changelog
 	echo '$(PG_MAJOR)' > build/debian/pgversions

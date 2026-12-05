@@ -6,6 +6,19 @@ citus (15.0.0-1PGSTY) unstable; urgency=medium
 
  -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
 
+citus (14.4.1-9PGSTY) unstable; urgency=medium
+
+  * Build upstream 14.4.1 for PostgreSQL 16.
+  * Build CDC decoders before installing them in parallel builds.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
+
+citus (13.6.0-9PGSTY) unstable; urgency=medium
+
+  * Build upstream 13.6.0 for PostgreSQL 15.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800
+
 citus (14.3.0-9PGSTY) unstable; urgency=low
 
   * Update PostgreSQL 16-18 to upstream 14.3.0.
