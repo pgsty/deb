@@ -1,0 +1,6 @@
+ivorysql-19 (6.0-1PGSTY) unstable; urgency=medium
+
+  * Package the IvorySQL 6.0 kernel and bundled contrib for PostgreSQL 19.
+  * Preserve the sequence syntax guard in PostgreSQL parser mode.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 05 Dec 2026 09:00:00 +0800

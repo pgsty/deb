@@ -1,11 +1,15 @@
-PG_MAJOR ?= 18
+PG_MAJOR ?= 19
 
-ifeq ($(PG_MAJOR),18)
+ifeq ($(PG_MAJOR),19)
+PG_VERSION ?= 19.0
+IVORY_MAJOR ?= 6
+IVORY_VERSION ?= 6.0
+else ifeq ($(PG_MAJOR),18)
 PG_VERSION ?= 18.6
 IVORY_MAJOR ?= 5
 IVORY_VERSION ?= 5.6
 else
-$(error ivorysql supports PG_MAJOR=18 for now)
+$(error ivorysql supports PG_MAJOR=18 or 19)
 endif
 
 PKG_REV ?= 1PGSTY

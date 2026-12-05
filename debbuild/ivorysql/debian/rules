@@ -50,7 +50,7 @@ override_dh_auto_build:
 	MAKELEVEL=0 $(MAKE) -j$(shell nproc) world-bin
 	MAKELEVEL=0 $(MAKE) -j$(shell nproc) -C contrib
 	set -e; for dir in $(IVORY_CONTRIB); do \
-		MAKELEVEL=0 $(MAKE) -j$(shell nproc) -C contrib/$$dir; \
+		MAKELEVEL=0 $(MAKE) -j$(shell nproc) -C contrib/$$dir all; \
 	done
 
 override_dh_auto_install:

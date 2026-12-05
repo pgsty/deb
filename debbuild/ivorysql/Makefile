@@ -11,6 +11,9 @@ setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
+ifeq ($(PG_MAJOR),19)
+	cp changelog-19 $(BUILD_DIR)/debian/changelog
+endif
 	find $(BUILD_DIR)/debian -type f -exec perl -pi -e \
 		's/\@PG_MAJOR\@/$(PG_MAJOR)/g; s/\@PG_VERSION\@/$(PG_VERSION)/g; s/\@IVORY_MAJOR\@/$(IVORY_MAJOR)/g; s/\@IVORY_VERSION\@/$(IVORY_VERSION)/g; s/\@PKG_REV\@/$(PKG_REV)/g' {} +
 	OS_CODENAME=$$(lsb_release -sc 2>/dev/null || true); \
@@ -31,7 +34,7 @@ move:
 clean:
 	rm -rf $(BUILD_DIR) *.buildinfo *.changes *.ddeb *.deb
 
-ivorysql-18:
-	$(MAKE) PG_MAJOR=18 all
+ivorysql-18 ivorysql-19:
+	$(MAKE) PG_MAJOR=$(patsubst ivorysql-%,%,$@) all
 
-.PHONY: all check-src setup build move clean ivorysql-18
+.PHONY: all check-src setup build move clean ivorysql-18 ivorysql-19
