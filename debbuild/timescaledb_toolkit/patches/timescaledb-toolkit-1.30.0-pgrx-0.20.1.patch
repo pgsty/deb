@@ -767,9 +767,9 @@
 -dependencies = [
 - "supports-color",
 -]
-+version = "4.4.0"
++version = "4.4.2"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "13c45bb4a6ae1280ec0803b1ef9d3455eb50f01efbbe1447ab020f1d54fba9d8"
++checksum = "87951d615e539b79093477ecd12fd25e8870d41a7f842dfb76bbda747f971117"
  
  [[package]]
  name = "parking_lot"
@@ -807,9 +807,9 @@
 -
 -[[package]]
  name = "pgrx"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "da2d9afc1c8dc8885d777a173755dedd6c0345bfa84fae307a735511bd96b9cc"
+-checksum = "3b17b5d5372256a255ff832b67de16666b7507d85fc1ce6834786497270fe427"
 +version = "0.20.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "7a5eeb31982060535c8db4728ae2ee22cad62c07431a5cb5659be36b465ee488"
@@ -829,9 +829,9 @@
  
  [[package]]
  name = "pgrx-bindgen"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "b42d171ae578765094d8597ef04f593f4de7b8694c78a64e23bd69d304251504"
+-checksum = "f253fced2cb30579ae966d77760a29d841ccda33c66b20f683cd5c0d01082978"
 +version = "0.20.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "f478cd6ba4eb717b861db04d8eb135f41ed6b4772c987c0c8784df0aadaf6961"
@@ -878,9 +878,9 @@
  
  [[package]]
  name = "pgrx-macros"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "7039b2a78ed764daced91b20907841ffe4a9b3d0f795ea7e9d37973d1e1509ec"
+-checksum = "bd3b3c81d20ead22c8997e3dd0f59b62052b5f562f4b21a68322947dd98e01be"
 +version = "0.20.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "ed96a72dae6d00413757dec35ad97d91732e851d45f9bb88186aac95c48292d5"
@@ -891,9 +891,9 @@
  
  [[package]]
  name = "pgrx-pg-config"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "7ed293ffce438bacdff7e00b76c6a891083a8bbf3670bcfdb6f8125498284816"
+-checksum = "5e84b6d07f244c0a100e1d7254cb531f1b5f37bdd19e7d8c3a5eced73033d193"
 -dependencies = [
 - "cargo_toml",
 +version = "0.20.1"
@@ -916,9 +916,9 @@
  
  [[package]]
  name = "pgrx-pg-sys"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "8b0e16aa08b282f278414081a1c082755def583b4ecfba53114f62e42f8bd06a"
+-checksum = "bc8343bc965def552c1cd6c24265d6e5e0f2ea1200f63d9c501974b47a551d6a"
 +version = "0.20.1"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
 +checksum = "13c20b908caf1794a32306756e7a5a38a5a9c586efdec6d0a6bcbe6eb0782ad9"
@@ -929,9 +929,9 @@
  
  [[package]]
  name = "pgrx-sql-entity-graph"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "c92b0093b2077b9854f35d5d54d4e281dcb9b4e6a10a5a1fed310e58ab84b1e7"
+-checksum = "b4e5840c518c57ca5cb279cd0ba803a58165cbfb4bd3f5c9c5e677951c4c08f7"
 -dependencies = [
 - "convert_case",
 +version = "0.20.1"
@@ -949,9 +949,9 @@
  
  [[package]]
  name = "pgrx-tests"
--version = "0.19.1"
+-version = "0.19.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "6d39ff1aef126fe3e10c193aa358009476beaf35b9ae80c8ed86334e9a6c40c6"
+-checksum = "0fc805dbff0fb472140726bd8f38210e466f63b532c25ba45745737409947b24"
 -dependencies = [
 - "clap-cargo",
 +version = "0.20.1"
@@ -1105,9 +1105,9 @@
 -version = "0.39.3"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "21d0d938c10fcda3e897e28aaddf4ab462375d411f4378cd63b1c945f69aba96"
-+version = "0.40.4"
++version = "0.40.5"
 +source = "registry+https://github.com/rust-lang/crates.io-index"
-+checksum = "3e80749408e2d8bec0ffa303012cf4e1b3b355f4a09087b4fdf7473680f6a2de"
++checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
  dependencies = [
   "libc",
   "memchr",
@@ -1419,9 +1419,9 @@
  [dependencies]
  # Keep synchronized with `cargo install --version N.N.N cargo-pgrx` in README.md and docker/ci/Dockerfile
  # Also `pgrx-tests` down below in `dev-dependencies`.
--pgrx = "=0.19.1"
--pgrx-macros = "=0.19.1"
--pgrx-sql-entity-graph = "=0.19.1"
+-pgrx = "=0.19.5"
+-pgrx-macros = "=0.19.5"
+-pgrx-sql-entity-graph = "=0.19.5"
 +pgrx = "=0.20.1"
 +pgrx-macros = "=0.20.1"
 +pgrx-sql-entity-graph = "=0.20.1"
@@ -1432,7 +1432,7 @@
  statrs = "0.18.0"
  
  [dev-dependencies]
--pgrx-tests = "=0.19.1"
+-pgrx-tests = "=0.19.5"
 +pgrx-tests = "=0.20.1"
  approx = "0.5.1"
 --- a/extension/src/datum_utils.rs
