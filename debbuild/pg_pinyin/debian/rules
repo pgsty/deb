@@ -29,9 +29,8 @@ override_dh_auto_install:
 	    cp target/release/$$DIR_NAME/usr/share/postgresql/$$PG_VERSION/extension/* $(CURDIR)/debian/$$FULL_NAME/usr/share/postgresql/$$PG_VERSION/extension/; \
 	done
 
-ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
+# dwz cannot rewrite the indexed Rust DWARF sections. dh_strip splits the full symbols.
 override_dh_dwz:
-endif
 
 # Match the server minor versions supported by the upstream release.
 PG_MIN_15 := 15.20
