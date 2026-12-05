@@ -34,6 +34,5 @@ override_dh_auto_install:
 	    cp -a data/fr_FR $(CURDIR)/debian/$$FULL_NAME/usr/share/postgresql/$$PG_VERSION/extension/anon/; \
 	done
 
-ifeq ($(shell . /etc/os-release && echo $$VERSION_CODENAME),noble)
+# dwz cannot rewrite the indexed Rust DWARF sections. dh_strip splits the full symbols.
 override_dh_dwz:
-endif
