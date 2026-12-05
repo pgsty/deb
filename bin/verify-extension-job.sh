@@ -239,7 +239,13 @@ verify_job() {
         mapfile -t build_ids < <(sed -n 's/.*Build ID:[[:space:]]*//p' "$note_file")
         [[ ${#build_ids[@]} -eq 1 ]] || die "expected exactly one Build ID: $elf"
         build_id=${build_ids[0]}
-        [[ "$build_id" =~ ^[0-9a-f]{40}$ ]] || die "missing 20-byte SHA1 Build ID: $elf"
+        # pg_lake uses UUIDs for private libraries that ship with each PG major.
+        if [[ "$package" =~ ^postgresql-[0-9]+-pg-lake$ &&
+              "$elf" == "$package_root"/usr/lib/postgresql/*/lib/pg_lake/* ]]; then
+          [[ "$build_id" =~ ^([0-9a-f]{32}|[0-9a-f]{40})$ ]] || die "invalid pg_lake Build ID: $elf"
+        else
+          [[ "$build_id" =~ ^[0-9a-f]{40}$ ]] || die "missing 20-byte SHA1 Build ID: $elf"
+        fi
         debug_file="$debug_root/usr/lib/debug/.build-id/${build_id:0:2}/${build_id:2}.debug"
         [[ -s "$debug_file" ]] || die "missing Build-ID debug payload: $debug_file"
         note_file=$(mktemp "$tmp_root/debug-notes.XXXXXX")
