@@ -1,0 +1,15 @@
+Source: mimus-19-mysql
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, bison, flex, perl, libssl-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgsty/pg_mysql
+
+Package: mimus-19-mysql
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: MySQL wire protocol and SQL dialect for Mimus 19
+ MySQL wire protocol and SQL dialect, built for the Mimus PostgreSQL 19 server ABI.

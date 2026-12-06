@@ -2,4 +2,5 @@
 kernel  b60407013e942d233cb6ac6ecccd656b2610920e7a9cd6ca86bb63c106de5461  mimus-19.0.1-r4-kernel.tgz  kernel.tgz
 pgtde  e965fc265fc96bb54884ab14cadd0e617c6f95ccc972d6eb36afb84858389726  mimus-19.0.1-r4-pg_tde.tgz  pg_tde.tgz
 pgtde  449b85230b0226834d156bc3d91f6bfbb1225925ca1f53674fb43df7defa9878  mimus-19.0.1-r4-kmip.tgz  kmip.tgz
+mysql  e0dc0a2c956d4155b1fdeca5744cf7b6bd92437eacffa439d1f4419aba7214b9  mimus-19.0.1-r4-pg_mysql.tgz  pg_mysql.tgz
 vector  cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector-0.8.7.tar.gz
