@@ -1,0 +1,15 @@
+Source: mimus-19-pgtde
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, meson, ninja-build, cmake, g++, libssl-dev, libcurl4-openssl-dev, zlib1g-dev, libzstd-dev, liblz4-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/percona/pg_tde
+
+Package: mimus-19-pgtde
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Transparent data encryption and TDE-aware tools for Mimus 19
+ Transparent data encryption and TDE-aware tools, built for the Mimus PostgreSQL 19 server ABI.

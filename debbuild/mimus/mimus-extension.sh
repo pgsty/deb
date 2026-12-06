@@ -21,6 +21,9 @@ if [[ $action == prepare ]]; then
     test "${#files[@]}" -gt 0
     (cd "$input" && awk -v name="$component" '$1 == name {print $2 "  " $3}' mimus-19.sources.lock | sha256sum -c -)
     unpack "${files[0]}" source
+    case $component in
+        pgtde) unpack "${files[1]}" source/subprojects/libkmip 3 ;;
+    esac
     exit 0
 fi
 
@@ -42,6 +45,13 @@ build_make() {
 }
 
 case "$component" in
+pgtde)
+    if [[ $action == build ]]; then
+        meson setup "$root/tde-build" --buildtype=plain -Dpg_config="$PG_CONFIG"
+        ninja -C "$root/tde-build" -j"$jobs"
+    else DESTDIR="$dest" ninja -C "$root/tde-build" install
+    fi
+    ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;
 esac
 
@@ -53,4 +63,7 @@ if [[ $action == install ]]; then
         find "$1" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname '*notice*' \) -exec cp -p {} "$2/" \;
     }
     copy_licenses . "$licenses"
+    case $component in
+        pgtde) copy_licenses subprojects/libkmip "$licenses/libkmip" ;;
+    esac
 fi

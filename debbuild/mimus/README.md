@@ -14,6 +14,7 @@ make mimus-19-vector
 
 | 按需安装 | 额外的 Mimus 运行依赖 |
 | --- | --- |
+| `mimus-19-pgtde` | 仅主包。TDE 专用工具随 pgtde |
 | `mimus-19-vector` | 仅主包 |
 
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。
