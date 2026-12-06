@@ -1454,3 +1454,9 @@ PGDG_GAP_RECIPES := db2fce first_last_agg pg_similarity pointcloud pgsphere peri
 .PHONY: $(PGDG_GAP_RECIPES)
 $(PGDG_GAP_RECIPES):
 	$(MAKE) -C $@
+
+# Mimus source packages use the private SDK instead of PostgreSQL-common.
+.PHONY: mimus-19
+
+mimus-19:
+	$(MAKE) -C mimus COMPONENT=kernel

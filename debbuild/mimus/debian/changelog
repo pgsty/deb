@@ -1,0 +1,5 @@
+mimus-19 (19.0.1-1PGSTY) unstable; urgency=medium
+
+  * Package the frozen kernel, development kit and upstream contrib.
+
+ -- Ruohang Feng <rh@vonng.com>  Sun, 06 Dec 2026 00:00:00 +0000

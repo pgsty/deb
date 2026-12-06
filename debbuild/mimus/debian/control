@@ -1,0 +1,29 @@
+Source: mimus-19
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), bison, flex, gcc, g++, make, perl, clang, llvm-dev,
+ libreadline-dev, zlib1g-dev, libssl-dev, libxml2-dev, libxslt1-dev, libicu-dev,
+ uuid-dev, liblz4-dev, libzstd-dev, pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgsty/mimus
+
+Package: mimus-19
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, tzdata
+Description: Mimus PostgreSQL 19 server and clients
+ The Mimus server, client tools and private runtime libraries in /usr/mimus-19.
+
+Package: mimus-19-dev
+Section: devel
+Architecture: any
+Depends: mimus-19 (= ${binary:Version}), ${misc:Depends}
+Description: headers and PGXS for Mimus PostgreSQL 19
+ Build extensions against the headers, static libraries and PGXS from this kernel.
+
+Package: mimus-19-contrib
+Architecture: any
+Depends: mimus-19 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}
+Description: upstream PostgreSQL contrib modules for Mimus 19
+ Additional modules from the kernel tree including uuid-ossp and tsm_system_rows.
