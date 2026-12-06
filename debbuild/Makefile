@@ -1457,7 +1457,7 @@ $(PGDG_GAP_RECIPES):
 
 # Mimus source packages use the private SDK instead of PostgreSQL-common.
 mimus_components := mimus-19-pgtde mimus-19-mysql mimus-19-babelfish mimus-19-spock \
-	mimus-19-postgis \
+	mimus-19-documentdb mimus-19-postgis \
 	mimus-19-vector mimus-19-cron
 .PHONY: mimus-19 mimus-19-extensions $(mimus_components)
 mimus-19-extensions: $(mimus_components)

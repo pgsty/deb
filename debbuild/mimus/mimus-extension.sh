@@ -32,6 +32,11 @@ if [[ $action == prepare ]]; then
             sed -i 's|^OBJS += antlr/libantlr_tsql.a$|SHLIB_LINK += antlr/libantlr_tsql.a\nSHLIB_PREREQS += antlr/libantlr_tsql.a|' "$tsql/Makefile"
             sed -i 's|/usr/local/include/antlr4-runtime|/usr/include/antlr4-runtime|g' "$tsql/antlr/CMakeLists.txt" "$tsql/Makefile"
             ;;
+        documentdb)
+            unpack "${files[1]}" decimal
+            unpack "${files[2]}" bson
+            patch -d source -p1 --fuzz=0 < "$input/${files[3]}"
+            ;;
     esac
     exit 0
 fi
@@ -81,6 +86,38 @@ postgis)
     fi
     build_make
     ;;
+documentdb)
+    private="$root/local"
+    export PKG_CONFIG_PATH="$private/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    if [[ $action == build ]]; then
+        decimal="$root/decimal/LIBRARY"
+        make -j"$jobs" -C "$decimal" CFLAGS="${CFLAGS:-} -fPIC -fno-lto" _CFLAGS_OPT=-fPIC CC=gcc CALL_BY_REF=0 GLOBAL_RND=0 GLOBAL_FLAGS=0 UNCHANGED_BINARY_FLAGS=0
+        mkdir -p "$private/lib/pkgconfig"
+        cat > "$private/lib/pkgconfig/intelmathlib.pc" <<PC
+Name: intelmathlib
+Description: Intel decimal floating point library
+Version: 2.0
+Cflags: -I$decimal/src
+Libs: -L$decimal -lbid
+PC
+        cmake -S "$root/bson" -B "$root/bson-build" -DCMAKE_INSTALL_PREFIX="$private" -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DENABLE_MONGOC=OFF \
+            -DENABLE_TESTS=OFF -DENABLE_EXAMPLES=OFF
+        cmake --build "$root/bson-build" --parallel "$jobs"
+        cmake --install "$root/bson-build"
+        echo '{ local: _end; __end__; _edata; edata; _etext; etext; __bss_start; __bss_start__; __bss_end__; };' > "$root/elf.map"
+    fi
+    ldflags="$("$PG_CONFIG" --ldflags) -Wl,--version-script=$root/elf.map"
+    if printf 'int main(void){return 0;}' | cc -x c - -Wl,--undefined-version -o /dev/null 2>/dev/null; then ldflags+=" -Wl,--undefined-version"; fi
+    # DocumentDB builds in GNU99. A PG19 SDK configured in GNU23 can expose
+    # the bare C23 keyword where GNU99 needs GCC's equivalent builtin.
+    sdk_config="$("$PG_CONFIG" --includedir-server)/pg_config.h"
+    doc_opts=(PG_CONFIG="$PG_CONFIG" LDFLAGS="$ldflags")
+    if grep -qx '#define HAVE_TYPEOF_UNQUAL 1' "$sdk_config" && ! grep -q '^#define typeof_unqual ' "$sdk_config"; then
+        doc_opts+=(COPT="${COPT:-} -Dtypeof_unqual=__typeof_unqual__")
+    fi
+    for ext in pg_documentdb_core pg_documentdb pg_documentdb_extended_rum; do build_make -C "$ext" "${doc_opts[@]}"; done
+    ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;
 esac
 
@@ -94,5 +131,10 @@ if [[ $action == install ]]; then
     copy_licenses . "$licenses"
     case $component in
         pgtde) copy_licenses subprojects/libkmip "$licenses/libkmip" ;;
+        documentdb)
+            cp -a licenses "$licenses/"
+            copy_licenses "$root/decimal" "$licenses/decimal"
+            copy_licenses "$root/bson" "$licenses/bson"
+            ;;
     esac
 fi

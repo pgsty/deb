@@ -1,0 +1,15 @@
+Source: mimus-19-documentdb
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, g++, cmake, libicu-dev, libssl-dev, libkrb5-dev, libpcre2-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/documentdb/documentdb
+
+Package: mimus-19-documentdb
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}, mimus-19-contrib, mimus-19-cron, mimus-19-vector, mimus-19-postgis
+Description: Single-node DocumentDB engine and extended RUM for Mimus 19
+ Single-node DocumentDB engine and extended RUM, built for the Mimus PostgreSQL 19 server ABI.
