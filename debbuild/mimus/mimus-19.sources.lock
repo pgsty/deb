@@ -21,3 +21,4 @@ wal2json  e6c12d02dc32e4d610dce33ee52ea85a54e12a563e79c4844508b6c061ff07a1  wal2
 cron  c19ab9bb35406c60fb51ecda993737c083850abe424acb6c1030439d00a1f8e4  mimus-pg_cron-1.6.8.tar.gz  cron.tar.gz
 lolor  3c42bdb2cce9496ca7fe3dcd8c29956307421d99bae0ec0b4f88c9f642979303  lolor-1.2.3.tar.gz
 snowflake  f88f94f1f06012ea290df72e379cda70360b549f9f0de3704b99f3ae06deec15  snowflake-2.6.1.tar.gz
+pgaudit  92a54b2c0b62d60f6dfc91fa5e99ca5b74dac327d5e4fee4b100624e9caff9bd  pgaudit-19.0.tar.gz

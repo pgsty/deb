@@ -11,3 +11,4 @@ wal2json 2.7 wal2json
 cron 1.6.8 pg_cron
 lolor 1.2.3 lolor
 snowflake 2.6.1 snowflake
+pgaudit 19.0 pgaudit
