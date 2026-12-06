@@ -1459,7 +1459,7 @@ $(PGDG_GAP_RECIPES):
 mimus_components := mimus-19-pgtde mimus-19-mysql mimus-19-babelfish mimus-19-spock \
 	mimus-19-documentdb mimus-19-postgis mimus-19-anon mimus-19-vchord \
 	mimus-19-vector mimus-19-wal2json mimus-19-cron mimus-19-lolor \
-	mimus-19-snowflake mimus-19-pgaudit
+	mimus-19-snowflake mimus-19-pgaudit mimus-19-pg-stat-monitor
 .PHONY: mimus-19 mimus-19-extensions $(mimus_components)
 mimus-19-extensions: $(mimus_components)
 

@@ -1,0 +1,15 @@
+Source: mimus-19-pg-stat-monitor
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/percona/pg_stat_monitor
+
+Package: mimus-19-pg-stat-monitor
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Query statistics from pg_stat_monitor for Mimus 19
+ Query statistics from pg_stat_monitor, built for the Mimus PostgreSQL 19 server ABI.
