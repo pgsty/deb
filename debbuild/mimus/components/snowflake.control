@@ -1,0 +1,15 @@
+Source: mimus-19-snowflake
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgEdge/snowflake
+
+Package: mimus-19-snowflake
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Distributed unique identifiers for Mimus 19
+ Distributed unique identifiers, built for the Mimus PostgreSQL 19 server ABI.

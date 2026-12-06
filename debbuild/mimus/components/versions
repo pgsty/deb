@@ -10,3 +10,4 @@ vector 0.8.7 vector
 wal2json 2.7 wal2json
 cron 1.6.8 pg_cron
 lolor 1.2.3 lolor
+snowflake 2.6.1 snowflake
