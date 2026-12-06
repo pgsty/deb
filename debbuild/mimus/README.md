@@ -14,12 +14,12 @@ make mimus-19-vector
 
 | 按需安装 | 额外的 Mimus 运行依赖 |
 | --- | --- |
-| `mimus-19-pgtde`、`mimus-19-mysql` | 仅主包。TDE 专用工具随 pgtde |
+| `mimus-19-pgtde`、`mimus-19-mysql`、`mimus-19-spock` | 仅主包。TDE 专用工具随 pgtde，Spock 的输出插件和 spockctrl 随 spock |
 | `mimus-19-babelfish` | contrib 提供 uuid-ossp，系统仓库提供 ANTLR 4.13.2 |
 | `mimus-19-vector` | 仅主包 |
 
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。
 
-来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。
+来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。
 
 接入新的 PGXS 扩展时，登记源码摘要，在 `components/versions` 写组件版本和模块名，添加对应的 `.control` 并注册 Makefile 目标。常规组件沿用同一份 Debian rules。

@@ -1,0 +1,15 @@
+Source: mimus-19-spock
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, libjansson-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgEdge/spock
+
+Package: mimus-19-spock
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Spock logical replication, output plugin and spockctrl for Mimus 19
+ Spock logical replication, output plugin and spockctrl, built for the Mimus PostgreSQL 19 server ABI.

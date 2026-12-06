@@ -1,4 +1,5 @@
 pgtde 2.3.0 pg_tde
 mysql 1.0 pg_mysql
 babelfish 7.0.0 babelfishpg_tds
+spock 5.0.15 spock
 vector 0.8.7 vector
