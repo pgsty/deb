@@ -9,6 +9,9 @@ documentdb  72069b5b0b48d571dd01b2e9ff587fc56e66762c7ecefecc76e9a7335e46dd6e  do
 documentdb  3212a37262ce55c9f0bf16103f6a5df0e4ce9e9eea3c2a7866c39097227e5e56  intelrdfpmath-applied-2.0u3-1.tar.gz
 documentdb  bec90c85361b4a9f89d80243440d53f39b9e706b1fe4bf901c4d3ffd6f50fbdb  mongo-c-driver-1.28.0.tar.gz
 documentdb  107de216b64c055b5a95916f3694608c3ca3d9b5a9f9f3ae91f3292d97b485c6  ext-documentdb-001-extension-config-dump.patch  patches/ext-documentdb-001-extension-config-dump.patch
+anon  bf37fa28e61a459d0dbfe1f7bfa15a949a3a80e07cbfc673d636e334cf55d3dd  postgresql_anonymizer-3.4.0.tar.gz
+anon  87b48eabe4a86fff5e3e1ac6314797b7ebb23f016b9eb7131f4d4cbf0daabbff  pg-anon-3.4.0-pgrx-0.20.1.patch
+anon  17d77b0e82fce4594b4dd4aecea80907d625df08eb47344a672550c01386c754  pg-anon-3.4.0-sql-order.patch
 mysql  e0dc0a2c956d4155b1fdeca5744cf7b6bd92437eacffa439d1f4419aba7214b9  mimus-19.0.1-r4-pg_mysql.tgz  pg_mysql.tgz
 spock  e98b3e21586590c7760dd43ceb30195d80d8efbb4f58ee554cac10bf41c376bf  spock-5.0.15.tar.gz
 postgis  832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04  postgis-3.7.0.tar.gz

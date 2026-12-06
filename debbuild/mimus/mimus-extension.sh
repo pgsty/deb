@@ -37,6 +37,9 @@ if [[ $action == prepare ]]; then
             unpack "${files[2]}" bson
             patch -d source -p1 --fuzz=0 < "$input/${files[3]}"
             ;;
+        anon)
+            for patchfile in "${files[@]:1}"; do patch -d source -p1 --fuzz=0 < "$input/$patchfile"; done
+            ;;
     esac
     exit 0
 fi
@@ -117,6 +120,28 @@ PC
         doc_opts+=(COPT="${COPT:-} -Dtypeof_unqual=__typeof_unqual__")
     fi
     for ext in pg_documentdb_core pg_documentdb pg_documentdb_extended_rum; do build_make -C "$ext" "${doc_opts[@]}"; done
+    ;;
+anon)
+    export PATH="$HOME/.cargo/bin:$PATH"
+    export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-1.100.0}
+    export CARGO_TARGET_DIR="$root/target" PGRX_HOME="$root/pgrx"
+    export PGRX_PG_CONFIG_PATH="$PG_CONFIG"
+    export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
+    export CARGO_PROFILE_RELEASE_DEBUG=2 CARGO_PROFILE_RELEASE_STRIP=none
+    if [[ $action == build ]]; then
+        sha256sum Cargo.lock > "$root/cargo-lock.sha256"
+        cargo fetch --locked
+        export CARGO_NET_OFFLINE=true
+        [[ $(cargo pgrx --version) == *' 0.20.1' ]]
+        cargo pgrx init --pg19="$PG_CONFIG" --no-run
+        cargo pgrx package --no-default-features --features pg19 --pg-config "$PG_CONFIG"
+        sha256sum -c "$root/cargo-lock.sha256"
+    else
+        cp -a "$CARGO_TARGET_DIR/release/anon-pg19/." "$dest/"
+        datadir="$dest$("$PG_CONFIG" --sharedir)/extension/anon"
+        mkdir -p "$datadir"
+        cp -a data/*.csv data/en_US/fake/*.csv data/en_US data/fr_FR "$datadir/"
+    fi
     ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;
 esac

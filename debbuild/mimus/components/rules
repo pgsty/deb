@@ -28,6 +28,11 @@ override_dh_auto_install:
 override_dh_shlibdeps:
 	dh_shlibdeps -l$(prefix)/lib -l$(package_root)$(prefix)/lib/postgresql -l$(prefix)/lib/postgresql
 
+# DWZ cannot rewrite Rust's indexed DWARF. dh_strip still emits full dbgsym packages.
+ifneq ($(filter anon,$(component)),)
+override_dh_dwz:
+endif
+
 override_dh_makeshlibs:
 	dh_makeshlibs --no-scripts
 

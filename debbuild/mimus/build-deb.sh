@@ -12,7 +12,7 @@ kernel_version=$(dpkg-parsechangelog -l"$here/debian/changelog" -S Version)
 revision=${kernel_version##*-}
 kernel_binary="$kernel_version~$suite"
 inputs=("${MIMUS_INPUT:-$here/../SOURCES}" "$here/../SOURCES" "$here/../../src"
-        "$here/../babelfish/debian")
+        "$here/../pg_anon/patches" "$here/../babelfish/debian")
 if [[ $component == kernel ]]; then
     package=mimus-19
     version=${kernel_version%-*}
