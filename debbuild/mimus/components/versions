@@ -4,3 +4,4 @@ babelfish 7.0.0 babelfishpg_tds
 spock 5.0.15 spock
 postgis 3.7.0 postgis-3
 vector 0.8.7 vector
+cron 1.6.8 pg_cron

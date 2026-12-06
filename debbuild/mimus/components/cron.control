@@ -1,0 +1,15 @@
+Source: mimus-19-cron
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/citusdata/pg_cron
+
+Package: mimus-19-cron
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Job scheduling with pg_cron for Mimus 19
+ Job scheduling with pg_cron, built for the Mimus PostgreSQL 19 server ABI.
