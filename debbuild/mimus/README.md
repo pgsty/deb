@@ -16,7 +16,7 @@ make mimus-19-vector
 | --- | --- |
 | `mimus-19-pgtde`、`mimus-19-mysql`、`mimus-19-spock` | 仅主包。TDE 专用工具随 pgtde，Spock 的输出插件和 spockctrl 随 spock |
 | `mimus-19-babelfish` | contrib 提供 uuid-ossp，系统仓库提供 ANTLR 4.13.2 |
-| `mimus-19-vector` | 仅主包 |
+| `mimus-19-postgis`、`mimus-19-vector` | 仅主包。PostGIS 交付 geometry 和 topology |
 
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。
 

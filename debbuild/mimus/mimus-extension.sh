@@ -75,6 +75,12 @@ babelfish)
     fi
     for ext in money common tds tsql; do build_make -C "contrib/babelfishpg_$ext" "${opts[@]}"; done
     ;;
+postgis)
+    if [[ $action == build ]]; then
+        ./configure --prefix="$prefix" --with-pgconfig="$PG_CONFIG" --without-raster --without-sfcgal --without-address-standardizer
+    fi
+    build_make
+    ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;
 esac
 
