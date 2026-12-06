@@ -17,7 +17,7 @@ make mimus-19-vector
 | `mimus-19-pgtde`、`mimus-19-mysql`、`mimus-19-spock` | 仅主包。TDE 专用工具随 pgtde，Spock 的输出插件和 spockctrl 随 spock |
 | `mimus-19-babelfish` | contrib 提供 uuid-ossp，系统仓库提供 ANTLR 4.13.2 |
 | `mimus-19-documentdb` | cron、contrib、vector、postgis。包含单节点引擎、Extended RUM 和已冻结的逻辑备份修复。MongoDB 协议网关另行部署 |
-| `mimus-19-postgis`、`mimus-19-vector`、`mimus-19-anon` | 仅主包。PostGIS 交付 geometry 和 topology |
+| `mimus-19-postgis`、`mimus-19-vector`、`mimus-19-anon`、`mimus-19-wal2json` | 仅主包。PostGIS 交付 geometry 和 topology，wal2json 由逻辑槽加载 |
 | `mimus-19-vchord` | mimus-19-vector ≥ 0.8.0 |
 | `mimus-19-cron` | 仅主包 |
 

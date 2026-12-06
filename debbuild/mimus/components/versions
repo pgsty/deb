@@ -7,4 +7,5 @@ postgis 3.7.0 postgis-3
 anon 3.4.0 anon
 vchord 1.5.0 vchord
 vector 0.8.7 vector
+wal2json 2.7 wal2json
 cron 1.6.8 pg_cron

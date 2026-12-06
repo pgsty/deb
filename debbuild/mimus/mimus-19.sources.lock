@@ -17,4 +17,5 @@ spock  e98b3e21586590c7760dd43ceb30195d80d8efbb4f58ee554cac10bf41c376bf  spock-5
 postgis  832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04  postgis-3.7.0.tar.gz
 vchord  38c3beb9b7577c9846b025ef715534ca5b6956b7ff87f6caee05724422bf700d  vchord-1.5.0.tar.gz
 vector  cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector-0.8.7.tar.gz
+wal2json  e6c12d02dc32e4d610dce33ee52ea85a54e12a563e79c4844508b6c061ff07a1  wal2json-2.7.tar.gz
 cron  c19ab9bb35406c60fb51ecda993737c083850abe424acb6c1030439d00a1f8e4  mimus-pg_cron-1.6.8.tar.gz  cron.tar.gz
