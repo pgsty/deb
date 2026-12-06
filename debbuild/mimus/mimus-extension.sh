@@ -121,7 +121,7 @@ PC
     fi
     for ext in pg_documentdb_core pg_documentdb pg_documentdb_extended_rum; do build_make -C "$ext" "${doc_opts[@]}"; done
     ;;
-anon)
+anon|vchord)
     export PATH="$HOME/.cargo/bin:$PATH"
     export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-1.100.0}
     export CARGO_TARGET_DIR="$root/target" PGRX_HOME="$root/pgrx"
@@ -132,15 +132,22 @@ anon)
         sha256sum Cargo.lock > "$root/cargo-lock.sha256"
         cargo fetch --locked
         export CARGO_NET_OFFLINE=true
-        [[ $(cargo pgrx --version) == *' 0.20.1' ]]
-        cargo pgrx init --pg19="$PG_CONFIG" --no-run
-        cargo pgrx package --no-default-features --features pg19 --pg-config "$PG_CONFIG"
+        if [[ $component == anon ]]; then
+            [[ $(cargo pgrx --version) == *' 0.20.1' ]]
+            cargo pgrx init --pg19="$PG_CONFIG" --no-run
+            cargo pgrx package --no-default-features --features pg19 --pg-config "$PG_CONFIG"
+        else
+            echo 'faf0b707aba2572d5f9569fcfe955901f332a9d812742ea17f8c13b4ad15172d  Cargo.lock' | sha256sum -c -
+            export CC=clang CXX=clang++ CLANG_NO_DEFAULT_CONFIG=1 CLANG_PATH="$(command -v clang)"
+            make build PG_CONFIG="$PG_CONFIG"
+        fi
         sha256sum -c "$root/cargo-lock.sha256"
-    else
+    elif [[ $component == anon ]]; then
         cp -a "$CARGO_TARGET_DIR/release/anon-pg19/." "$dest/"
         datadir="$dest$("$PG_CONFIG" --sharedir)/extension/anon"
         mkdir -p "$datadir"
         cp -a data/*.csv data/en_US/fake/*.csv data/en_US data/fr_FR "$datadir/"
+    else make PG_CONFIG="$PG_CONFIG" DESTDIR="$dest" install
     fi
     ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;

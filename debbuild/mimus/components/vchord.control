@@ -1,0 +1,15 @@
+Source: mimus-19-vchord
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, cargo, clang (>= 1:16) | clang-19, libclang-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgsty/vchord
+
+Package: mimus-19-vchord
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}, mimus-19-vector (>= 0.8.0)
+Description: VectorChord vector similarity search for Mimus 19
+ VectorChord vector similarity search, built for the Mimus PostgreSQL 19 server ABI.

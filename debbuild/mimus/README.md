@@ -18,10 +18,11 @@ make mimus-19-vector
 | `mimus-19-babelfish` | contrib 提供 uuid-ossp，系统仓库提供 ANTLR 4.13.2 |
 | `mimus-19-documentdb` | cron、contrib、vector、postgis。包含单节点引擎、Extended RUM 和已冻结的逻辑备份修复。MongoDB 协议网关另行部署 |
 | `mimus-19-postgis`、`mimus-19-vector`、`mimus-19-anon` | 仅主包。PostGIS 交付 geometry 和 topology |
+| `mimus-19-vchord` | mimus-19-vector ≥ 0.8.0 |
 | `mimus-19-cron` | 仅主包 |
 
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。MySQL、TDS 和 DocumentDB 各用独立实例。
 
-来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。anon 还需 cargo-pgrx 0.20.1。
+来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。anon 和 vchord 使用共享镜像的 3.4.0 和 1.5.0 源码，Rust 工具链采用 1.100.0。anon 还需 cargo-pgrx 0.20.1。两个 Rust 配方沿用 Cargo.lock，可预填 Cargo 缓存后离线构建。
 
 接入新的 PGXS 扩展时，登记源码摘要，在 `components/versions` 写组件版本和模块名，添加对应的 `.control` 并注册 Makefile 目标。常规组件沿用同一份 Debian rules。
