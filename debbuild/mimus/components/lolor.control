@@ -1,0 +1,15 @@
+Source: mimus-19-lolor
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgEdge/lolor
+
+Package: mimus-19-lolor
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Large object logical replication support for Mimus 19
+ Large object logical replication support, built for the Mimus PostgreSQL 19 server ABI.

@@ -19,3 +19,4 @@ vchord  38c3beb9b7577c9846b025ef715534ca5b6956b7ff87f6caee05724422bf700d  vchord
 vector  cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector-0.8.7.tar.gz
 wal2json  e6c12d02dc32e4d610dce33ee52ea85a54e12a563e79c4844508b6c061ff07a1  wal2json-2.7.tar.gz
 cron  c19ab9bb35406c60fb51ecda993737c083850abe424acb6c1030439d00a1f8e4  mimus-pg_cron-1.6.8.tar.gz  cron.tar.gz
+lolor  3c42bdb2cce9496ca7fe3dcd8c29956307421d99bae0ec0b4f88c9f642979303  lolor-1.2.3.tar.gz
