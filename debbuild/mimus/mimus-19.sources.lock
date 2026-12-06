@@ -1,2 +1,3 @@
 # component  sha256  package-source  alternate-input
 kernel  b60407013e942d233cb6ac6ecccd656b2610920e7a9cd6ca86bb63c106de5461  mimus-19.0.1-r4-kernel.tgz  kernel.tgz
+vector  cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector-0.8.7.tar.gz

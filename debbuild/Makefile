@@ -1456,7 +1456,12 @@ $(PGDG_GAP_RECIPES):
 	$(MAKE) -C $@
 
 # Mimus source packages use the private SDK instead of PostgreSQL-common.
-.PHONY: mimus-19
+mimus_components := mimus-19-vector
+.PHONY: mimus-19 mimus-19-extensions $(mimus_components)
+mimus-19-extensions: $(mimus_components)
 
 mimus-19:
 	$(MAKE) -C mimus COMPONENT=kernel
+
+$(mimus_components):
+	$(MAKE) -C mimus COMPONENT=$(@:mimus-19-%=%)
