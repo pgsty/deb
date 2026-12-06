@@ -1,0 +1,15 @@
+Source: mimus-19-babelfish
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, g++, default-jdk-headless, cmake, bison, flex, perl, libantlr4-runtime413-dev (>= 4.13.2)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/babelfish-for-postgresql/babelfish_extensions
+
+Package: mimus-19-babelfish
+Architecture: any
+Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}, mimus-19-contrib
+Description: Babelfish T-SQL and TDS support for Mimus 19
+ Babelfish T-SQL and TDS support, built for the Mimus PostgreSQL 19 server ABI.

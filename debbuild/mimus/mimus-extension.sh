@@ -23,6 +23,15 @@ if [[ $action == prepare ]]; then
     unpack "${files[0]}" source
     case $component in
         pgtde) unpack "${files[1]}" source/subprojects/libkmip 3 ;;
+        babelfish)
+            unpack "${files[1]}" kernel
+            tsql=source/contrib/babelfishpg_tsql
+            tests=source/contrib/babelfishpg_tds/src/backend/fault_injection
+            cp "$input/${files[2]}" "$tests/fault_injection_stub.c"
+            mv "$tests/fault_injection_tests.c" "$tests/fault_injection_tests.c.disabled"
+            sed -i 's|^OBJS += antlr/libantlr_tsql.a$|SHLIB_LINK += antlr/libantlr_tsql.a\nSHLIB_PREREQS += antlr/libantlr_tsql.a|' "$tsql/Makefile"
+            sed -i 's|/usr/local/include/antlr4-runtime|/usr/include/antlr4-runtime|g' "$tsql/antlr/CMakeLists.txt" "$tsql/Makefile"
+            ;;
     esac
     exit 0
 fi
@@ -51,6 +60,20 @@ pgtde)
         ninja -C "$root/tde-build" -j"$jobs"
     else DESTDIR="$dest" ninja -C "$root/tde-build" install
     fi
+    ;;
+babelfish)
+    export PG_CFLAGS="${PG_CFLAGS:-} -Wno-error=date-time"
+    export PG_CXXFLAGS="${PG_CXXFLAGS:-} -Wno-error=date-time"
+    export ANTLR4_RUNTIME_INCLUDE_DIR=/usr/include/antlr4-runtime
+    if [[ -d /usr/lib64 && -f /usr/lib64/libantlr4-runtime.so ]]; then antlr_libdir=/usr/lib64
+    else antlr_libdir=/usr/lib/$(gcc -print-multiarch)
+    fi
+    opts=(PG_CONFIG="$PG_CONFIG" ANTLR4_RUNTIME_LIB_DIR="$antlr_libdir" BITCODE_CXXFLAGS="-std=c++17 -I/usr/include/antlr4-runtime -Wno-register")
+    if [[ $action == build ]]; then
+        make -C contrib/babelfishpg_tsql "${opts[@]}" src/pltsql_node/pltsql_nodetags.h src/pl_gram.h src/backend_parser/gram-backend.h src/backend_parser/kwlist_d.h
+        make -j"$jobs" -C contrib/babelfishpg_tsql "${opts[@]}" antlr/libantlr_tsql.a
+    fi
+    for ext in money common tds tsql; do build_make -C "contrib/babelfishpg_$ext" "${opts[@]}"; done
     ;;
 *) build_make PG_CONFIG="$PG_CONFIG" OPTFLAGS= ;;
 esac
