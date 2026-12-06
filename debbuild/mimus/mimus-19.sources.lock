@@ -24,3 +24,4 @@ snowflake  f88f94f1f06012ea290df72e379cda70360b549f9f0de3704b99f3ae06deec15  sno
 pgaudit  92a54b2c0b62d60f6dfc91fa5e99ca5b74dac327d5e4fee4b100624e9caff9bd  pgaudit-19.0.tar.gz
 pg-stat-monitor  7241e6dfe10bb6e990ca768ffb955a7352301ec98b772c0b051a8e9297bf7d10  pg_stat_monitor-2.4.1.tar.gz
 set-user  5c228557f8ced7ee30fd869aecfca7644b19353daae93589125433504474d9fb  set_user-4.3.0.tar.gz
+credcheck  48cf99623c24ec72289d5c636d1e20bfa9bff687d6bcba290eba2331234eb315  credcheck-6.0.tar.gz

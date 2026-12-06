@@ -14,3 +14,4 @@ snowflake 2.6.1 snowflake
 pgaudit 19.0 pgaudit
 pg-stat-monitor 2.4.1 pg_stat_monitor
 set-user 4.3.0 set_user
+credcheck 6.0 credcheck
