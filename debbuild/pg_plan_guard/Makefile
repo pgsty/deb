@@ -1,5 +1,5 @@
 export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
-TARBALL := pg_plan_guard-1.1.12.tar.gz
+TARBALL := pg_plan_guard-1.2.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
