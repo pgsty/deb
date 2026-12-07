@@ -1,8 +1,8 @@
-# pg_grammar_guard 0.4.10
+# pg_grammar_guard 0.5.0
 
-Source: [official v0.4.10 tag archive](https://codeload.github.com/Manuelreyesbravo/pg_grammar_guard/tar.gz/refs/tags/v0.4.10).
+Source: [official v0.5.0 tag archive](https://codeload.github.com/Manuelreyesbravo/pg_grammar_guard/tar.gz/refs/tags/v0.5.0).
 The official archive is used unchanged.
-SHA256: `25f2794cf9a1f71ee8c7f99d9e1f47dfd8b38b426db840b3815eeabe1890f3a4`.
+SHA256: `0b5e616ff1f66503e59f31b5e7f5b03b227885f2cbfdc366f3f2c23a1b1ce09a`.
 License: Apache-2.0.
 
 PostgreSQL targets: 15, 16, 17, 18, 19.
