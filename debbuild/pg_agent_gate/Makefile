@@ -3,9 +3,9 @@ CARGO_PROFILE_RELEASE_DEBUG ?= 2
 CARGO_PROFILE_RELEASE_STRIP ?= none
 export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
 
-# Source: https://github.com/Manuelreyesbravo/pg_agent_gate/archive/refs/tags/v0.4.4.tar.gz
-# SHA256: b4485321d0c0721c590d25a465aeb195380f68613a7d5b9db24497bcb33d1161
-TARBALL := pg_agent_gate-0.4.4.tar.gz
+# Source: https://github.com/Manuelreyesbravo/pg_agent_gate/archive/refs/tags/v0.4.5.tar.gz
+# SHA256: 7b410572c149ad0c838a51b9199508ae784e1b163bd24341b69d95e224ae7931
+TARBALL := pg_agent_gate-0.4.5.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -21,7 +21,7 @@ setup: check-src
 	rm -rf $(BUILD_DIR)
 	mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
-	cd $(BUILD_DIR) && patch --batch --fuzz=0 -p1 < ../patches/pg-agent-gate-0.4.4-pgrx-0.20.1.patch
+	cd $(BUILD_DIR) && patch --batch --fuzz=0 -p1 < ../patches/pg-agent-gate-0.4.5-pgrx-0.20.1.patch
 	cp -r debian $(BUILD_DIR)/debian
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
 	OS_CODENAME=$$(lsb_release -sc); sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog

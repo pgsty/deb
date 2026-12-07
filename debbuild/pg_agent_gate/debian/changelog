@@ -1,3 +1,10 @@
+pg-agent-gate (0.4.5-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 0.4.5.
+  * Rebase the pgrx 0.20.1 compatibility patch.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 12:00:00 +0800
+
 pg-agent-gate (0.4.4-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 0.4.4.

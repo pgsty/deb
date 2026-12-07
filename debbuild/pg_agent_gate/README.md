@@ -1,7 +1,7 @@
-# pg_agent_gate 0.4.4
+# pg_agent_gate 0.4.5
 
-上游标签为 `v0.4.4`，源码归档为 `pg_agent_gate-0.4.4.tar.gz`，
-SHA-256 为 `b4485321d0c0721c590d25a465aeb195380f68613a7d5b9db24497bcb33d1161`。
+上游标签为 `v0.4.5`，源码归档为 `pg_agent_gate-0.4.5.tar.gz`，
+SHA-256 为 `7b410572c149ad0c838a51b9199508ae784e1b163bd24341b69d95e224ae7931`。
 RPM 与 DEB 使用相同源码和补丁。[上游项目](https://github.com/Manuelreyesbravo/pg_agent_gate)
 
 配方使用 Rust 1.100.0 和 cargo-pgrx 0.20.1，支持 PG18 和 PG19。
