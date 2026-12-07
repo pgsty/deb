@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-VERSION := 3.1.0
+VERSION := 3.1.1
 TARBALL := pg_local_cache-$(VERSION).tar.gz
 SOURCE_TARBALL ?= $(firstword $(wildcard \
 	$(HOME)/ext/src/$(TARBALL) \

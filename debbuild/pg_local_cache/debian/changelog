@@ -1,3 +1,10 @@
+pg-local-cache (3.1.1-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 3.1.1.
+  * Use upstream PostgreSQL 19 shared memory compatibility.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 12:00:00 +0800
+
 pg-local-cache (3.1.0-1PGSTY) unstable; urgency=medium
 
   * Adapt PostgreSQL 19 APIs with version-conditional compatibility.
