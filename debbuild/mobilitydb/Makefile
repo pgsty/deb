@@ -3,10 +3,10 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-VERSION := 1.3.2
+VERSION := 1.3.3
 TARBALL := mobilitydb-$(VERSION).tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
-SOURCE_SHA256 := 6be203c04fbfeabef88994ec8fa96e8fe4345c38c38b55e2b21fa1c8b0545626
+SOURCE_SHA256 := e315ed9f06f99a9107138e28d09dce6fce5578410dcfd9307d933e0e30a80150
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 PG_VERSIONS ?= 15 16 17 18 19
