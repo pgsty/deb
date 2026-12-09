@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-TARBALL := pgvector-0.8.7.tar.gz
+TARBALL := pgvector-1.0.0.tar.gz
 
 # prepare directory
 setup:
