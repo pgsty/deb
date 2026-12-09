@@ -8,6 +8,14 @@ HOME_DIR="$(cd "${BIN_DIR}/.." && pwd)"
 TMP_DIR="$HOME_DIR/tmp"
 TARBALL_NAME="debbuild.tar.gz"
 
+# Refuse a partial release when the checkout contains unstaged new recipes.
+# ls-files below deliberately archives reviewed, indexed paths only.
+untracked=$(git -C "${HOME_DIR}" ls-files --others --exclude-standard -- debbuild)
+if [[ -n "$untracked" ]]; then
+    printf 'Untracked recipe inputs under debbuild; review before publishing:\n%s\n' "$untracked" >&2
+    exit 1
+fi
+
 # make tarball
 echo "build tmp/${TARBALL_NAME}"
 mkdir -p "${TMP_DIR}"
