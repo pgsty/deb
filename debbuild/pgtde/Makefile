@@ -26,6 +26,7 @@ check-src:
 setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(CORE_SOURCE)"
+	cd $(BUILD_DIR) && sed -i 's/"PostgreSQL \$$PG_VERSION on /"PostgreSQL $(PG_VERSION) (Percona Server for PostgreSQL $(PG_VERSION).$(PERCONA_RELEASE)) on /' configure configure.ac
 	tar -C $(BUILD_DIR) -xf "$(TDE_SOURCE)"
 	mv $(BUILD_DIR)/percona-pg_tde$(PG_MAJOR)-$(PGTDE_VERSION) $(BUILD_DIR)/.pg_tde-src
 	tar -C $(BUILD_DIR) -xf "$(POSTGIS_SOURCE)"
