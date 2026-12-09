@@ -11,7 +11,7 @@ PG_MAJOR ?= 18
 PGBASEINSTDIR := /usr/oriole-$(PG_MAJOR)
 DEB_PACKAGE := orioledb-$(PG_MAJOR)
 ORIOLEDB_PATCHSET_VERSION ?= 4
-ORIOLEDB_VERSION ?= 1.10.3
+export ORIOLEDB_VERSION ?= 1.10.3
 
 # Filter out -ffast-math which is known to cause precision issues
 export CFLAGS=$(shell dpkg-buildflags --get CFLAGS | sed 's/-ffast-math//g')
@@ -33,7 +33,6 @@ override_dh_auto_configure:
 		--docdir=$(PGBASEINSTDIR)/doc \
 		--htmldir=$(PGBASEINSTDIR)/doc/html \
 		--with-system-tzdata=/usr/share/zoneinfo \
-		--with-extra-version=" (OrioleDB $(ORIOLEDB_VERSION))" \
 			--with-lz4 --with-zstd \
 			--with-uuid=e2fs --with-libxml --with-libxslt \
 			--with-icu --with-llvm \

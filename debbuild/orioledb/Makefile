@@ -6,7 +6,7 @@ SOURCE_DIR ?= ../SOURCES
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
 ORIOLEDB_VERSION := 1.10.3
-ORIOLEDB_DEB_VERSION := 1.10.3-1
+ORIOLEDB_DEB_VERSION := 1.10.3-2
 ORIOLEDB_TARBALL := orioledb-$(ORIOLEDB_VERSION).tar.gz
 ORIOLEDB_SOURCE_TARBALL ?= $(SOURCE_DIR)/$(ORIOLEDB_TARBALL)
 
@@ -15,19 +15,19 @@ ORIOLEDB_PATCHSET_VERSION := 50
 PATCHSET_LABEL := 16_50
 PG_UPSTREAM_VERSION := 16.15
 PG_PATCH_TARBALL := postgres-patches16_50.tar.gz
-CHANGELOG_DATE := Mon, 09 Nov 2026 20:00:00 +0800
+CHANGELOG_DATE := Mon, 07 Dec 2026 19:00:00 +0800
 else ifeq ($(PG_MAJOR),17)
 ORIOLEDB_PATCHSET_VERSION := 23
 PATCHSET_LABEL := 17_23
 PG_UPSTREAM_VERSION := 17.11
 PG_PATCH_TARBALL := postgres-patches17_23.tar.gz
-CHANGELOG_DATE := Mon, 09 Nov 2026 20:00:00 +0800
+CHANGELOG_DATE := Mon, 07 Dec 2026 19:00:00 +0800
 else ifeq ($(PG_MAJOR),18)
 ORIOLEDB_PATCHSET_VERSION := 4
 PATCHSET_LABEL := 18_4
 PG_UPSTREAM_VERSION := 18.6
 PG_PATCH_TARBALL := postgres-patches18_4.tar.gz
-CHANGELOG_DATE := Mon, 09 Nov 2026 20:00:00 +0800
+CHANGELOG_DATE := Mon, 07 Dec 2026 19:00:00 +0800
 else
 $(error unsupported PG_MAJOR=$(PG_MAJOR), expected 16, 17, or 18)
 endif
@@ -69,7 +69,7 @@ setup: check-src
 	{ \
 		printf '%s\n' "$(SOURCE_PACKAGE) ($${PACKAGE_VERSION}) unstable; urgency=medium"; \
 		printf '%s\n' ""; \
-		printf '%s\n' "  * Update the bundled OriolePG kernel and OrioleDB storage engine extension."; \
+		printf '%s\n' "  * Identify the kernel once in the PostgreSQL version banner."; \
 		printf '%s\n' "  * Build from PostgreSQL $(PG_UPSTREAM_VERSION) patchset $(PATCHSET_LABEL) and OrioleDB $(ORIOLEDB_VERSION)."; \
 		printf '%s\n' ""; \
 		printf '%s\n' " -- Ruohang Feng <rh@vonng.com>  $(CHANGELOG_DATE)"; \
@@ -86,7 +86,7 @@ move: build
 clean:
 	rm -rf $(BUILD_DIR) *.buildinfo *.changes *.ddeb *.deb
 
-orioledb: orioledb-18
+orioledb: orioledb-$(PG_MAJOR)
 
 orioledb-16:
 	$(MAKE) PG_MAJOR=16 clean

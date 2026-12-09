@@ -1,3 +1,9 @@
+orioledb-18 (1.10.3-2PGSTY) unstable; urgency=medium
+
+  * Identify the kernel once in the PostgreSQL version banner.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 19:00:00 +0800
+
 orioledb-18 (1.10.3-1PGSTY) unstable; urgency=medium
 
   * Update to OrioleDB 1.10.3, fixing skipped ON CONFLICT updates after foreign key locks.
