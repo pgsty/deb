@@ -1,3 +1,9 @@
+valkey (9.2.2-1PGSTY~@RELEASE@) unstable; urgency=high
+
+  * Update to upstream security release 9.2.2.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 09 Dec 2026 13:52:00 +0800
+
 valkey (9.2.1-1PGSTY~@RELEASE@) unstable; urgency=medium
 
   * Update to upstream 9.2.1.

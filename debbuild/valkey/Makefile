@@ -1,12 +1,12 @@
 all: setup build move
 
-VERSION := 9.2.1
+VERSION := 9.2.2
 TARBALL := valkey-$(VERSION).tar.gz
 SOURCEDIR ?= ../SOURCES
 SOURCE := $(SOURCEDIR)/$(TARBALL)
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 SOURCE_URL := https://github.com/valkey-io/valkey/archive/refs/tags/$(VERSION).tar.gz
-SOURCE_SHA256 := fec5d34ac6f5c7f35cddcaae368734d8a789f1af2f7c29853e790f093d848d71
+SOURCE_SHA256 := 3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8
 OS_CODENAME ?= $(shell command -v lsb_release >/dev/null 2>&1 && lsb_release -sc || (. /etc/os-release 2>/dev/null && echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) || echo unknown)
 DEB_BUILD_OPTIONS ?= parallel=$(shell nproc)
 
