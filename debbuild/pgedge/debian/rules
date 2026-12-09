@@ -3,6 +3,9 @@
 export DH_VERBOSE=1
 export DEB_HOST_MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 SPOCK_VERSION ?= @SPOCK_VERSION@
+ifneq (@PG_MAJOR@,19)
+PGEDGE_VERSION_OPT := --with-extra-version=" (pgEdge $(SPOCK_VERSION))"
+endif
 
 # Filter out -ffast-math to avoid precision regressions.
 export CFLAGS=$(shell dpkg-buildflags --get CFLAGS | sed 's/-ffast-math//g')
@@ -34,7 +37,7 @@ override_dh_auto_configure:
 		--with-selinux --with-systemd \
 		--enable-nls \
 		--enable-dtrace \
-		--with-extra-version=" (pgEdge $(SPOCK_VERSION))"
+		$(PGEDGE_VERSION_OPT)
 
 override_dh_auto_build:
 	cd src/backend && MAKELEVEL=0 $(MAKE) submake-generated-headers

@@ -1,6 +1,9 @@
 PG_MAJOR ?= 18
 
-ifeq ($(PG_MAJOR),18)
+ifeq ($(PG_MAJOR),19)
+PG_VERSION ?= 19.0
+PKG_REV ?= 1PGSTY
+else ifeq ($(PG_MAJOR),18)
 PG_VERSION ?= 18.7
 PREVIOUS_PG_VERSION := 18.6
 else ifeq ($(PG_MAJOR),17)
@@ -13,7 +16,7 @@ else ifeq ($(PG_MAJOR),15)
 PG_VERSION ?= 15.20
 PREVIOUS_PG_VERSION := 15.19
 else
-$(error pgedge supports PG_MAJOR=15, 16, 17, or 18)
+$(error pgedge supports PG_MAJOR=15 through 19)
 endif
 
 SPOCK_VERSION ?= 5.0.15

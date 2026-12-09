@@ -34,6 +34,10 @@ endif
 			patch -p1 --fuzz=0 < "$$p"; \
 		done
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
+ifeq ($(PG_MAJOR),19)
+	cp changelog-19 $(BUILD_DIR)/debian/changelog
+	cd $(BUILD_DIR) && sed -i 's/"PostgreSQL \$$PG_VERSION on /"PostgreSQL $$PG_VERSION (pgEdge $(SPOCK_VERSION)) on /' configure configure.ac
+endif
 	find $(BUILD_DIR)/debian -type f -exec sed -i \
 		-e "s/@PG_MAJOR@/$(PG_MAJOR)/g" \
 		-e "s/@PG_VERSION@/$(PG_VERSION)/g" \
@@ -66,5 +70,7 @@ pgedge-17:
 
 pgedge-18:
 	$(MAKE) PG_MAJOR=18 clean setup build move
+pgedge-19:
+	$(MAKE) PG_MAJOR=19 clean setup build move
 
-.PHONY: all check-src setup build move clean pgedge-15 pgedge-16 pgedge-17 pgedge-18
+.PHONY: all check-src setup build move clean pgedge-15 pgedge-16 pgedge-17 pgedge-18 pgedge-19

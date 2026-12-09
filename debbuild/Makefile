@@ -1271,6 +1271,8 @@ pgedge-17:
 	cd pgedge && make PG_MAJOR=17
 pgedge-18:
 	cd pgedge && make PG_MAJOR=18
+pgedge-19:
+	cd pgedge && make PG_MAJOR=19
 
 ###############################################################
 #                        1. Building                          #
@@ -1314,7 +1316,7 @@ collect:
 	pglogical_ticker pgl_ddl_deploy pg_failover_slots db_migrator pgactive wal2mongo decoder_raw pg_bulkload logical_ddl pg_fact_loader \
 	pglinter pg_enigma pg_typeid pg_pinyin pg_eviltransform \
 	ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 pgtde pgtde-18 pgtde-19 oriole oriole_16 oriole_17 oriole_18 oriole_all orioledb orioledb-16 orioledb-17 orioledb-18 orioledb-all antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 cloudberry cloudberry-backup cloudberry-pxf polardb agensgraph inchi \
-	pgedge-15 pgedge-16 pgedge-17 pgedge-18
+	pgedge-15 pgedge-16 pgedge-17 pgedge-18 pgedge-19
 
 # Extensions added from the September 2026 discovery batch.
 
