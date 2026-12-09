@@ -162,6 +162,7 @@ if [[ $action == install ]]; then
     }
     copy_licenses . "$licenses"
     case $component in
+        babelfish) install -m 0644 THIRD-PARTY-LICENSES.txt "$licenses/" ;;
         pgtde) copy_licenses subprojects/libkmip "$licenses/libkmip" ;;
         documentdb)
             cp -a licenses "$licenses/"
