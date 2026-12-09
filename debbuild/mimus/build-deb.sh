@@ -21,6 +21,7 @@ if [[ $component == kernel ]]; then
     cp "$archive" "$work/${package}_${version}.orig.tar.gz"
     tar -xf "$archive" -C "$work"
     tree=$work/kernel
+    sed -i 's|"PostgreSQL \$PG_VERSION on |"PostgreSQL $PG_VERSION (Mimus '"$version"') on |' "$tree/configure" "$tree/configure.ac"
     cp -a debian "$tree/"
 else
     read -r name version module < <(awk -v c="$component" '$1 == c {print;exit}' components/versions)
