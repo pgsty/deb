@@ -7,9 +7,9 @@ all: setup build move
 
 .NOTPARALLEL:
 
-# Source: https://codeberg.org/gregburd/pg_turbovec/archive/v2.17.0.tar.gz
-# Normalize the archive root to pg_turbovec-2.17.0 without changing source contents.
-TARBALL := pg_turbovec-2.17.0.tar.gz
+# Source: https://codeberg.org/gregburd/pg_turbovec/archive/v2.17.1.tar.gz
+# Normalize the archive root to pg_turbovec-2.17.1 without changing source contents.
+TARBALL := pg_turbovec-2.17.1.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
