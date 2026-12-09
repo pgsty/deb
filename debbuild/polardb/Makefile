@@ -18,7 +18,7 @@ POLAR_COMMIT := 479fdbb0
 POLAR_BRANCH := POLARDB_17_STABLE
 POLARSTORE_VERSION := 1.2.42
 POLARSTORE_DEB_RELEASE ?= 3PGSTY
-DEB_RELEASE ?= 1PGSTY
+DEB_RELEASE ?= 2PGSTY
 NUMJOBS ?= $(shell nproc)
 DETECTED_CODENAME := $(shell (lsb_release -sc 2>/dev/null) || (. /etc/os-release 2>/dev/null; echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-}}))
 DETECTED_ARCH := $(shell dpkg --print-architecture 2>/dev/null)
@@ -72,6 +72,7 @@ setup: check-src check-release check-platform
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	patch -d $(BUILD_DIR) -p1 --fuzz=0 < polardb-17.12.1.0.patch
+	cd $(BUILD_DIR) && sed -i 's/(PolarDB \$$POLAR_PG_VERSION build \$$POLAR_COMMIT\$$debug_string) on \$$host_cpu-\$$host_os/(PolarDB $$POLAR_PG_VERSION) on $$host_cpu-$$host_os, build $$POLAR_COMMIT$$debug_string/' configure configure.ac
 	sed -i.bak -e "s|^code_commit=.*|code_commit=\$${POLAR_COMMIT:-$(POLAR_COMMIT)}|" $(BUILD_DIR)/package/debian/build-deb.sh
 	sed -i.bak -e "s|^code_branch=.*|code_branch=\$${POLAR_BRANCH:-$(POLAR_BRANCH)}|" $(BUILD_DIR)/package/debian/build-deb.sh
 	sed -i.bak -e "s|^polar_commit=.*|polar_commit=\$${POLAR_COMMIT:-$(POLAR_COMMIT)}|" $(BUILD_DIR)/package/debian/build-deb.sh
