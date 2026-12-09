@@ -19,7 +19,7 @@ independent tools. The bundled pg_bulkload and pg_repack clients belong to
 their extension projects and are included below the IvorySQL prefix.
 
 PGroonga advances from 4.0.4 to the official 4.0.9, and pgvector from 0.8.4
-to 0.8.7. Existing PostGIS 3.5.4, pgRouting 3.8.0 and plpgsql_check 2.8 ABI
+to 1.0.0. Existing PostGIS 3.5.4, pgRouting 3.8.0 and plpgsql_check 2.8 ABI
 (source 2.8.11) remain unchanged. Existing newer component choices such as
 pg_partman 5.4.2 and pg_textsearch 1.2.0 are retained. System GIS libraries
 remain distribution dependencies. Only EL9 uses this batch's repaired
@@ -70,7 +70,7 @@ configured proxy. `SOURCES.sha256` and `sources.json` record every exact input.
 | `pgrouting-3.8.0.tar.gz` | `pgrouting-3.8.0` |
 | `pgsql-http-1.7.1.tar.gz` | `pgsql-http-1.7.1` |
 | `pgtt-4.5.tar.gz` | `pgtt-4.5` |
-| `pgvector-0.8.7.tar.gz` | `pgvector-0.8.7` |
+| `pgvector-1.0.0.tar.gz` | `pgvector-1.0.0` |
 | `pgvectorscale-0.9.1.tar.gz` | `pgvectorscale-0.9.1` |
 | `plpgsql_check-2.8.11.tar.gz` | `plpgsql_check-2.8.11` |
 | `postgis-3.5.4.tar.gz` | `postgis-3.5.4` |
