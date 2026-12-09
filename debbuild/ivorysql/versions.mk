@@ -8,11 +8,23 @@ else ifeq ($(PG_MAJOR),18)
 PG_VERSION ?= 18.6
 IVORY_MAJOR ?= 5
 IVORY_VERSION ?= 5.6
+else ifeq ($(PG_MAJOR),17)
+PG_VERSION ?= 17.6
+IVORY_MAJOR ?= 4
+IVORY_VERSION ?= 4.6
+else ifeq ($(PG_MAJOR),16)
+PG_VERSION ?= 16.4
+IVORY_MAJOR ?= 3
+IVORY_VERSION ?= 3.4
+else ifeq ($(PG_MAJOR),15)
+PG_VERSION ?= 15.3
+IVORY_MAJOR ?= 2
+IVORY_VERSION ?= 2.3
 else
-$(error ivorysql supports PG_MAJOR=18 or 19)
+$(error ivorysql supports PG_MAJOR=15 through 19)
 endif
 
-PKG_REV ?= 1PGSTY
+PKG_REV ?= $(if $(filter 18 19,$(PG_MAJOR)),2,1)PGSTY
 PACKAGE ?= ivorysql-$(PG_MAJOR)
 TARBALL := ivorysql-$(IVORY_VERSION).tar.gz
 

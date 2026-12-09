@@ -1,0 +1,3515 @@
+Subject: Backport LLVM compatibility fixes from PostgreSQL 15.20
+Upstream: https://git.postgresql.org/gitweb/?p=postgresql.git
+Commits: fa96a74a0f7 eed1feb3fee b2e09778866 b60e3ac7603 aef521849b6 67f7aaa3817 74992929a79 19bf81c06a3 72a24bebc38 55164852d3c 4c8208c2b07 cbdd09ae1b5 c00ea2b5b4f 963fccc09cc
+
+diff --git a/src/backend/jit/llvm/Makefile b/src/backend/jit/llvm/Makefile
+index 2da122a..607d167 100644
+--- a/src/backend/jit/llvm/Makefile
++++ b/src/backend/jit/llvm/Makefile
+@@ -47,7 +47,8 @@ OBJS += \
+ 	llvmjit.o \
+ 	llvmjit_error.o \
+ 	llvmjit_inline.o \
+-	llvmjit_wrap.o
++	llvmjit_wrap.o \
++	SectionMemoryManager.o
+ 
+ # Code generation
+ OBJS += \
+diff --git a/src/backend/jit/llvm/SectionMemoryManager.LICENSE b/src/backend/jit/llvm/SectionMemoryManager.LICENSE
+new file mode 100644
+index 0000000..fa6ac54
+--- /dev/null
++++ b/src/backend/jit/llvm/SectionMemoryManager.LICENSE
+@@ -0,0 +1,279 @@
++==============================================================================
++The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
++==============================================================================
++
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++    1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++    2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++    3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++    4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++    5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++    6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++    7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++    8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++    9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++    END OF TERMS AND CONDITIONS
++
++    APPENDIX: How to apply the Apache License to your work.
++
++      To apply the Apache License to your work, attach the following
++      boilerplate notice, with the fields enclosed by brackets "[]"
++      replaced with your own identifying information. (Don't include
++      the brackets!)  The text should be enclosed in the appropriate
++      comment syntax for the file format. We also recommend that a
++      file or class name and description of purpose be included on the
++      same "printed page" as the copyright notice for easier
++      identification within third-party archives.
++
++    Copyright [yyyy] [name of copyright owner]
++
++    Licensed under the Apache License, Version 2.0 (the "License");
++    you may not use this file except in compliance with the License.
++    You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++    Unless required by applicable law or agreed to in writing, software
++    distributed under the License is distributed on an "AS IS" BASIS,
++    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++    See the License for the specific language governing permissions and
++    limitations under the License.
++
++
++---- LLVM Exceptions to the Apache 2.0 License ----
++
++As an exception, if, as a result of your compiling your source code, portions
++of this Software are embedded into an Object form of such source code, you
++may redistribute such embedded portions in such Object form without complying
++with the conditions of Sections 4(a), 4(b) and 4(d) of the License.
++
++In addition, if you combine or link compiled forms of this Software with
++software that is licensed under the GPLv2 ("Combined Software") and if a
++court of competent jurisdiction determines that the patent provision (Section
++3), the indemnity provision (Section 9) or other Section of the License
++conflicts with the conditions of the GPLv2, you may retroactively and
++prospectively choose to deem waived or otherwise exclude such Section(s) of
++the License, but only in their entirety and only with respect to the Combined
++Software.
++
++==============================================================================
++Software from third parties included in the LLVM Project:
++==============================================================================
++The LLVM Project contains third party software which is under different license
++terms. All such code will be identified clearly using at least one of two
++mechanisms:
++1) It will be in a separate directory tree with its own `LICENSE.txt` or
++   `LICENSE` file at the top containing the specific license and restrictions
++   which apply to that software, or
++2) It will contain specific license and restriction terms at the top of every
++   file.
++
++==============================================================================
++Legacy LLVM License (https://llvm.org/docs/DeveloperPolicy.html#legacy):
++==============================================================================
++University of Illinois/NCSA
++Open Source License
++
++Copyright (c) 2003-2019 University of Illinois at Urbana-Champaign.
++All rights reserved.
++
++Developed by:
++
++    LLVM Team
++
++    University of Illinois at Urbana-Champaign
++
++    http://llvm.org
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of
++this software and associated documentation files (the "Software"), to deal with
++the Software without restriction, including without limitation the rights to
++use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
++of the Software, and to permit persons to whom the Software is furnished to do
++so, subject to the following conditions:
++
++    * Redistributions of source code must retain the above copyright notice,
++      this list of conditions and the following disclaimers.
++
++    * Redistributions in binary form must reproduce the above copyright notice,
++      this list of conditions and the following disclaimers in the
++      documentation and/or other materials provided with the distribution.
++
++    * Neither the names of the LLVM Team, University of Illinois at
++      Urbana-Champaign, nor the names of its contributors may be used to
++      endorse or promote products derived from this Software without specific
++      prior written permission.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
++FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
++CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
++SOFTWARE.
++
+diff --git a/src/backend/jit/llvm/SectionMemoryManager.cpp b/src/backend/jit/llvm/SectionMemoryManager.cpp
+new file mode 100644
+index 0000000..f04e4e4
+--- /dev/null
++++ b/src/backend/jit/llvm/SectionMemoryManager.cpp
+@@ -0,0 +1,405 @@
++/*
++ * This file is from LLVM 22 (originally pull request #71968), with minor
++ * modifications to avoid name clash and work with older LLVM versions.  It
++ * replaces llvm::SectionMemoryManager, and is injected into llvm::RuntimeDyld
++ * to fix a memory layout bug on large memory ARM systems on LLVM < 22.
++ *
++ * We can remove this code (.cpp, .h, .LICENSE) once LLVM 22 is our minimum
++ * supported version or we've switched to JITLink for at least Aarch64.
++ *
++ * This file is a modified copy of a part of the LLVM source code that
++ * we would normally access from the LLVM library.  It is therefore
++ * covered by the license at https://llvm.org/LICENSE.txt, reproduced
++ * verbatim in SectionMemoryManager.LICENSE in fulfillment of clause
++ * 4a.  The bugfix changes from the pull request are also covered, per
++ * clause 5.
++ */
++
++//===- SectionMemoryManager.cpp - Memory manager for MCJIT/RtDyld *- C++ -*-==//
++//
++// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
++// See https://llvm.org/LICENSE.txt for license information.
++// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
++//
++//===----------------------------------------------------------------------===//
++//
++// This file implements the section-based memory manager used by the MCJIT
++// execution engine and RuntimeDyld
++//
++//===----------------------------------------------------------------------===//
++
++#include "jit/llvmjit_backport.h"
++
++#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++
++#include "jit/SectionMemoryManager.h"
++#include "llvm/Support/MathExtras.h"
++#include "llvm/Support/Process.h"
++
++namespace llvm {
++namespace backport {
++
++bool SectionMemoryManager::hasSpace(const MemoryGroup &MemGroup,
++                                    uintptr_t Size) const {
++  for (const FreeMemBlock &FreeMB : MemGroup.FreeMem) {
++    if (FreeMB.Free.allocatedSize() >= Size)
++      return true;
++  }
++  return false;
++}
++
++#if LLVM_VERSION_MAJOR < 16
++void SectionMemoryManager::reserveAllocationSpace(uintptr_t CodeSize,
++                                                  uint32_t CodeAlign_i,
++                                                  uintptr_t RODataSize,
++                                                  uint32_t RODataAlign_i,
++                                                  uintptr_t RWDataSize,
++                                                  uint32_t RWDataAlign_i) {
++  Align CodeAlign(CodeAlign_i);
++  Align RODataAlign(RODataAlign_i);
++  Align RWDataAlign(RWDataAlign_i);
++#else
++void SectionMemoryManager::reserveAllocationSpace(
++    uintptr_t CodeSize, Align CodeAlign, uintptr_t RODataSize,
++    Align RODataAlign, uintptr_t RWDataSize, Align RWDataAlign) {
++#endif
++  if (CodeSize == 0 && RODataSize == 0 && RWDataSize == 0)
++    return;
++
++  static const size_t PageSize = sys::Process::getPageSizeEstimate();
++
++  // Code alignment needs to be at least the stub alignment - however, we
++  // don't have an easy way to get that here so as a workaround, we assume
++  // it's 8, which is the largest value I observed across all platforms.
++  constexpr uint64_t StubAlign = 8;
++  CodeAlign = Align(std::max(CodeAlign.value(), StubAlign));
++  RODataAlign = Align(std::max(RODataAlign.value(), StubAlign));
++  RWDataAlign = Align(std::max(RWDataAlign.value(), StubAlign));
++
++  // Get space required for each section. Use the same calculation as
++  // allocateSection because we need to be able to satisfy it.
++  uint64_t RequiredCodeSize = alignTo(CodeSize, CodeAlign) + CodeAlign.value();
++  uint64_t RequiredRODataSize =
++      alignTo(RODataSize, RODataAlign) + RODataAlign.value();
++  uint64_t RequiredRWDataSize =
++      alignTo(RWDataSize, RWDataAlign) + RWDataAlign.value();
++
++  if (hasSpace(CodeMem, RequiredCodeSize) &&
++      hasSpace(RODataMem, RequiredRODataSize) &&
++      hasSpace(RWDataMem, RequiredRWDataSize)) {
++    // Sufficient space in contiguous block already available.
++    return;
++  }
++
++  // MemoryManager does not have functions for releasing memory after it's
++  // allocated. Normally it tries to use any excess blocks that were allocated
++  // due to page alignment, but if we have insufficient free memory for the
++  // request this can lead to allocating disparate memory that can violate the
++  // ARM ABI. Clear free memory so only the new allocations are used, but do
++  // not release allocated memory as it may still be in-use.
++  CodeMem.FreeMem.clear();
++  RODataMem.FreeMem.clear();
++  RWDataMem.FreeMem.clear();
++
++  // Round up to the nearest page size. Blocks must be page-aligned.
++  RequiredCodeSize = alignTo(RequiredCodeSize, PageSize);
++  RequiredRODataSize = alignTo(RequiredRODataSize, PageSize);
++  RequiredRWDataSize = alignTo(RequiredRWDataSize, PageSize);
++  uint64_t RequiredSize =
++      RequiredCodeSize + RequiredRODataSize + RequiredRWDataSize;
++
++  std::error_code ec;
++  sys::MemoryBlock MB = MMapper->allocateMappedMemory(
++      AllocationPurpose::RWData, RequiredSize, nullptr,
++      sys::Memory::MF_READ | sys::Memory::MF_WRITE, ec);
++  if (ec) {
++    return;
++  }
++  // CodeMem will arbitrarily own this MemoryBlock to handle cleanup.
++  CodeMem.AllocatedMem.push_back(MB);
++  uintptr_t Addr = (uintptr_t)MB.base();
++  FreeMemBlock FreeMB;
++  FreeMB.PendingPrefixIndex = (unsigned)-1;
++
++  if (CodeSize > 0) {
++    assert(isAddrAligned(CodeAlign, (void *)Addr));
++    FreeMB.Free = sys::MemoryBlock((void *)Addr, RequiredCodeSize);
++    CodeMem.FreeMem.push_back(FreeMB);
++    Addr += RequiredCodeSize;
++  }
++
++  if (RODataSize > 0) {
++    assert(isAddrAligned(RODataAlign, (void *)Addr));
++    FreeMB.Free = sys::MemoryBlock((void *)Addr, RequiredRODataSize);
++    RODataMem.FreeMem.push_back(FreeMB);
++    Addr += RequiredRODataSize;
++  }
++
++  if (RWDataSize > 0) {
++    assert(isAddrAligned(RWDataAlign, (void *)Addr));
++    FreeMB.Free = sys::MemoryBlock((void *)Addr, RequiredRWDataSize);
++    RWDataMem.FreeMem.push_back(FreeMB);
++  }
++}
++
++uint8_t *SectionMemoryManager::allocateDataSection(uintptr_t Size,
++                                                   unsigned Alignment,
++                                                   unsigned SectionID,
++                                                   StringRef SectionName,
++                                                   bool IsReadOnly) {
++  if (IsReadOnly)
++    return allocateSection(SectionMemoryManager::AllocationPurpose::ROData,
++                           Size, Alignment);
++  return allocateSection(SectionMemoryManager::AllocationPurpose::RWData, Size,
++                         Alignment);
++}
++
++uint8_t *SectionMemoryManager::allocateCodeSection(uintptr_t Size,
++                                                   unsigned Alignment,
++                                                   unsigned SectionID,
++                                                   StringRef SectionName) {
++  return allocateSection(SectionMemoryManager::AllocationPurpose::Code, Size,
++                         Alignment);
++}
++
++uint8_t *SectionMemoryManager::allocateSection(
++    SectionMemoryManager::AllocationPurpose Purpose, uintptr_t Size,
++    unsigned Alignment) {
++  if (!Alignment)
++    Alignment = 16;
++
++  assert(!(Alignment & (Alignment - 1)) && "Alignment must be a power of two.");
++
++  uintptr_t RequiredSize = Alignment * ((Size + Alignment - 1) / Alignment + 1);
++  uintptr_t Addr = 0;
++
++  MemoryGroup &MemGroup = [&]() -> MemoryGroup & {
++    switch (Purpose) {
++    case AllocationPurpose::Code:
++      return CodeMem;
++    case AllocationPurpose::ROData:
++      return RODataMem;
++    case AllocationPurpose::RWData:
++      return RWDataMem;
++    }
++    llvm_unreachable("Unknown SectionMemoryManager::AllocationPurpose");
++  }();
++
++  // Look in the list of free memory regions and use a block there if one
++  // is available.
++  for (FreeMemBlock &FreeMB : MemGroup.FreeMem) {
++    if (FreeMB.Free.allocatedSize() >= RequiredSize) {
++      Addr = (uintptr_t)FreeMB.Free.base();
++      uintptr_t EndOfBlock = Addr + FreeMB.Free.allocatedSize();
++      // Align the address.
++      Addr = (Addr + Alignment - 1) & ~(uintptr_t)(Alignment - 1);
++
++      if (FreeMB.PendingPrefixIndex == (unsigned)-1) {
++        // The part of the block we're giving out to the user is now pending
++        MemGroup.PendingMem.push_back(sys::MemoryBlock((void *)Addr, Size));
++
++        // Remember this pending block, such that future allocations can just
++        // modify it rather than creating a new one
++        FreeMB.PendingPrefixIndex = MemGroup.PendingMem.size() - 1;
++      } else {
++        sys::MemoryBlock &PendingMB =
++            MemGroup.PendingMem[FreeMB.PendingPrefixIndex];
++        PendingMB = sys::MemoryBlock(PendingMB.base(),
++                                     Addr + Size - (uintptr_t)PendingMB.base());
++      }
++
++      // Remember how much free space is now left in this block
++      FreeMB.Free =
++          sys::MemoryBlock((void *)(Addr + Size), EndOfBlock - Addr - Size);
++      return (uint8_t *)Addr;
++    }
++  }
++
++  // No pre-allocated free block was large enough. Allocate a new memory region.
++  // Note that all sections get allocated as read-write.  The permissions will
++  // be updated later based on memory group.
++  //
++  // FIXME: It would be useful to define a default allocation size (or add
++  // it as a constructor parameter) to minimize the number of allocations.
++  //
++  // FIXME: Initialize the Near member for each memory group to avoid
++  // interleaving.
++  std::error_code ec;
++  sys::MemoryBlock MB = MMapper->allocateMappedMemory(
++      Purpose, RequiredSize, &MemGroup.Near,
++      sys::Memory::MF_READ | sys::Memory::MF_WRITE, ec);
++  if (ec) {
++    // FIXME: Add error propagation to the interface.
++    return nullptr;
++  }
++
++  // Save this address as the basis for our next request
++  MemGroup.Near = MB;
++
++  // Copy the address to all the other groups, if they have not
++  // been initialized.
++  if (CodeMem.Near.base() == nullptr)
++    CodeMem.Near = MB;
++  if (RODataMem.Near.base() == nullptr)
++    RODataMem.Near = MB;
++  if (RWDataMem.Near.base() == nullptr)
++    RWDataMem.Near = MB;
++
++  // Remember that we allocated this memory
++  MemGroup.AllocatedMem.push_back(MB);
++  Addr = (uintptr_t)MB.base();
++  uintptr_t EndOfBlock = Addr + MB.allocatedSize();
++
++  // Align the address.
++  Addr = (Addr + Alignment - 1) & ~(uintptr_t)(Alignment - 1);
++
++  // The part of the block we're giving out to the user is now pending
++  MemGroup.PendingMem.push_back(sys::MemoryBlock((void *)Addr, Size));
++
++  // The allocateMappedMemory may allocate much more memory than we need. In
++  // this case, we store the unused memory as a free memory block.
++  unsigned FreeSize = EndOfBlock - Addr - Size;
++  if (FreeSize > 16) {
++    FreeMemBlock FreeMB;
++    FreeMB.Free = sys::MemoryBlock((void *)(Addr + Size), FreeSize);
++    FreeMB.PendingPrefixIndex = (unsigned)-1;
++    MemGroup.FreeMem.push_back(FreeMB);
++  }
++
++  // Return aligned address
++  return (uint8_t *)Addr;
++}
++
++bool SectionMemoryManager::finalizeMemory(std::string *ErrMsg) {
++  // FIXME: Should in-progress permissions be reverted if an error occurs?
++  std::error_code ec;
++
++  // Make code memory executable.
++  ec = applyMemoryGroupPermissions(CodeMem,
++                                   sys::Memory::MF_READ | sys::Memory::MF_EXEC);
++  if (ec) {
++    if (ErrMsg) {
++      *ErrMsg = ec.message();
++    }
++    return true;
++  }
++
++  // Make read-only data memory read-only.
++  ec = applyMemoryGroupPermissions(RODataMem, sys::Memory::MF_READ);
++  if (ec) {
++    if (ErrMsg) {
++      *ErrMsg = ec.message();
++    }
++    return true;
++  }
++
++  // Read-write data memory already has the correct permissions
++
++  // Some platforms with separate data cache and instruction cache require
++  // explicit cache flush, otherwise JIT code manipulations (like resolved
++  // relocations) will get to the data cache but not to the instruction cache.
++  invalidateInstructionCache();
++
++  return false;
++}
++
++static sys::MemoryBlock trimBlockToPageSize(sys::MemoryBlock M) {
++  static const size_t PageSize = sys::Process::getPageSizeEstimate();
++
++  size_t StartOverlap =
++      (PageSize - ((uintptr_t)M.base() % PageSize)) % PageSize;
++
++  size_t TrimmedSize = M.allocatedSize();
++  TrimmedSize -= StartOverlap;
++  TrimmedSize -= TrimmedSize % PageSize;
++
++  sys::MemoryBlock Trimmed((void *)((uintptr_t)M.base() + StartOverlap),
++                           TrimmedSize);
++
++  assert(((uintptr_t)Trimmed.base() % PageSize) == 0);
++  assert((Trimmed.allocatedSize() % PageSize) == 0);
++  assert(M.base() <= Trimmed.base() &&
++         Trimmed.allocatedSize() <= M.allocatedSize());
++
++  return Trimmed;
++}
++
++std::error_code
++SectionMemoryManager::applyMemoryGroupPermissions(MemoryGroup &MemGroup,
++                                                  unsigned Permissions) {
++  for (sys::MemoryBlock &MB : MemGroup.PendingMem)
++    if (std::error_code EC = MMapper->protectMappedMemory(MB, Permissions))
++      return EC;
++
++  MemGroup.PendingMem.clear();
++
++  // Now go through free blocks and trim any of them that don't span the entire
++  // page because one of the pending blocks may have overlapped it.
++  for (FreeMemBlock &FreeMB : MemGroup.FreeMem) {
++    FreeMB.Free = trimBlockToPageSize(FreeMB.Free);
++    // We cleared the PendingMem list, so all these pointers are now invalid
++    FreeMB.PendingPrefixIndex = (unsigned)-1;
++  }
++
++  // Remove all blocks which are now empty
++  erase_if(MemGroup.FreeMem, [](FreeMemBlock &FreeMB) {
++    return FreeMB.Free.allocatedSize() == 0;
++  });
++
++  return std::error_code();
++}
++
++void SectionMemoryManager::invalidateInstructionCache() {
++  for (sys::MemoryBlock &Block : CodeMem.PendingMem)
++    sys::Memory::InvalidateInstructionCache(Block.base(),
++                                            Block.allocatedSize());
++}
++
++SectionMemoryManager::~SectionMemoryManager() {
++  for (MemoryGroup *Group : {&CodeMem, &RWDataMem, &RODataMem}) {
++    for (sys::MemoryBlock &Block : Group->AllocatedMem)
++      MMapper->releaseMappedMemory(Block);
++  }
++}
++
++SectionMemoryManager::MemoryMapper::~MemoryMapper() = default;
++
++void SectionMemoryManager::anchor() {}
++
++namespace {
++// Trivial implementation of SectionMemoryManager::MemoryMapper that just calls
++// into sys::Memory.
++class DefaultMMapper final : public SectionMemoryManager::MemoryMapper {
++public:
++  sys::MemoryBlock
++  allocateMappedMemory(SectionMemoryManager::AllocationPurpose Purpose,
++                       size_t NumBytes, const sys::MemoryBlock *const NearBlock,
++                       unsigned Flags, std::error_code &EC) override {
++    return sys::Memory::allocateMappedMemory(NumBytes, NearBlock, Flags, EC);
++  }
++
++  std::error_code protectMappedMemory(const sys::MemoryBlock &Block,
++                                      unsigned Flags) override {
++    return sys::Memory::protectMappedMemory(Block, Flags);
++  }
++
++  std::error_code releaseMappedMemory(sys::MemoryBlock &M) override {
++    return sys::Memory::releaseMappedMemory(M);
++  }
++};
++} // namespace
++
++SectionMemoryManager::SectionMemoryManager(MemoryMapper *UnownedMM,
++                                           bool ReserveAlloc)
++    : MMapper(UnownedMM), OwnedMMapper(nullptr),
++      ReserveAllocation(ReserveAlloc) {
++  if (!MMapper) {
++    OwnedMMapper = std::make_unique<DefaultMMapper>();
++    MMapper = OwnedMMapper.get();
++  }
++}
++
++} // namespace backport
++} // namespace llvm
++
++#endif
+diff --git a/src/backend/jit/llvm/llvmjit.c b/src/backend/jit/llvm/llvmjit.c
+index 55236e2..4171ed2 100644
+--- a/src/backend/jit/llvm/llvmjit.c
++++ b/src/backend/jit/llvm/llvmjit.c
+@@ -18,6 +18,9 @@
+ #include <llvm-c/BitWriter.h>
+ #include <llvm-c/Core.h>
+ #include <llvm-c/ExecutionEngine.h>
++#if LLVM_VERSION_MAJOR > 16
++#include <llvm-c/Transforms/PassBuilder.h>
++#endif
+ #if LLVM_VERSION_MAJOR > 11
+ #include <llvm-c/Orc.h>
+ #include <llvm-c/OrcEE.h>
+@@ -27,14 +30,17 @@
+ #endif
+ #include <llvm-c/Support.h>
+ #include <llvm-c/Target.h>
++#if LLVM_VERSION_MAJOR < 17
+ #include <llvm-c/Transforms/IPO.h>
+ #include <llvm-c/Transforms/PassManagerBuilder.h>
+ #include <llvm-c/Transforms/Scalar.h>
+ #if LLVM_VERSION_MAJOR > 6
+ #include <llvm-c/Transforms/Utils.h>
+ #endif
++#endif
+ 
+ #include "jit/llvmjit.h"
++#include "jit/llvmjit_backport.h"
+ #include "jit/llvmjit_emit.h"
+ #include "miscadmin.h"
+ #include "portability/instr_time.h"
+@@ -42,6 +48,8 @@
+ #include "utils/memutils.h"
+ #include "utils/resowner_private.h"
+ 
++#define LLVMJIT_LLVM_CONTEXT_REUSE_MAX 100
++
+ /* Handle of a module emitted via ORC JIT */
+ typedef struct LLVMJitHandle
+ {
+@@ -85,15 +93,25 @@ LLVMTypeRef StructExprState;
+ LLVMTypeRef StructAggState;
+ LLVMTypeRef StructAggStatePerGroupData;
+ LLVMTypeRef StructAggStatePerTransData;
++LLVMTypeRef StructPlanState;
+ 
+ LLVMValueRef AttributeTemplate;
++LLVMValueRef ExecEvalSubroutineTemplate;
++LLVMValueRef ExecEvalBoolSubroutineTemplate;
+ 
+ LLVMModuleRef llvm_types_module = NULL;
+ 
+ static bool llvm_session_initialized = false;
+ static size_t llvm_generation = 0;
++
++/* number of LLVMJitContexts that currently are in use */
++static size_t llvm_jit_context_in_use_count = 0;
++
++/* how many times has the current LLVMContextRef been used */
++static size_t llvm_llvm_context_reuse_count = 0;
+ static const char *llvm_triple = NULL;
+ static const char *llvm_layout = NULL;
++static LLVMContextRef llvm_context;
+ 
+ 
+ static LLVMTargetRef llvm_targetref;
+@@ -114,6 +132,8 @@ static void llvm_compile_module(LLVMJitContext *context);
+ static void llvm_optimize_module(LLVMJitContext *context, LLVMModuleRef module);
+ 
+ static void llvm_create_types(void);
++static void llvm_set_target(void);
++static void llvm_recreate_llvm_context(void);
+ static uint64_t llvm_resolve_symbol(const char *name, void *ctx);
+ 
+ #if LLVM_VERSION_MAJOR > 11
+@@ -135,6 +155,63 @@ _PG_jit_provider_init(JitProviderCallbacks *cb)
+ 	cb->compile_expr = llvm_compile_expr;
+ }
+ 
++
++/*
++ * Every now and then create a new LLVMContextRef. Unfortunately, during every
++ * round of inlining, types may "leak" (they can still be found/used via the
++ * context, but new types will be created the next time in inlining is
++ * performed). To prevent that from slowly accumulating problematic amounts of
++ * memory, recreate the LLVMContextRef we use. We don't want to do so too
++ * often, as that implies some overhead (particularly re-loading the module
++ * summaries / modules is fairly expensive). A future TODO would be to make
++ * this more finegrained and only drop/recreate the LLVMContextRef when we know
++ * there has been inlining. If we can get the size of the context from LLVM
++ * then that might be a better way to determine when to drop/recreate rather
++ * then the usagecount heuristic currently employed.
++ */
++static void
++llvm_recreate_llvm_context(void)
++{
++	if (!llvm_context)
++		elog(ERROR, "Trying to recreate a non-existing context");
++
++	/*
++	 * We can only safely recreate the LLVM context if no other code is being
++	 * JITed, otherwise we'd release the types in use for that.
++	 */
++	if (llvm_jit_context_in_use_count > 0)
++	{
++		llvm_llvm_context_reuse_count++;
++		return;
++	}
++
++	if (llvm_llvm_context_reuse_count <= LLVMJIT_LLVM_CONTEXT_REUSE_MAX)
++	{
++		llvm_llvm_context_reuse_count++;
++		return;
++	}
++
++	/*
++	 * Need to reset the modules that the inlining code caches before
++	 * disposing of the context. LLVM modules exist within a specific LLVM
++	 * context, therefore disposing of the context before resetting the cache
++	 * would lead to dangling pointers to modules.
++	 */
++	llvm_inline_reset_caches();
++
++	LLVMContextDispose(llvm_context);
++	llvm_context = LLVMContextCreate();
++	llvm_llvm_context_reuse_count = 0;
++
++	/*
++	 * Re-build cached type information, so code generation code can rely on
++	 * that information to be present (also prevents the variables to be
++	 * dangling references).
++	 */
++	llvm_create_types();
++}
++
++
+ /*
+  * Create a context for JITing work.
+  *
+@@ -151,6 +228,8 @@ llvm_create_context(int jitFlags)
+ 
+ 	llvm_session_initialize();
+ 
++	llvm_recreate_llvm_context();
++
+ 	ResourceOwnerEnlargeJIT(CurrentResourceOwner);
+ 
+ 	context = MemoryContextAllocZero(TopMemoryContext,
+@@ -161,6 +240,8 @@ llvm_create_context(int jitFlags)
+ 	context->base.resowner = CurrentResourceOwner;
+ 	ResourceOwnerRememberJIT(CurrentResourceOwner, PointerGetDatum(context));
+ 
++	llvm_jit_context_in_use_count++;
++
+ 	return context;
+ }
+ 
+@@ -170,9 +251,15 @@ llvm_create_context(int jitFlags)
+ static void
+ llvm_release_context(JitContext *context)
+ {
+-	LLVMJitContext *llvm_context = (LLVMJitContext *) context;
++	LLVMJitContext *llvm_jit_context = (LLVMJitContext *) context;
+ 	ListCell   *lc;
+ 
++	/*
++	 * Consider as cleaned up even if we skip doing so below, that way we can
++	 * verify the tracking is correct (see llvm_shutdown()).
++	 */
++	llvm_jit_context_in_use_count--;
++
+ 	/*
+ 	 * When this backend is exiting, don't clean up LLVM. As an error might
+ 	 * have occurred from within LLVM, we do not want to risk reentering. All
+@@ -183,13 +270,13 @@ llvm_release_context(JitContext *context)
+ 
+ 	llvm_enter_fatal_on_oom();
+ 
+-	if (llvm_context->module)
++	if (llvm_jit_context->module)
+ 	{
+-		LLVMDisposeModule(llvm_context->module);
+-		llvm_context->module = NULL;
++		LLVMDisposeModule(llvm_jit_context->module);
++		llvm_jit_context->module = NULL;
+ 	}
+ 
+-	foreach(lc, llvm_context->handles)
++	foreach(lc, llvm_jit_context->handles)
+ 	{
+ 		LLVMJitHandle *jit_handle = (LLVMJitHandle *) lfirst(lc);
+ 
+@@ -219,8 +306,10 @@ llvm_release_context(JitContext *context)
+ 
+ 		pfree(jit_handle);
+ 	}
+-	list_free(llvm_context->handles);
+-	llvm_context->handles = NIL;
++	list_free(llvm_jit_context->handles);
++	llvm_jit_context->handles = NIL;
++
++	llvm_leave_fatal_on_oom();
+ }
+ 
+ /*
+@@ -238,7 +327,7 @@ llvm_mutable_module(LLVMJitContext *context)
+ 	{
+ 		context->compiled = false;
+ 		context->module_generation = llvm_generation++;
+-		context->module = LLVMModuleCreateWithName("pg");
++		context->module = LLVMModuleCreateWithNameInContext("pg", llvm_context);
+ 		LLVMSetTarget(context->module, llvm_triple);
+ 		LLVMSetDataLayout(context->module, llvm_layout);
+ 	}
+@@ -382,11 +471,7 @@ llvm_pg_var_type(const char *varname)
+ 	if (!v_srcvar)
+ 		elog(ERROR, "variable %s not in llvmjit_types.c", varname);
+ 
+-	/* look at the contained type */
+-	typ = LLVMTypeOf(v_srcvar);
+-	Assert(typ != NULL && LLVMGetTypeKind(typ) == LLVMPointerTypeKind);
+-	typ = LLVMGetElementType(typ);
+-	Assert(typ != NULL);
++	typ = LLVMGlobalGetValueType(v_srcvar);
+ 
+ 	return typ;
+ }
+@@ -398,12 +483,14 @@ llvm_pg_var_type(const char *varname)
+ LLVMTypeRef
+ llvm_pg_var_func_type(const char *varname)
+ {
+-	LLVMTypeRef typ = llvm_pg_var_type(varname);
++	LLVMValueRef v_srcvar;
++	LLVMTypeRef typ;
++
++	v_srcvar = LLVMGetNamedFunction(llvm_types_module, varname);
++	if (!v_srcvar)
++		elog(ERROR, "function %s not in llvmjit_types.c", varname);
+ 
+-	/* look at the contained type */
+-	Assert(LLVMGetTypeKind(typ) == LLVMPointerTypeKind);
+-	typ = LLVMGetElementType(typ);
+-	Assert(typ != NULL && LLVMGetTypeKind(typ) == LLVMFunctionTypeKind);
++	typ = LLVMGetFunctionType(v_srcvar);
+ 
+ 	return typ;
+ }
+@@ -433,7 +520,7 @@ llvm_pg_func(LLVMModuleRef mod, const char *funcname)
+ 
+ 	v_fn = LLVMAddFunction(mod,
+ 						   funcname,
+-						   LLVMGetElementType(LLVMTypeOf(v_srcfn)));
++						   LLVMGetFunctionType(v_srcfn));
+ 	llvm_copy_attributes(v_srcfn, v_fn);
+ 
+ 	return v_fn;
+@@ -479,8 +566,11 @@ llvm_copy_attributes(LLVMValueRef v_from, LLVMValueRef v_to)
+ 	/* copy function attributes */
+ 	llvm_copy_attributes_at_index(v_from, v_to, LLVMAttributeFunctionIndex);
+ 
+-	/* and the return value attributes */
+-	llvm_copy_attributes_at_index(v_from, v_to, LLVMAttributeReturnIndex);
++	if (LLVMGetTypeKind(LLVMGetFunctionReturnType(v_to)) != LLVMVoidTypeKind)
++	{
++		/* and the return value attributes */
++		llvm_copy_attributes_at_index(v_from, v_to, LLVMAttributeReturnIndex);
++	}
+ 
+ 	/* and each function parameter's attribute */
+ 	param_count = LLVMCountParams(v_from);
+@@ -529,7 +619,7 @@ llvm_function_reference(LLVMJitContext *context,
+ 							fcinfo->flinfo->fn_oid);
+ 		v_fn = LLVMGetNamedGlobal(mod, funcname);
+ 		if (v_fn != 0)
+-			return LLVMBuildLoad(builder, v_fn, "");
++			return l_load(builder, TypePGFunction, v_fn, "");
+ 
+ 		v_fn_addr = l_ptr_const(fcinfo->flinfo->fn_addr, TypePGFunction);
+ 
+@@ -539,7 +629,7 @@ llvm_function_reference(LLVMJitContext *context,
+ 		LLVMSetLinkage(v_fn, LLVMPrivateLinkage);
+ 		LLVMSetUnnamedAddr(v_fn, true);
+ 
+-		return LLVMBuildLoad(builder, v_fn, "");
++		return l_load(builder, TypePGFunction, v_fn, "");
+ 	}
+ 
+ 	/* check if function already has been added */
+@@ -547,7 +637,7 @@ llvm_function_reference(LLVMJitContext *context,
+ 	if (v_fn != 0)
+ 		return v_fn;
+ 
+-	v_fn = LLVMAddFunction(mod, funcname, LLVMGetElementType(TypePGFunction));
++	v_fn = LLVMAddFunction(mod, funcname, LLVMGetFunctionType(AttributeTemplate));
+ 
+ 	return v_fn;
+ }
+@@ -558,6 +648,7 @@ llvm_function_reference(LLVMJitContext *context,
+ static void
+ llvm_optimize_module(LLVMJitContext *context, LLVMModuleRef module)
+ {
++#if LLVM_VERSION_MAJOR < 17
+ 	LLVMPassManagerBuilderRef llvm_pmb;
+ 	LLVMPassManagerRef llvm_mpm;
+ 	LLVMPassManagerRef llvm_fpm;
+@@ -621,6 +712,35 @@ llvm_optimize_module(LLVMJitContext *context, LLVMModuleRef module)
+ 	LLVMDisposePassManager(llvm_mpm);
+ 
+ 	LLVMPassManagerBuilderDispose(llvm_pmb);
++#else
++	LLVMPassBuilderOptionsRef options;
++	LLVMErrorRef err;
++	const char *passes;
++
++	if (context->base.flags & PGJIT_OPT3)
++		passes = "default<O3>";
++	else if (context->base.flags & PGJIT_INLINE)
++		/* if doing inlining, but no expensive optimization, add inline pass */
++		passes = "default<O0>,mem2reg,inline";
++	else
++		/* default<O0> includes always-inline pass */
++		passes = "default<O0>,mem2reg";
++
++	options = LLVMCreatePassBuilderOptions();
++
++#ifdef LLVM_PASS_DEBUG
++	LLVMPassBuilderOptionsSetDebugLogging(options, 1);
++#endif
++
++	LLVMPassBuilderOptionsSetInlinerThreshold(options, 512);
++
++	err = LLVMRunPasses(module, passes, NULL, options);
++
++	if (err)
++		elog(ERROR, "failed to JIT module: %s", llvm_error_message(err));
++
++	LLVMDisposePassBuilderOptions(options);
++#endif
+ }
+ 
+ /*
+@@ -798,13 +918,24 @@ llvm_session_initialize(void)
+ 	LLVMInitializeNativeAsmPrinter();
+ 	LLVMInitializeNativeAsmParser();
+ 
++	if (llvm_context == NULL)
++	{
++		llvm_context = LLVMContextCreate();
++
++		llvm_jit_context_in_use_count = 0;
++		llvm_llvm_context_reuse_count = 0;
++	}
++
+ 	/*
+-	 * When targeting an LLVM version with opaque pointers enabled by
+-	 * default, turn them off for the context we build our code in.  We don't
+-	 * need to do so for other contexts (e.g. llvm_ts_context).  Once the IR is
+-	 * generated, it carries the necessary information.
++	 * When targeting LLVM 15, turn off opaque pointers for the context we
++	 * build our code in.  We don't need to do so for other contexts (e.g.
++	 * llvm_ts_context).  Once the IR is generated, it carries the necessary
++	 * information.
++	 *
++	 * For 16 and above, opaque pointers must be used, and we have special
++	 * code for that.
+ 	 */
+-#if LLVM_VERSION_MAJOR > 14
++#if LLVM_VERSION_MAJOR == 15
+ 	LLVMContextSetOpaquePointers(LLVMGetGlobalContext(), false);
+ #endif
+ 
+@@ -814,6 +945,11 @@ llvm_session_initialize(void)
+ 	 */
+ 	llvm_create_types();
+ 
++	/*
++	 * Extract target information from loaded module.
++	 */
++	llvm_set_target();
++
+ 	if (LLVMGetTargetFromTriple(llvm_triple, &llvm_targetref, &error) != 0)
+ 	{
+ 		elog(FATAL, "failed to query triple %s", error);
+@@ -909,6 +1045,10 @@ llvm_shutdown(int code, Datum arg)
+ 		return;
+ 	}
+ 
++	if (llvm_jit_context_in_use_count != 0)
++		elog(PANIC, "LLVMJitContext in use count not 0 at exit (is %zu)",
++			 llvm_jit_context_in_use_count);
++
+ #if LLVM_VERSION_MAJOR > 11
+ 	{
+ 		if (llvm_opt3_orc)
+@@ -966,19 +1106,28 @@ load_return_type(LLVMModuleRef mod, const char *name)
+ 	if (!value)
+ 		elog(ERROR, "function %s is unknown", name);
+ 
+-	/* get type of function pointer */
+-	typ = LLVMTypeOf(value);
+-	Assert(typ != NULL);
+-	/* dereference pointer */
+-	typ = LLVMGetElementType(typ);
+-	Assert(typ != NULL);
+-	/* and look at return type */
+-	typ = LLVMGetReturnType(typ);
+-	Assert(typ != NULL);
++	typ = LLVMGetFunctionReturnType(value); /* in llvmjit_wrap.cpp */
+ 
+ 	return typ;
+ }
+ 
++/*
++ * Load triple & layout from clang emitted file so we're guaranteed to be
++ * compatible.
++ */
++static void
++llvm_set_target(void)
++{
++	if (!llvm_types_module)
++		elog(ERROR, "failed to extract target information, llvmjit_types.c not loaded");
++
++	if (llvm_triple == NULL)
++		llvm_triple = pstrdup(LLVMGetTarget(llvm_types_module));
++
++	if (llvm_layout == NULL)
++		llvm_layout = pstrdup(LLVMGetDataLayoutStr(llvm_types_module));
++}
++
+ /*
+  * Load required information, types, function signatures from llvmjit_types.c
+  * and make them available in global variables.
+@@ -1002,19 +1151,12 @@ llvm_create_types(void)
+ 	}
+ 
+ 	/* eagerly load contents, going to need it all */
+-	if (LLVMParseBitcode2(buf, &llvm_types_module))
++	if (LLVMParseBitcodeInContext2(llvm_context, buf, &llvm_types_module))
+ 	{
+-		elog(ERROR, "LLVMParseBitcode2 of %s failed", path);
++		elog(ERROR, "LLVMParseBitcodeInContext2 of %s failed", path);
+ 	}
+ 	LLVMDisposeMemoryBuffer(buf);
+ 
+-	/*
+-	 * Load triple & layout from clang emitted file so we're guaranteed to be
+-	 * compatible.
+-	 */
+-	llvm_triple = pstrdup(LLVMGetTarget(llvm_types_module));
+-	llvm_layout = pstrdup(LLVMGetDataLayoutStr(llvm_types_module));
+-
+ 	TypeSizeT = llvm_pg_var_type("TypeSizeT");
+ 	TypeParamBool = load_return_type(llvm_types_module, "FunctionReturningBool");
+ 	TypeStorageBool = llvm_pg_var_type("TypeStorageBool");
+@@ -1029,12 +1171,17 @@ llvm_create_types(void)
+ 	StructHeapTupleTableSlot = llvm_pg_var_type("StructHeapTupleTableSlot");
+ 	StructMinimalTupleTableSlot = llvm_pg_var_type("StructMinimalTupleTableSlot");
+ 	StructHeapTupleData = llvm_pg_var_type("StructHeapTupleData");
++	StructHeapTupleHeaderData = llvm_pg_var_type("StructHeapTupleHeaderData");
+ 	StructTupleDescData = llvm_pg_var_type("StructTupleDescData");
+ 	StructAggState = llvm_pg_var_type("StructAggState");
+ 	StructAggStatePerGroupData = llvm_pg_var_type("StructAggStatePerGroupData");
+ 	StructAggStatePerTransData = llvm_pg_var_type("StructAggStatePerTransData");
++	StructPlanState = llvm_pg_var_type("StructPlanState");
++	StructMinimalTupleData = llvm_pg_var_type("StructMinimalTupleData");
+ 
+ 	AttributeTemplate = LLVMGetNamedFunction(llvm_types_module, "AttributeTemplate");
++	ExecEvalSubroutineTemplate = LLVMGetNamedFunction(llvm_types_module, "ExecEvalSubroutineTemplate");
++	ExecEvalBoolSubroutineTemplate = LLVMGetNamedFunction(llvm_types_module, "ExecEvalBoolSubroutineTemplate");
+ }
+ 
+ /*
+@@ -1174,8 +1321,16 @@ llvm_log_jit_error(void *ctx, LLVMErrorRef error)
+ static LLVMOrcObjectLayerRef
+ llvm_create_object_layer(void *Ctx, LLVMOrcExecutionSessionRef ES, const char *Triple)
+ {
++#if LLVM_VERSION_MAJOR >= 22
+ 	LLVMOrcObjectLayerRef objlayer =
+-	LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManager(ES);
++		LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManagerReserveAlloc(ES, true);
++#elif defined(USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER)
++	LLVMOrcObjectLayerRef objlayer =
++		LLVMOrcCreateRTDyldObjectLinkingLayerWithSafeSectionMemoryManager(ES);
++#else
++	LLVMOrcObjectLayerRef objlayer =
++		LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManager(ES);
++#endif
+ 
+ #if defined(HAVE_DECL_LLVMCREATEGDBREGISTRATIONLISTENER) && HAVE_DECL_LLVMCREATEGDBREGISTRATIONLISTENER
+ 	if (jit_debugging_support)
+@@ -1191,7 +1346,8 @@ llvm_create_object_layer(void *Ctx, LLVMOrcExecutionSessionRef ES, const char *T
+ 	{
+ 		LLVMJITEventListenerRef l = LLVMCreatePerfJITEventListener();
+ 
+-		LLVMOrcRTDyldObjectLinkingLayerRegisterJITEventListener(objlayer, l);
++		if (l)
++			LLVMOrcRTDyldObjectLinkingLayerRegisterJITEventListener(objlayer, l);
+ 	}
+ #endif
+ 
+diff --git a/src/backend/jit/llvm/llvmjit_deform.c b/src/backend/jit/llvm/llvmjit_deform.c
+index 661f152..489ef34 100644
+--- a/src/backend/jit/llvm/llvmjit_deform.c
++++ b/src/backend/jit/llvm/llvmjit_deform.c
+@@ -37,6 +37,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	char	   *funcname;
+ 
+ 	LLVMModuleRef mod;
++	LLVMContextRef lc;
+ 	LLVMBuilderRef b;
+ 
+ 	LLVMTypeRef deform_sig;
+@@ -99,6 +100,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		return NULL;
+ 
+ 	mod = llvm_mutable_module(context);
++	lc = LLVMGetModuleContext(mod);
+ 
+ 	funcname = llvm_expand_funcname(context, "deform");
+ 
+@@ -133,8 +135,8 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 
+ 		param_types[0] = l_ptr(StructTupleTableSlot);
+ 
+-		deform_sig = LLVMFunctionType(LLVMVoidType(), param_types,
+-									  lengthof(param_types), 0);
++		deform_sig = LLVMFunctionType(LLVMVoidTypeInContext(lc),
++									  param_types, lengthof(param_types), 0);
+ 	}
+ 	v_deform_fn = LLVMAddFunction(mod, funcname, deform_sig);
+ 	LLVMSetLinkage(v_deform_fn, LLVMInternalLinkage);
+@@ -142,17 +144,17 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	llvm_copy_attributes(AttributeTemplate, v_deform_fn);
+ 
+ 	b_entry =
+-		LLVMAppendBasicBlock(v_deform_fn, "entry");
++		LLVMAppendBasicBlockInContext(lc, v_deform_fn, "entry");
+ 	b_adjust_unavail_cols =
+-		LLVMAppendBasicBlock(v_deform_fn, "adjust_unavail_cols");
++		LLVMAppendBasicBlockInContext(lc, v_deform_fn, "adjust_unavail_cols");
+ 	b_find_start =
+-		LLVMAppendBasicBlock(v_deform_fn, "find_startblock");
++		LLVMAppendBasicBlockInContext(lc, v_deform_fn, "find_startblock");
+ 	b_out =
+-		LLVMAppendBasicBlock(v_deform_fn, "outblock");
++		LLVMAppendBasicBlockInContext(lc, v_deform_fn, "outblock");
+ 	b_dead =
+-		LLVMAppendBasicBlock(v_deform_fn, "deadblock");
++		LLVMAppendBasicBlockInContext(lc, v_deform_fn, "deadblock");
+ 
+-	b = LLVMCreateBuilder();
++	b = LLVMCreateBuilderInContext(lc);
+ 
+ 	attcheckattnoblocks = palloc(sizeof(LLVMBasicBlockRef) * natts);
+ 	attstartblocks = palloc(sizeof(LLVMBasicBlockRef) * natts);
+@@ -171,13 +173,13 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	v_slot = LLVMGetParam(v_deform_fn, 0);
+ 
+ 	v_tts_values =
+-		l_load_struct_gep(b, v_slot, FIELDNO_TUPLETABLESLOT_VALUES,
++		l_load_struct_gep(b, StructTupleTableSlot, v_slot, FIELDNO_TUPLETABLESLOT_VALUES,
+ 						  "tts_values");
+ 	v_tts_nulls =
+-		l_load_struct_gep(b, v_slot, FIELDNO_TUPLETABLESLOT_ISNULL,
++		l_load_struct_gep(b, StructTupleTableSlot, v_slot, FIELDNO_TUPLETABLESLOT_ISNULL,
+ 						  "tts_ISNULL");
+-	v_flagsp = LLVMBuildStructGEP(b, v_slot, FIELDNO_TUPLETABLESLOT_FLAGS, "");
+-	v_nvalidp = LLVMBuildStructGEP(b, v_slot, FIELDNO_TUPLETABLESLOT_NVALID, "");
++	v_flagsp = l_struct_gep(b, StructTupleTableSlot, v_slot, FIELDNO_TUPLETABLESLOT_FLAGS, "");
++	v_nvalidp = l_struct_gep(b, StructTupleTableSlot, v_slot, FIELDNO_TUPLETABLESLOT_NVALID, "");
+ 
+ 	if (ops == &TTSOpsHeapTuple || ops == &TTSOpsBufferHeapTuple)
+ 	{
+@@ -188,9 +190,9 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 							 v_slot,
+ 							 l_ptr(StructHeapTupleTableSlot),
+ 							 "heapslot");
+-		v_slotoffp = LLVMBuildStructGEP(b, v_heapslot, FIELDNO_HEAPTUPLETABLESLOT_OFF, "");
++		v_slotoffp = l_struct_gep(b, StructHeapTupleTableSlot, v_heapslot, FIELDNO_HEAPTUPLETABLESLOT_OFF, "");
+ 		v_tupleheaderp =
+-			l_load_struct_gep(b, v_heapslot, FIELDNO_HEAPTUPLETABLESLOT_TUPLE,
++			l_load_struct_gep(b, StructHeapTupleTableSlot, v_heapslot, FIELDNO_HEAPTUPLETABLESLOT_TUPLE,
+ 							  "tupleheader");
+ 	}
+ 	else if (ops == &TTSOpsMinimalTuple)
+@@ -202,9 +204,15 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 							 v_slot,
+ 							 l_ptr(StructMinimalTupleTableSlot),
+ 							 "minimalslot");
+-		v_slotoffp = LLVMBuildStructGEP(b, v_minimalslot, FIELDNO_MINIMALTUPLETABLESLOT_OFF, "");
++		v_slotoffp = l_struct_gep(b,
++								  StructMinimalTupleTableSlot,
++								  v_minimalslot,
++								  FIELDNO_MINIMALTUPLETABLESLOT_OFF, "");
+ 		v_tupleheaderp =
+-			l_load_struct_gep(b, v_minimalslot, FIELDNO_MINIMALTUPLETABLESLOT_TUPLE,
++			l_load_struct_gep(b,
++							  StructMinimalTupleTableSlot,
++							  v_minimalslot,
++							  FIELDNO_MINIMALTUPLETABLESLOT_TUPLE,
+ 							  "tupleheader");
+ 	}
+ 	else
+@@ -214,21 +222,29 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	}
+ 
+ 	v_tuplep =
+-		l_load_struct_gep(b, v_tupleheaderp, FIELDNO_HEAPTUPLEDATA_DATA,
++		l_load_struct_gep(b,
++						  StructHeapTupleData,
++						  v_tupleheaderp,
++						  FIELDNO_HEAPTUPLEDATA_DATA,
+ 						  "tuple");
+ 	v_bits =
+ 		LLVMBuildBitCast(b,
+-						 LLVMBuildStructGEP(b, v_tuplep,
+-											FIELDNO_HEAPTUPLEHEADERDATA_BITS,
+-											""),
+-						 l_ptr(LLVMInt8Type()),
++						 l_struct_gep(b,
++									  StructHeapTupleHeaderData,
++									  v_tuplep,
++									  FIELDNO_HEAPTUPLEHEADERDATA_BITS,
++									  ""),
++						 l_ptr(LLVMInt8TypeInContext(lc)),
+ 						 "t_bits");
+ 	v_infomask1 =
+-		l_load_struct_gep(b, v_tuplep,
++		l_load_struct_gep(b,
++						  StructHeapTupleHeaderData,
++						  v_tuplep,
+ 						  FIELDNO_HEAPTUPLEHEADERDATA_INFOMASK,
+ 						  "infomask1");
+ 	v_infomask2 =
+ 		l_load_struct_gep(b,
++						  StructHeapTupleHeaderData,
+ 						  v_tuplep, FIELDNO_HEAPTUPLEHEADERDATA_INFOMASK2,
+ 						  "infomask2");
+ 
+@@ -236,14 +252,14 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	v_hasnulls =
+ 		LLVMBuildICmp(b, LLVMIntNE,
+ 					  LLVMBuildAnd(b,
+-								   l_int16_const(HEAP_HASNULL),
++								   l_int16_const(lc, HEAP_HASNULL),
+ 								   v_infomask1, ""),
+-					  l_int16_const(0),
++					  l_int16_const(lc, 0),
+ 					  "hasnulls");
+ 
+ 	/* t_infomask2 & HEAP_NATTS_MASK */
+ 	v_maxatt = LLVMBuildAnd(b,
+-							l_int16_const(HEAP_NATTS_MASK),
++							l_int16_const(lc, HEAP_NATTS_MASK),
+ 							v_infomask2,
+ 							"maxatt");
+ 
+@@ -253,19 +269,21 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	 */
+ 	v_hoff =
+ 		LLVMBuildZExt(b,
+-					  l_load_struct_gep(b, v_tuplep,
++					  l_load_struct_gep(b,
++										StructHeapTupleHeaderData,
++										v_tuplep,
+ 										FIELDNO_HEAPTUPLEHEADERDATA_HOFF,
+ 										""),
+-					  LLVMInt32Type(), "t_hoff");
++					  LLVMInt32TypeInContext(lc), "t_hoff");
+ 
+-	v_tupdata_base =
+-		LLVMBuildGEP(b,
+-					 LLVMBuildBitCast(b,
+-									  v_tuplep,
+-									  l_ptr(LLVMInt8Type()),
+-									  ""),
+-					 &v_hoff, 1,
+-					 "v_tupdata_base");
++	v_tupdata_base = l_gep(b,
++						   LLVMInt8TypeInContext(lc),
++						   LLVMBuildBitCast(b,
++											v_tuplep,
++											l_ptr(LLVMInt8TypeInContext(lc)),
++											""),
++						   &v_hoff, 1,
++						   "v_tupdata_base");
+ 
+ 	/*
+ 	 * Load tuple start offset from slot. Will be reset below in case there's
+@@ -274,7 +292,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	{
+ 		LLVMValueRef v_off_start;
+ 
+-		v_off_start = LLVMBuildLoad(b, v_slotoffp, "v_slot_off");
++		v_off_start = l_load(b, LLVMInt32TypeInContext(lc), v_slotoffp, "v_slot_off");
+ 		v_off_start = LLVMBuildZExt(b, v_off_start, TypeSizeT, "");
+ 		LLVMBuildStore(b, v_off_start, v_offp);
+ 	}
+@@ -314,12 +332,13 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	else
+ 	{
+ 		LLVMValueRef v_params[3];
++		LLVMValueRef f;
+ 
+ 		/* branch if not all columns available */
+ 		LLVMBuildCondBr(b,
+ 						LLVMBuildICmp(b, LLVMIntULT,
+ 									  v_maxatt,
+-									  l_int16_const(natts),
++									  l_int16_const(lc, natts),
+ 									  ""),
+ 						b_adjust_unavail_cols,
+ 						b_find_start);
+@@ -328,16 +347,18 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		LLVMPositionBuilderAtEnd(b, b_adjust_unavail_cols);
+ 
+ 		v_params[0] = v_slot;
+-		v_params[1] = LLVMBuildZExt(b, v_maxatt, LLVMInt32Type(), "");
+-		v_params[2] = l_int32_const(natts);
+-		LLVMBuildCall(b, llvm_pg_func(mod, "slot_getmissingattrs"),
+-					  v_params, lengthof(v_params), "");
++		v_params[1] = LLVMBuildZExt(b, v_maxatt, LLVMInt32TypeInContext(lc), "");
++		v_params[2] = l_int32_const(lc, natts);
++		f = llvm_pg_func(mod, "slot_getmissingattrs");
++		l_call(b,
++			   LLVMGetFunctionType(f), f,
++			   v_params, lengthof(v_params), "");
+ 		LLVMBuildBr(b, b_find_start);
+ 	}
+ 
+ 	LLVMPositionBuilderAtEnd(b, b_find_start);
+ 
+-	v_nvalid = LLVMBuildLoad(b, v_nvalidp, "");
++	v_nvalid = l_load(b, LLVMInt16TypeInContext(lc), v_nvalidp, "");
+ 
+ 	/*
+ 	 * Build switch to go from nvalid to the right startblock.  Callers
+@@ -352,7 +373,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 
+ 		for (attnum = 0; attnum < natts; attnum++)
+ 		{
+-			LLVMValueRef v_attno = l_int16_const(attnum);
++			LLVMValueRef v_attno = l_int16_const(lc, attnum);
+ 
+ 			LLVMAddCase(v_switch, v_attno, attcheckattnoblocks[attnum]);
+ 		}
+@@ -375,7 +396,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		Form_pg_attribute att = TupleDescAttr(desc, attnum);
+ 		LLVMValueRef v_incby;
+ 		int			alignto;
+-		LLVMValueRef l_attno = l_int16_const(attnum);
++		LLVMValueRef l_attno = l_int16_const(lc, attnum);
+ 		LLVMValueRef v_attdatap;
+ 		LLVMValueRef v_resultp;
+ 
+@@ -436,14 +457,14 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 			else
+ 				b_next = attcheckattnoblocks[attnum + 1];
+ 
+-			v_nullbyteno = l_int32_const(attnum >> 3);
+-			v_nullbytemask = l_int8_const(1 << ((attnum) & 0x07));
+-			v_nullbyte = l_load_gep1(b, v_bits, v_nullbyteno, "attnullbyte");
++			v_nullbyteno = l_int32_const(lc, attnum >> 3);
++			v_nullbytemask = l_int8_const(lc, 1 << ((attnum) & 0x07));
++			v_nullbyte = l_load_gep1(b, LLVMInt8TypeInContext(lc), v_bits, v_nullbyteno, "attnullbyte");
+ 
+ 			v_nullbit = LLVMBuildICmp(b,
+ 									  LLVMIntEQ,
+ 									  LLVMBuildAnd(b, v_nullbyte, v_nullbytemask, ""),
+-									  l_int8_const(0),
++									  l_int8_const(lc, 0),
+ 									  "attisnull");
+ 
+ 			v_attisnull = LLVMBuildAnd(b, v_hasnulls, v_nullbit, "");
+@@ -454,12 +475,12 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 
+ 			/* store null-byte */
+ 			LLVMBuildStore(b,
+-						   l_int8_const(1),
+-						   LLVMBuildGEP(b, v_tts_nulls, &l_attno, 1, ""));
++						   l_int8_const(lc, 1),
++						   l_gep(b, LLVMInt8TypeInContext(lc), v_tts_nulls, &l_attno, 1, ""));
+ 			/* store zero datum */
+ 			LLVMBuildStore(b,
+ 						   l_sizet_const(0),
+-						   LLVMBuildGEP(b, v_tts_values, &l_attno, 1, ""));
++						   l_gep(b, TypeSizeT, v_tts_values, &l_attno, 1, ""));
+ 
+ 			LLVMBuildBr(b, b_next);
+ 			attguaranteedalign = false;
+@@ -518,13 +539,14 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 				/* don't know if short varlena or not */
+ 				attguaranteedalign = false;
+ 
+-				v_off = LLVMBuildLoad(b, v_offp, "");
++				v_off = l_load(b, TypeSizeT, v_offp, "");
+ 
+ 				v_possible_padbyte =
+-					l_load_gep1(b, v_tupdata_base, v_off, "padbyte");
++					l_load_gep1(b, LLVMInt8TypeInContext(lc), v_tupdata_base,
++								v_off, "padbyte");
+ 				v_ispad =
+ 					LLVMBuildICmp(b, LLVMIntEQ,
+-								  v_possible_padbyte, l_int8_const(0),
++								  v_possible_padbyte, l_int8_const(lc, 0),
+ 								  "ispadbyte");
+ 				LLVMBuildCondBr(b, v_ispad,
+ 								attalignblocks[attnum],
+@@ -540,7 +562,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 			/* translation of alignment code (cf TYPEALIGN()) */
+ 			{
+ 				LLVMValueRef v_off_aligned;
+-				LLVMValueRef v_off = LLVMBuildLoad(b, v_offp, "");
++				LLVMValueRef v_off = l_load(b, TypeSizeT, v_offp, "");
+ 
+ 				/* ((ALIGNVAL) - 1) */
+ 				LLVMValueRef v_alignval = l_sizet_const(alignto - 1);
+@@ -629,18 +651,18 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 
+ 		/* compute address to load data from */
+ 		{
+-			LLVMValueRef v_off = LLVMBuildLoad(b, v_offp, "");
++			LLVMValueRef v_off = l_load(b, TypeSizeT, v_offp, "");
+ 
+ 			v_attdatap =
+-				LLVMBuildGEP(b, v_tupdata_base, &v_off, 1, "");
++				l_gep(b, LLVMInt8TypeInContext(lc), v_tupdata_base, &v_off, 1, "");
+ 		}
+ 
+ 		/* compute address to store value at */
+-		v_resultp = LLVMBuildGEP(b, v_tts_values, &l_attno, 1, "");
++		v_resultp = l_gep(b, TypeSizeT, v_tts_values, &l_attno, 1, "");
+ 
+ 		/* store null-byte (false) */
+-		LLVMBuildStore(b, l_int8_const(0),
+-					   LLVMBuildGEP(b, v_tts_nulls, &l_attno, 1, ""));
++		LLVMBuildStore(b, l_int8_const(lc, 0),
++					   l_gep(b, TypeStorageBool, v_tts_nulls, &l_attno, 1, ""));
+ 
+ 		/*
+ 		 * Store datum. For byval: datums copy the value, extend to Datum's
+@@ -649,12 +671,12 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		if (att->attbyval)
+ 		{
+ 			LLVMValueRef v_tmp_loaddata;
+-			LLVMTypeRef vartypep =
+-			LLVMPointerType(LLVMIntType(att->attlen * 8), 0);
++			LLVMTypeRef vartype = LLVMIntTypeInContext(lc, att->attlen * 8);
++			LLVMTypeRef vartypep = LLVMPointerType(vartype, 0);
+ 
+ 			v_tmp_loaddata =
+ 				LLVMBuildPointerCast(b, v_attdatap, vartypep, "");
+-			v_tmp_loaddata = LLVMBuildLoad(b, v_tmp_loaddata, "attr_byval");
++			v_tmp_loaddata = l_load(b, vartype, v_tmp_loaddata, "attr_byval");
+ 			v_tmp_loaddata = LLVMBuildZExt(b, v_tmp_loaddata, TypeSizeT, "");
+ 
+ 			LLVMBuildStore(b, v_tmp_loaddata, v_resultp);
+@@ -679,18 +701,20 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		}
+ 		else if (att->attlen == -1)
+ 		{
+-			v_incby = LLVMBuildCall(b,
+-									llvm_pg_func(mod, "varsize_any"),
+-									&v_attdatap, 1,
+-									"varsize_any");
++			v_incby = l_call(b,
++							 llvm_pg_var_func_type("varsize_any"),
++							 llvm_pg_func(mod, "varsize_any"),
++							 &v_attdatap, 1,
++							 "varsize_any");
+ 			l_callsite_ro(v_incby);
+ 			l_callsite_alwaysinline(v_incby);
+ 		}
+ 		else if (att->attlen == -2)
+ 		{
+-			v_incby = LLVMBuildCall(b,
+-									llvm_pg_func(mod, "strlen"),
+-									&v_attdatap, 1, "strlen");
++			v_incby = l_call(b,
++							 llvm_pg_var_func_type("strlen"),
++							 llvm_pg_func(mod, "strlen"),
++							 &v_attdatap, 1, "strlen");
+ 
+ 			l_callsite_ro(v_incby);
+ 
+@@ -710,7 +734,7 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 		}
+ 		else
+ 		{
+-			LLVMValueRef v_off = LLVMBuildLoad(b, v_offp, "");
++			LLVMValueRef v_off = l_load(b, TypeSizeT, v_offp, "");
+ 
+ 			v_off = LLVMBuildAdd(b, v_off, v_incby, "increment_offset");
+ 			LLVMBuildStore(b, v_off, v_offp);
+@@ -736,14 +760,14 @@ slot_compile_deform(LLVMJitContext *context, TupleDesc desc,
+ 	LLVMPositionBuilderAtEnd(b, b_out);
+ 
+ 	{
+-		LLVMValueRef v_off = LLVMBuildLoad(b, v_offp, "");
++		LLVMValueRef v_off = l_load(b, TypeSizeT, v_offp, "");
+ 		LLVMValueRef v_flags;
+ 
+-		LLVMBuildStore(b, l_int16_const(natts), v_nvalidp);
+-		v_off = LLVMBuildTrunc(b, v_off, LLVMInt32Type(), "");
++		LLVMBuildStore(b, l_int16_const(lc, natts), v_nvalidp);
++		v_off = LLVMBuildTrunc(b, v_off, LLVMInt32TypeInContext(lc), "");
+ 		LLVMBuildStore(b, v_off, v_slotoffp);
+-		v_flags = LLVMBuildLoad(b, v_flagsp, "tts_flags");
+-		v_flags = LLVMBuildOr(b, v_flags, l_int16_const(TTS_FLAG_SLOW), "");
++		v_flags = l_load(b, LLVMInt16TypeInContext(lc), v_flagsp, "tts_flags");
++		v_flags = LLVMBuildOr(b, v_flags, l_int16_const(lc, TTS_FLAG_SLOW), "");
+ 		LLVMBuildStore(b, v_flags, v_flagsp);
+ 		LLVMBuildRetVoid(b);
+ 	}
+diff --git a/src/backend/jit/llvm/llvmjit_expr.c b/src/backend/jit/llvm/llvmjit_expr.c
+index f7a4e6a..29bbf65 100644
+--- a/src/backend/jit/llvm/llvmjit_expr.c
++++ b/src/backend/jit/llvm/llvmjit_expr.c
+@@ -62,7 +62,9 @@ static LLVMValueRef build_EvalXFuncInt(LLVMBuilderRef b, LLVMModuleRef mod,
+ 									   LLVMValueRef v_state,
+ 									   ExprEvalStep *op,
+ 									   int natts, LLVMValueRef *v_args);
++#if LLVM_VERSION_MAJOR < 22
+ static LLVMValueRef create_LifetimeEnd(LLVMModuleRef mod);
++#endif
+ 
+ /* macro making it easier to call ExecEval* functions */
+ #define build_EvalXFunc(b, mod, funcname, v_state, op, ...) \
+@@ -84,6 +86,7 @@ llvm_compile_expr(ExprState *state)
+ 
+ 	LLVMBuilderRef b;
+ 	LLVMModuleRef mod;
++	LLVMContextRef lc;
+ 	LLVMValueRef eval_fn;
+ 	LLVMBasicBlockRef entry;
+ 	LLVMBasicBlockRef *opblocks;
+@@ -143,19 +146,20 @@ llvm_compile_expr(ExprState *state)
+ 	INSTR_TIME_SET_CURRENT(starttime);
+ 
+ 	mod = llvm_mutable_module(context);
++	lc = LLVMGetModuleContext(mod);
+ 
+-	b = LLVMCreateBuilder();
++	b = LLVMCreateBuilderInContext(lc);
+ 
+ 	funcname = llvm_expand_funcname(context, "evalexpr");
+ 
+ 	/* create function */
+ 	eval_fn = LLVMAddFunction(mod, funcname,
+-							  llvm_pg_var_func_type("TypeExprStateEvalFunc"));
++							  llvm_pg_var_func_type("ExecInterpExprStillValid"));
+ 	LLVMSetLinkage(eval_fn, LLVMExternalLinkage);
+ 	LLVMSetVisibility(eval_fn, LLVMDefaultVisibility);
+ 	llvm_copy_attributes(AttributeTemplate, eval_fn);
+ 
+-	entry = LLVMAppendBasicBlock(eval_fn, "entry");
++	entry = LLVMAppendBasicBlockInContext(lc, eval_fn, "entry");
+ 
+ 	/* build state */
+ 	v_state = LLVMGetParam(eval_fn, 0);
+@@ -164,61 +168,95 @@ llvm_compile_expr(ExprState *state)
+ 
+ 	LLVMPositionBuilderAtEnd(b, entry);
+ 
+-	v_tmpvaluep = LLVMBuildStructGEP(b, v_state,
+-									 FIELDNO_EXPRSTATE_RESVALUE,
+-									 "v.state.resvalue");
+-	v_tmpisnullp = LLVMBuildStructGEP(b, v_state,
+-									  FIELDNO_EXPRSTATE_RESNULL,
+-									  "v.state.resnull");
+-	v_parent = l_load_struct_gep(b, v_state,
++	v_tmpvaluep = l_struct_gep(b,
++							   StructExprState,
++							   v_state,
++							   FIELDNO_EXPRSTATE_RESVALUE,
++							   "v.state.resvalue");
++	v_tmpisnullp = l_struct_gep(b,
++								StructExprState,
++								v_state,
++								FIELDNO_EXPRSTATE_RESNULL,
++								"v.state.resnull");
++	v_parent = l_load_struct_gep(b,
++								 StructExprState,
++								 v_state,
+ 								 FIELDNO_EXPRSTATE_PARENT,
+ 								 "v.state.parent");
+ 
+ 	/* build global slots */
+-	v_scanslot = l_load_struct_gep(b, v_econtext,
++	v_scanslot = l_load_struct_gep(b,
++								   StructExprContext,
++								   v_econtext,
+ 								   FIELDNO_EXPRCONTEXT_SCANTUPLE,
+ 								   "v_scanslot");
+-	v_innerslot = l_load_struct_gep(b, v_econtext,
++	v_innerslot = l_load_struct_gep(b,
++									StructExprContext,
++									v_econtext,
+ 									FIELDNO_EXPRCONTEXT_INNERTUPLE,
+ 									"v_innerslot");
+-	v_outerslot = l_load_struct_gep(b, v_econtext,
++	v_outerslot = l_load_struct_gep(b,
++									StructExprContext,
++									v_econtext,
+ 									FIELDNO_EXPRCONTEXT_OUTERTUPLE,
+ 									"v_outerslot");
+-	v_resultslot = l_load_struct_gep(b, v_state,
++	v_resultslot = l_load_struct_gep(b,
++									 StructExprState,
++									 v_state,
+ 									 FIELDNO_EXPRSTATE_RESULTSLOT,
+ 									 "v_resultslot");
+ 
+ 	/* build global values/isnull pointers */
+-	v_scanvalues = l_load_struct_gep(b, v_scanslot,
++	v_scanvalues = l_load_struct_gep(b,
++									 StructTupleTableSlot,
++									 v_scanslot,
+ 									 FIELDNO_TUPLETABLESLOT_VALUES,
+ 									 "v_scanvalues");
+-	v_scannulls = l_load_struct_gep(b, v_scanslot,
++	v_scannulls = l_load_struct_gep(b,
++									StructTupleTableSlot,
++									v_scanslot,
+ 									FIELDNO_TUPLETABLESLOT_ISNULL,
+ 									"v_scannulls");
+-	v_innervalues = l_load_struct_gep(b, v_innerslot,
++	v_innervalues = l_load_struct_gep(b,
++									  StructTupleTableSlot,
++									  v_innerslot,
+ 									  FIELDNO_TUPLETABLESLOT_VALUES,
+ 									  "v_innervalues");
+-	v_innernulls = l_load_struct_gep(b, v_innerslot,
++	v_innernulls = l_load_struct_gep(b,
++									 StructTupleTableSlot,
++									 v_innerslot,
+ 									 FIELDNO_TUPLETABLESLOT_ISNULL,
+ 									 "v_innernulls");
+-	v_outervalues = l_load_struct_gep(b, v_outerslot,
++	v_outervalues = l_load_struct_gep(b,
++									  StructTupleTableSlot,
++									  v_outerslot,
+ 									  FIELDNO_TUPLETABLESLOT_VALUES,
+ 									  "v_outervalues");
+-	v_outernulls = l_load_struct_gep(b, v_outerslot,
++	v_outernulls = l_load_struct_gep(b,
++									 StructTupleTableSlot,
++									 v_outerslot,
+ 									 FIELDNO_TUPLETABLESLOT_ISNULL,
+ 									 "v_outernulls");
+-	v_resultvalues = l_load_struct_gep(b, v_resultslot,
++	v_resultvalues = l_load_struct_gep(b,
++									   StructTupleTableSlot,
++									   v_resultslot,
+ 									   FIELDNO_TUPLETABLESLOT_VALUES,
+ 									   "v_resultvalues");
+-	v_resultnulls = l_load_struct_gep(b, v_resultslot,
++	v_resultnulls = l_load_struct_gep(b,
++									  StructTupleTableSlot,
++									  v_resultslot,
+ 									  FIELDNO_TUPLETABLESLOT_ISNULL,
+ 									  "v_resultnulls");
+ 
+ 	/* aggvalues/aggnulls */
+-	v_aggvalues = l_load_struct_gep(b, v_econtext,
++	v_aggvalues = l_load_struct_gep(b,
++									StructExprContext,
++									v_econtext,
+ 									FIELDNO_EXPRCONTEXT_AGGVALUES,
+ 									"v.econtext.aggvalues");
+-	v_aggnulls = l_load_struct_gep(b, v_econtext,
++	v_aggnulls = l_load_struct_gep(b,
++								   StructExprContext,
++								   v_econtext,
+ 								   FIELDNO_EXPRCONTEXT_AGGNULLS,
+ 								   "v.econtext.aggnulls");
+ 
+@@ -252,8 +290,8 @@ llvm_compile_expr(ExprState *state)
+ 					LLVMValueRef v_tmpisnull;
+ 					LLVMValueRef v_tmpvalue;
+ 
+-					v_tmpvalue = LLVMBuildLoad(b, v_tmpvaluep, "");
+-					v_tmpisnull = LLVMBuildLoad(b, v_tmpisnullp, "");
++					v_tmpvalue = l_load(b, TypeSizeT, v_tmpvaluep, "");
++					v_tmpisnull = l_load(b, TypeStorageBool, v_tmpisnullp, "");
+ 
+ 					LLVMBuildStore(b, v_tmpisnull, v_isnullp);
+ 
+@@ -296,12 +334,14 @@ llvm_compile_expr(ExprState *state)
+ 					 * whether deforming is required.
+ 					 */
+ 					v_nvalid =
+-						l_load_struct_gep(b, v_slot,
++						l_load_struct_gep(b,
++										  StructTupleTableSlot,
++										  v_slot,
+ 										  FIELDNO_TUPLETABLESLOT_NVALID,
+ 										  "");
+ 					LLVMBuildCondBr(b,
+ 									LLVMBuildICmp(b, LLVMIntUGE, v_nvalid,
+-												  l_int16_const(op->d.fetch.last_var),
++												  l_int16_const(lc, op->d.fetch.last_var),
+ 												  ""),
+ 									opblocks[opno + 1], b_fetch);
+ 
+@@ -327,19 +367,22 @@ llvm_compile_expr(ExprState *state)
+ 
+ 						params[0] = v_slot;
+ 
+-						LLVMBuildCall(b, l_jit_deform,
+-									  params, lengthof(params), "");
++						l_call(b,
++							   LLVMGetFunctionType(l_jit_deform),
++							   l_jit_deform,
++							   params, lengthof(params), "");
+ 					}
+ 					else
+ 					{
+ 						LLVMValueRef params[2];
+ 
+ 						params[0] = v_slot;
+-						params[1] = l_int32_const(op->d.fetch.last_var);
++						params[1] = l_int32_const(lc, op->d.fetch.last_var);
+ 
+-						LLVMBuildCall(b,
+-									  llvm_pg_func(mod, "slot_getsomeattrs_int"),
+-									  params, lengthof(params), "");
++						l_call(b,
++							   llvm_pg_var_func_type("slot_getsomeattrs_int"),
++							   llvm_pg_func(mod, "slot_getsomeattrs_int"),
++							   params, lengthof(params), "");
+ 					}
+ 
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+@@ -372,9 +415,9 @@ llvm_compile_expr(ExprState *state)
+ 						v_nulls = v_scannulls;
+ 					}
+ 
+-					v_attnum = l_int32_const(op->d.var.attnum);
+-					value = l_load_gep1(b, v_values, v_attnum, "");
+-					isnull = l_load_gep1(b, v_nulls, v_attnum, "");
++					v_attnum = l_int32_const(lc, op->d.var.attnum);
++					value = l_load_gep1(b, TypeSizeT, v_values, v_attnum, "");
++					isnull = l_load_gep1(b, TypeStorageBool, v_nulls, v_attnum, "");
+ 					LLVMBuildStore(b, value, v_resvaluep);
+ 					LLVMBuildStore(b, isnull, v_resnullp);
+ 
+@@ -438,16 +481,20 @@ llvm_compile_expr(ExprState *state)
+ 					}
+ 
+ 					/* load data */
+-					v_attnum = l_int32_const(op->d.assign_var.attnum);
+-					v_value = l_load_gep1(b, v_values, v_attnum, "");
+-					v_isnull = l_load_gep1(b, v_nulls, v_attnum, "");
++					v_attnum = l_int32_const(lc, op->d.assign_var.attnum);
++					v_value = l_load_gep1(b, TypeSizeT, v_values, v_attnum, "");
++					v_isnull = l_load_gep1(b, TypeStorageBool, v_nulls, v_attnum, "");
+ 
+ 					/* compute addresses of targets */
+-					v_resultnum = l_int32_const(op->d.assign_var.resultnum);
+-					v_rvaluep = LLVMBuildGEP(b, v_resultvalues,
+-											 &v_resultnum, 1, "");
+-					v_risnullp = LLVMBuildGEP(b, v_resultnulls,
+-											  &v_resultnum, 1, "");
++					v_resultnum = l_int32_const(lc, op->d.assign_var.resultnum);
++					v_rvaluep = l_gep(b,
++									  TypeSizeT,
++									  v_resultvalues,
++									  &v_resultnum, 1, "");
++					v_risnullp = l_gep(b,
++									   TypeStorageBool,
++									   v_resultnulls,
++									   &v_resultnum, 1, "");
+ 
+ 					/* and store */
+ 					LLVMBuildStore(b, v_value, v_rvaluep);
+@@ -468,15 +515,15 @@ llvm_compile_expr(ExprState *state)
+ 					size_t		resultnum = op->d.assign_tmp.resultnum;
+ 
+ 					/* load data */
+-					v_value = LLVMBuildLoad(b, v_tmpvaluep, "");
+-					v_isnull = LLVMBuildLoad(b, v_tmpisnullp, "");
++					v_value = l_load(b, TypeSizeT, v_tmpvaluep, "");
++					v_isnull = l_load(b, TypeStorageBool, v_tmpisnullp, "");
+ 
+ 					/* compute addresses of targets */
+-					v_resultnum = l_int32_const(resultnum);
++					v_resultnum = l_int32_const(lc, resultnum);
+ 					v_rvaluep =
+-						LLVMBuildGEP(b, v_resultvalues, &v_resultnum, 1, "");
++						l_gep(b, TypeSizeT, v_resultvalues, &v_resultnum, 1, "");
+ 					v_risnullp =
+-						LLVMBuildGEP(b, v_resultnulls, &v_resultnum, 1, "");
++						l_gep(b, TypeStorageBool, v_resultnulls, &v_resultnum, 1, "");
+ 
+ 					/* store nullness */
+ 					LLVMBuildStore(b, v_isnull, v_risnullp);
+@@ -500,9 +547,10 @@ llvm_compile_expr(ExprState *state)
+ 						LLVMPositionBuilderAtEnd(b, b_notnull);
+ 						v_params[0] = v_value;
+ 						v_value =
+-							LLVMBuildCall(b,
+-										  llvm_pg_func(mod, "MakeExpandedObjectReadOnlyInternal"),
+-										  v_params, lengthof(v_params), "");
++							l_call(b,
++								   llvm_pg_var_func_type("MakeExpandedObjectReadOnlyInternal"),
++								   llvm_pg_func(mod, "MakeExpandedObjectReadOnlyInternal"),
++								   v_params, lengthof(v_params), "");
+ 
+ 						/*
+ 						 * Falling out of the if () with builder in b_notnull,
+@@ -665,8 +713,8 @@ llvm_compile_expr(ExprState *state)
+ 					if (opcode == EEOP_BOOL_AND_STEP_FIRST)
+ 						LLVMBuildStore(b, l_sbool_const(0), v_boolanynullp);
+ 
+-					v_boolnull = LLVMBuildLoad(b, v_resnullp, "");
+-					v_boolvalue = LLVMBuildLoad(b, v_resvaluep, "");
++					v_boolnull = l_load(b, TypeStorageBool, v_resnullp, "");
++					v_boolvalue = l_load(b, TypeSizeT, v_resvaluep, "");
+ 
+ 					/* set resnull to boolnull */
+ 					LLVMBuildStore(b, v_boolnull, v_resnullp);
+@@ -707,7 +755,7 @@ llvm_compile_expr(ExprState *state)
+ 					/* Build block that continues if bool is TRUE. */
+ 					LLVMPositionBuilderAtEnd(b, b_boolcont);
+ 
+-					v_boolanynull = LLVMBuildLoad(b, v_boolanynullp, "");
++					v_boolanynull = l_load(b, TypeStorageBool, v_boolanynullp, "");
+ 
+ 					/* set value to NULL if any previous values were NULL */
+ 					LLVMBuildCondBr(b,
+@@ -761,8 +809,8 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					if (opcode == EEOP_BOOL_OR_STEP_FIRST)
+ 						LLVMBuildStore(b, l_sbool_const(0), v_boolanynullp);
+-					v_boolnull = LLVMBuildLoad(b, v_resnullp, "");
+-					v_boolvalue = LLVMBuildLoad(b, v_resvaluep, "");
++					v_boolnull = l_load(b, TypeStorageBool, v_resnullp, "");
++					v_boolvalue = l_load(b, TypeSizeT, v_resvaluep, "");
+ 
+ 					/* set resnull to boolnull */
+ 					LLVMBuildStore(b, v_boolnull, v_resnullp);
+@@ -802,7 +850,7 @@ llvm_compile_expr(ExprState *state)
+ 					/* build block that continues if bool is FALSE */
+ 					LLVMPositionBuilderAtEnd(b, b_boolcont);
+ 
+-					v_boolanynull = LLVMBuildLoad(b, v_boolanynullp, "");
++					v_boolanynull = l_load(b, TypeStorageBool, v_boolanynullp, "");
+ 
+ 					/* set value to NULL if any previous values were NULL */
+ 					LLVMBuildCondBr(b,
+@@ -826,8 +874,8 @@ llvm_compile_expr(ExprState *state)
+ 					LLVMValueRef v_boolnull;
+ 					LLVMValueRef v_negbool;
+ 
+-					v_boolnull = LLVMBuildLoad(b, v_resnullp, "");
+-					v_boolvalue = LLVMBuildLoad(b, v_resvaluep, "");
++					v_boolnull = l_load(b, TypeStorageBool, v_resnullp, "");
++					v_boolvalue = l_load(b, TypeSizeT, v_resvaluep, "");
+ 
+ 					v_negbool = LLVMBuildZExt(b,
+ 											  LLVMBuildICmp(b, LLVMIntEQ,
+@@ -854,8 +902,8 @@ llvm_compile_expr(ExprState *state)
+ 					b_qualfail = l_bb_before_v(opblocks[opno + 1],
+ 											   "op.%d.qualfail", opno);
+ 
+-					v_resvalue = LLVMBuildLoad(b, v_resvaluep, "");
+-					v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					v_resvalue = l_load(b, TypeSizeT, v_resvaluep, "");
++					v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 
+ 					v_nullorfalse =
+ 						LLVMBuildOr(b,
+@@ -893,7 +941,7 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* Transfer control if current result is null */
+ 
+-					v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 
+ 					LLVMBuildCondBr(b,
+ 									LLVMBuildICmp(b, LLVMIntEQ, v_resnull,
+@@ -909,7 +957,7 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* Transfer control if current result is non-null */
+ 
+-					v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 
+ 					LLVMBuildCondBr(b,
+ 									LLVMBuildICmp(b, LLVMIntEQ, v_resnull,
+@@ -928,8 +976,8 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* Transfer control if current result is null or false */
+ 
+-					v_resvalue = LLVMBuildLoad(b, v_resvaluep, "");
+-					v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					v_resvalue = l_load(b, TypeSizeT, v_resvaluep, "");
++					v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 
+ 					v_nullorfalse =
+ 						LLVMBuildOr(b,
+@@ -948,7 +996,7 @@ llvm_compile_expr(ExprState *state)
+ 
+ 			case EEOP_NULLTEST_ISNULL:
+ 				{
+-					LLVMValueRef v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					LLVMValueRef v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 					LLVMValueRef v_resvalue;
+ 
+ 					v_resvalue =
+@@ -967,7 +1015,7 @@ llvm_compile_expr(ExprState *state)
+ 
+ 			case EEOP_NULLTEST_ISNOTNULL:
+ 				{
+-					LLVMValueRef v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					LLVMValueRef v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 					LLVMValueRef v_resvalue;
+ 
+ 					v_resvalue =
+@@ -1003,7 +1051,7 @@ llvm_compile_expr(ExprState *state)
+ 				{
+ 					LLVMBasicBlockRef b_isnull,
+ 								b_notnull;
+-					LLVMValueRef v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					LLVMValueRef v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 
+ 					b_isnull = l_bb_before_v(opblocks[opno + 1],
+ 											 "op.%d.isnull", opno);
+@@ -1047,7 +1095,7 @@ llvm_compile_expr(ExprState *state)
+ 					else
+ 					{
+ 						LLVMValueRef v_value =
+-						LLVMBuildLoad(b, v_resvaluep, "");
++							l_load(b, TypeSizeT, v_resvaluep, "");
+ 
+ 						v_value = LLVMBuildZExt(b,
+ 												LLVMBuildICmp(b, LLVMIntEQ,
+@@ -1075,20 +1123,19 @@ llvm_compile_expr(ExprState *state)
+ 
+ 			case EEOP_PARAM_CALLBACK:
+ 				{
+-					LLVMTypeRef v_functype;
+ 					LLVMValueRef v_func;
+ 					LLVMValueRef v_params[3];
+ 
+-					v_functype = llvm_pg_var_func_type("TypeExecEvalSubroutine");
+ 					v_func = l_ptr_const(op->d.cparam.paramfunc,
+-										 LLVMPointerType(v_functype, 0));
++										 llvm_pg_var_type("TypeExecEvalSubroutine"));
+ 
+ 					v_params[0] = v_state;
+ 					v_params[1] = l_ptr_const(op, l_ptr(StructExprEvalStep));
+ 					v_params[2] = v_econtext;
+-					LLVMBuildCall(b,
+-								  v_func,
+-								  v_params, lengthof(v_params), "");
++					l_call(b,
++						   LLVMGetFunctionType(ExecEvalSubroutineTemplate),
++						   v_func,
++						   v_params, lengthof(v_params), "");
+ 
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+ 					break;
+@@ -1097,21 +1144,20 @@ llvm_compile_expr(ExprState *state)
+ 			case EEOP_SBSREF_SUBSCRIPTS:
+ 				{
+ 					int			jumpdone = op->d.sbsref_subscript.jumpdone;
+-					LLVMTypeRef v_functype;
+ 					LLVMValueRef v_func;
+ 					LLVMValueRef v_params[3];
+ 					LLVMValueRef v_ret;
+ 
+-					v_functype = llvm_pg_var_func_type("TypeExecEvalBoolSubroutine");
+ 					v_func = l_ptr_const(op->d.sbsref_subscript.subscriptfunc,
+-										 LLVMPointerType(v_functype, 0));
++										 llvm_pg_var_type("TypeExecEvalBoolSubroutine"));
+ 
+ 					v_params[0] = v_state;
+ 					v_params[1] = l_ptr_const(op, l_ptr(StructExprEvalStep));
+ 					v_params[2] = v_econtext;
+-					v_ret = LLVMBuildCall(b,
+-										  v_func,
+-										  v_params, lengthof(v_params), "");
++					v_ret = l_call(b,
++								   LLVMGetFunctionType(ExecEvalBoolSubroutineTemplate),
++								   v_func,
++								   v_params, lengthof(v_params), "");
+ 					v_ret = LLVMBuildZExt(b, v_ret, TypeStorageBool, "");
+ 
+ 					LLVMBuildCondBr(b,
+@@ -1126,20 +1172,19 @@ llvm_compile_expr(ExprState *state)
+ 			case EEOP_SBSREF_ASSIGN:
+ 			case EEOP_SBSREF_FETCH:
+ 				{
+-					LLVMTypeRef v_functype;
+ 					LLVMValueRef v_func;
+ 					LLVMValueRef v_params[3];
+ 
+-					v_functype = llvm_pg_var_func_type("TypeExecEvalSubroutine");
+ 					v_func = l_ptr_const(op->d.sbsref.subscriptfunc,
+-										 LLVMPointerType(v_functype, 0));
++										 llvm_pg_var_type("TypeExecEvalSubroutine"));
+ 
+ 					v_params[0] = v_state;
+ 					v_params[1] = l_ptr_const(op, l_ptr(StructExprEvalStep));
+ 					v_params[2] = v_econtext;
+-					LLVMBuildCall(b,
+-								  v_func,
+-								  v_params, lengthof(v_params), "");
++					l_call(b,
++						   LLVMGetFunctionType(ExecEvalSubroutineTemplate),
++						   v_func,
++						   v_params, lengthof(v_params), "");
+ 
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+ 					break;
+@@ -1174,8 +1219,8 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* if casetest != NULL */
+ 					LLVMPositionBuilderAtEnd(b, b_avail);
+-					v_casevalue = LLVMBuildLoad(b, v_casevaluep, "");
+-					v_casenull = LLVMBuildLoad(b, v_casenullp, "");
++					v_casevalue = l_load(b, TypeSizeT, v_casevaluep, "");
++					v_casenull = l_load(b, TypeStorageBool, v_casenullp, "");
+ 					LLVMBuildStore(b, v_casevalue, v_resvaluep);
+ 					LLVMBuildStore(b, v_casenull, v_resnullp);
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+@@ -1183,10 +1228,14 @@ llvm_compile_expr(ExprState *state)
+ 					/* if casetest == NULL */
+ 					LLVMPositionBuilderAtEnd(b, b_notavail);
+ 					v_casevalue =
+-						l_load_struct_gep(b, v_econtext,
++						l_load_struct_gep(b,
++										  StructExprContext,
++										  v_econtext,
+ 										  FIELDNO_EXPRCONTEXT_CASEDATUM, "");
+ 					v_casenull =
+-						l_load_struct_gep(b, v_econtext,
++						l_load_struct_gep(b,
++										  StructExprContext,
++										  v_econtext,
+ 										  FIELDNO_EXPRCONTEXT_CASENULL, "");
+ 					LLVMBuildStore(b, v_casevalue, v_resvaluep);
+ 					LLVMBuildStore(b, v_casenull, v_resnullp);
+@@ -1211,7 +1260,7 @@ llvm_compile_expr(ExprState *state)
+ 					v_nullp = l_ptr_const(op->d.make_readonly.isnull,
+ 										  l_ptr(TypeStorageBool));
+ 
+-					v_null = LLVMBuildLoad(b, v_nullp, "");
++					v_null = l_load(b, TypeStorageBool, v_nullp, "");
+ 
+ 					/* store null isnull value in result */
+ 					LLVMBuildStore(b, v_null, v_resnullp);
+@@ -1228,13 +1277,14 @@ llvm_compile_expr(ExprState *state)
+ 					v_valuep = l_ptr_const(op->d.make_readonly.value,
+ 										   l_ptr(TypeSizeT));
+ 
+-					v_value = LLVMBuildLoad(b, v_valuep, "");
++					v_value = l_load(b, TypeSizeT, v_valuep, "");
+ 
+ 					v_params[0] = v_value;
+ 					v_ret =
+-						LLVMBuildCall(b,
+-									  llvm_pg_func(mod, "MakeExpandedObjectReadOnlyInternal"),
+-									  v_params, lengthof(v_params), "");
++						l_call(b,
++							   llvm_pg_var_func_type("MakeExpandedObjectReadOnlyInternal"),
++							   llvm_pg_func(mod, "MakeExpandedObjectReadOnlyInternal"),
++							   v_params, lengthof(v_params), "");
+ 					LLVMBuildStore(b, v_ret, v_resvaluep);
+ 
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+@@ -1280,12 +1330,14 @@ llvm_compile_expr(ExprState *state)
+ 					v_fcinfo_in = l_ptr_const(fcinfo_in, l_ptr(StructFunctionCallInfoData));
+ 
+ 					v_fcinfo_in_isnullp =
+-						LLVMBuildStructGEP(b, v_fcinfo_in,
+-										   FIELDNO_FUNCTIONCALLINFODATA_ISNULL,
+-										   "v_fcinfo_in_isnull");
++						l_struct_gep(b,
++									 StructFunctionCallInfoData,
++									 v_fcinfo_in,
++									 FIELDNO_FUNCTIONCALLINFODATA_ISNULL,
++									 "v_fcinfo_in_isnull");
+ 
+ 					/* output functions are not called on nulls */
+-					v_resnull = LLVMBuildLoad(b, v_resnullp, "");
++					v_resnull = l_load(b, TypeStorageBool, v_resnullp, "");
+ 					LLVMBuildCondBr(b,
+ 									LLVMBuildICmp(b, LLVMIntEQ, v_resnull,
+ 												  l_sbool_const(1), ""),
+@@ -1297,7 +1349,7 @@ llvm_compile_expr(ExprState *state)
+ 					LLVMBuildBr(b, b_input);
+ 
+ 					LLVMPositionBuilderAtEnd(b, b_calloutput);
+-					v_resvalue = LLVMBuildLoad(b, v_resvaluep, "");
++					v_resvalue = l_load(b, TypeSizeT, v_resvaluep, "");
+ 
+ 					/* set arg[0] */
+ 					LLVMBuildStore(b,
+@@ -1307,8 +1359,10 @@ llvm_compile_expr(ExprState *state)
+ 								   l_sbool_const(0),
+ 								   l_funcnullp(b, v_fcinfo_out, 0));
+ 					/* and call output function (can never return NULL) */
+-					v_output = LLVMBuildCall(b, v_fn_out, &v_fcinfo_out,
+-											 1, "funccall_coerce_out");
++					v_output = l_call(b,
++									  LLVMGetFunctionType(v_fn_out),
++									  v_fn_out, &v_fcinfo_out,
++									  1, "funccall_coerce_out");
+ 					LLVMBuildBr(b, b_input);
+ 
+ 					/* build block handling input function call */
+@@ -1362,8 +1416,10 @@ llvm_compile_expr(ExprState *state)
+ 					/* reset fcinfo_in->isnull */
+ 					LLVMBuildStore(b, l_sbool_const(0), v_fcinfo_in_isnullp);
+ 					/* and call function */
+-					v_retval = LLVMBuildCall(b, v_fn_in, &v_fcinfo_in, 1,
+-											 "funccall_iocoerce_in");
++					v_retval = l_call(b,
++									  LLVMGetFunctionType(v_fn_in),
++									  v_fn_in, &v_fcinfo_in, 1,
++									  "funccall_iocoerce_in");
+ 
+ 					LLVMBuildStore(b, v_retval, v_resvaluep);
+ 
+@@ -1696,8 +1752,8 @@ llvm_compile_expr(ExprState *state)
+ 					 */
+ 					v_cmpresult =
+ 						LLVMBuildTrunc(b,
+-									   LLVMBuildLoad(b, v_resvaluep, ""),
+-									   LLVMInt32Type(), "");
++									   l_load(b, TypeSizeT, v_resvaluep, ""),
++									   LLVMInt32TypeInContext(lc), "");
+ 
+ 					switch (rctype)
+ 					{
+@@ -1723,7 +1779,7 @@ llvm_compile_expr(ExprState *state)
+ 					v_result = LLVMBuildICmp(b,
+ 											 predicate,
+ 											 v_cmpresult,
+-											 l_int32_const(0),
++											 l_int32_const(lc, 0),
+ 											 "");
+ 					v_result = LLVMBuildZExt(b, v_result, TypeSizeT, "");
+ 
+@@ -1789,8 +1845,8 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* if casetest != NULL */
+ 					LLVMPositionBuilderAtEnd(b, b_avail);
+-					v_casevalue = LLVMBuildLoad(b, v_casevaluep, "");
+-					v_casenull = LLVMBuildLoad(b, v_casenullp, "");
++					v_casevalue = l_load(b, TypeSizeT, v_casevaluep, "");
++					v_casenull = l_load(b, TypeStorageBool, v_casenullp, "");
+ 					LLVMBuildStore(b, v_casevalue, v_resvaluep);
+ 					LLVMBuildStore(b, v_casenull, v_resnullp);
+ 					LLVMBuildBr(b, opblocks[opno + 1]);
+@@ -1798,11 +1854,15 @@ llvm_compile_expr(ExprState *state)
+ 					/* if casetest == NULL */
+ 					LLVMPositionBuilderAtEnd(b, b_notavail);
+ 					v_casevalue =
+-						l_load_struct_gep(b, v_econtext,
++						l_load_struct_gep(b,
++										  StructExprContext,
++										  v_econtext,
+ 										  FIELDNO_EXPRCONTEXT_DOMAINDATUM,
+ 										  "");
+ 					v_casenull =
+-						l_load_struct_gep(b, v_econtext,
++						l_load_struct_gep(b,
++										  StructExprContext,
++										  v_econtext,
+ 										  FIELDNO_EXPRCONTEXT_DOMAINNULL,
+ 										  "");
+ 					LLVMBuildStore(b, v_casevalue, v_resvaluep);
+@@ -1854,11 +1914,11 @@ llvm_compile_expr(ExprState *state)
+ 					LLVMValueRef value,
+ 								isnull;
+ 
+-					v_aggno = l_int32_const(op->d.aggref.aggno);
++					v_aggno = l_int32_const(lc, op->d.aggref.aggno);
+ 
+ 					/* load agg value / null */
+-					value = l_load_gep1(b, v_aggvalues, v_aggno, "aggvalue");
+-					isnull = l_load_gep1(b, v_aggnulls, v_aggno, "aggnull");
++					value = l_load_gep1(b, TypeSizeT, v_aggvalues, v_aggno, "aggvalue");
++					isnull = l_load_gep1(b, TypeStorageBool, v_aggnulls, v_aggno, "aggnull");
+ 
+ 					/* and store result */
+ 					LLVMBuildStore(b, value, v_resvaluep);
+@@ -1888,13 +1948,13 @@ llvm_compile_expr(ExprState *state)
+ 					 * expression). So load it from memory each time round.
+ 					 */
+ 					v_wfuncnop = l_ptr_const(&wfunc->wfuncno,
+-											 l_ptr(LLVMInt32Type()));
+-					v_wfuncno = LLVMBuildLoad(b, v_wfuncnop, "v_wfuncno");
++											 l_ptr(LLVMInt32TypeInContext(lc)));
++					v_wfuncno = l_load(b, LLVMInt32TypeInContext(lc), v_wfuncnop, "v_wfuncno");
+ 
+ 					/* load window func value / null */
+-					value = l_load_gep1(b, v_aggvalues, v_wfuncno,
++					value = l_load_gep1(b, TypeSizeT, v_aggvalues, v_wfuncno,
+ 										"windowvalue");
+-					isnull = l_load_gep1(b, v_aggnulls, v_wfuncno,
++					isnull = l_load_gep1(b, TypeStorageBool, v_aggnulls, v_wfuncno,
+ 										 "windownull");
+ 
+ 					LLVMBuildStore(b, value, v_resvaluep);
+@@ -1996,7 +2056,7 @@ llvm_compile_expr(ExprState *state)
+ 					/* strict function, check for NULL args */
+ 					for (int argno = 0; argno < nargs; argno++)
+ 					{
+-						LLVMValueRef v_argno = l_int32_const(argno);
++						LLVMValueRef v_argno = l_int32_const(lc, argno);
+ 						LLVMValueRef v_argisnull;
+ 						LLVMBasicBlockRef b_argnotnull;
+ 
+@@ -2008,14 +2068,14 @@ llvm_compile_expr(ExprState *state)
+ 							b_argnotnull = b_checknulls[argno + 1];
+ 
+ 						if (opcode == EEOP_AGG_STRICT_INPUT_CHECK_NULLS)
+-							v_argisnull = l_load_gep1(b, v_nullsp, v_argno, "");
++							v_argisnull = l_load_gep1(b, TypeStorageBool, v_nullsp, v_argno, "");
+ 						else
+ 						{
+ 							LLVMValueRef v_argn;
+ 
+-							v_argn = LLVMBuildGEP(b, v_argsp, &v_argno, 1, "");
++							v_argn = l_gep(b, StructNullableDatum, v_argsp, &v_argno, 1, "");
+ 							v_argisnull =
+-								l_load_struct_gep(b, v_argn,
++								l_load_struct_gep(b, StructNullableDatum, v_argn,
+ 												  FIELDNO_NULLABLE_DATUM_ISNULL,
+ 												  "");
+ 						}
+@@ -2049,13 +2109,16 @@ llvm_compile_expr(ExprState *state)
+ 					v_aggstatep = LLVMBuildBitCast(b, v_parent,
+ 												   l_ptr(StructAggState), "");
+ 
+-					v_allpergroupsp = l_load_struct_gep(b, v_aggstatep,
++					v_allpergroupsp = l_load_struct_gep(b,
++														StructAggState,
++														v_aggstatep,
+ 														FIELDNO_AGGSTATE_ALL_PERGROUPS,
+ 														"aggstate.all_pergroups");
+ 
+-					v_setoff = l_int32_const(op->d.agg_plain_pergroup_nullcheck.setoff);
++					v_setoff = l_int32_const(lc, op->d.agg_plain_pergroup_nullcheck.setoff);
+ 
+-					v_pergroup_allaggs = l_load_gep1(b, v_allpergroupsp, v_setoff, "");
++					v_pergroup_allaggs = l_load_gep1(b, l_ptr(StructAggStatePerGroupData),
++													 v_allpergroupsp, v_setoff, "");
+ 
+ 					LLVMBuildCondBr(b,
+ 									LLVMBuildICmp(b, LLVMIntEQ,
+@@ -2119,15 +2182,19 @@ llvm_compile_expr(ExprState *state)
+ 					 * [op->d.agg_init_trans_check.transno];
+ 					 */
+ 					v_allpergroupsp =
+-						l_load_struct_gep(b, v_aggstatep,
++						l_load_struct_gep(b,
++										  StructAggState,
++										  v_aggstatep,
+ 										  FIELDNO_AGGSTATE_ALL_PERGROUPS,
+ 										  "aggstate.all_pergroups");
+-					v_setoff = l_int32_const(op->d.agg_trans.setoff);
+-					v_transno = l_int32_const(op->d.agg_trans.transno);
++					v_setoff = l_int32_const(lc, op->d.agg_trans.setoff);
++					v_transno = l_int32_const(lc, op->d.agg_trans.transno);
+ 					v_pergroupp =
+-						LLVMBuildGEP(b,
+-									 l_load_gep1(b, v_allpergroupsp, v_setoff, ""),
+-									 &v_transno, 1, "");
++						l_gep(b,
++							  StructAggStatePerGroupData,
++							  l_load_gep1(b, l_ptr(StructAggStatePerGroupData),
++										  v_allpergroupsp, v_setoff, ""),
++							  &v_transno, 1, "");
+ 
+ 
+ 					if (opcode == EEOP_AGG_PLAIN_TRANS_INIT_STRICT_BYVAL ||
+@@ -2138,7 +2205,9 @@ llvm_compile_expr(ExprState *state)
+ 						LLVMBasicBlockRef b_no_init;
+ 
+ 						v_notransvalue =
+-							l_load_struct_gep(b, v_pergroupp,
++							l_load_struct_gep(b,
++											  StructAggStatePerGroupData,
++											  v_pergroupp,
+ 											  FIELDNO_AGGSTATEPERGROUPDATA_NOTRANSVALUE,
+ 											  "notransvalue");
+ 
+@@ -2167,10 +2236,11 @@ llvm_compile_expr(ExprState *state)
+ 							params[2] = v_pergroupp;
+ 							params[3] = v_aggcontext;
+ 
+-							LLVMBuildCall(b,
+-										  llvm_pg_func(mod, "ExecAggInitGroup"),
+-										  params, lengthof(params),
+-										  "");
++							l_call(b,
++								   llvm_pg_var_func_type("ExecAggInitGroup"),
++								   llvm_pg_func(mod, "ExecAggInitGroup"),
++								   params, lengthof(params),
++								   "");
+ 
+ 							LLVMBuildBr(b, opblocks[opno + 1]);
+ 						}
+@@ -2189,7 +2259,9 @@ llvm_compile_expr(ExprState *state)
+ 						b_strictpass = l_bb_before_v(opblocks[opno + 1],
+ 													 "op.%d.strictpass", opno);
+ 						v_transnull =
+-							l_load_struct_gep(b, v_pergroupp,
++							l_load_struct_gep(b,
++											  StructAggStatePerGroupData,
++											  v_pergroupp,
+ 											  FIELDNO_AGGSTATEPERGROUPDATA_TRANSVALUEISNULL,
+ 											  "transnull");
+ 
+@@ -2209,24 +2281,27 @@ llvm_compile_expr(ExprState *state)
+ 											   l_ptr(StructExprContext));
+ 
+ 					v_current_setp =
+-						LLVMBuildStructGEP(b,
+-										   v_aggstatep,
+-										   FIELDNO_AGGSTATE_CURRENT_SET,
+-										   "aggstate.current_set");
++						l_struct_gep(b,
++									 StructAggState,
++									 v_aggstatep,
++									 FIELDNO_AGGSTATE_CURRENT_SET,
++									 "aggstate.current_set");
+ 					v_curaggcontext =
+-						LLVMBuildStructGEP(b,
+-										   v_aggstatep,
+-										   FIELDNO_AGGSTATE_CURAGGCONTEXT,
+-										   "aggstate.curaggcontext");
++						l_struct_gep(b,
++									 StructAggState,
++									 v_aggstatep,
++									 FIELDNO_AGGSTATE_CURAGGCONTEXT,
++									 "aggstate.curaggcontext");
+ 					v_current_pertransp =
+-						LLVMBuildStructGEP(b,
+-										   v_aggstatep,
+-										   FIELDNO_AGGSTATE_CURPERTRANS,
+-										   "aggstate.curpertrans");
++						l_struct_gep(b,
++									 StructAggState,
++									 v_aggstatep,
++									 FIELDNO_AGGSTATE_CURPERTRANS,
++									 "aggstate.curpertrans");
+ 
+ 					/* set aggstate globals */
+ 					LLVMBuildStore(b, v_aggcontext, v_curaggcontext);
+-					LLVMBuildStore(b, l_int32_const(op->d.agg_trans.setno),
++					LLVMBuildStore(b, l_int32_const(lc, op->d.agg_trans.setno),
+ 								   v_current_setp);
+ 					LLVMBuildStore(b, v_pertransp, v_current_pertransp);
+ 
+@@ -2238,19 +2313,25 @@ llvm_compile_expr(ExprState *state)
+ 
+ 					/* store transvalue in fcinfo->args[0] */
+ 					v_transvaluep =
+-						LLVMBuildStructGEP(b, v_pergroupp,
+-										   FIELDNO_AGGSTATEPERGROUPDATA_TRANSVALUE,
+-										   "transvalue");
++						l_struct_gep(b,
++									 StructAggStatePerGroupData,
++									 v_pergroupp,
++									 FIELDNO_AGGSTATEPERGROUPDATA_TRANSVALUE,
++									 "transvalue");
+ 					v_transnullp =
+-						LLVMBuildStructGEP(b, v_pergroupp,
+-										   FIELDNO_AGGSTATEPERGROUPDATA_TRANSVALUEISNULL,
+-										   "transnullp");
++						l_struct_gep(b,
++									 StructAggStatePerGroupData,
++									 v_pergroupp,
++									 FIELDNO_AGGSTATEPERGROUPDATA_TRANSVALUEISNULL,
++									 "transnullp");
+ 					LLVMBuildStore(b,
+-								   LLVMBuildLoad(b, v_transvaluep,
+-												 "transvalue"),
++								   l_load(b,
++										  TypeSizeT,
++										  v_transvaluep,
++										  "transvalue"),
+ 								   l_funcvaluep(b, v_fcinfo, 0));
+ 					LLVMBuildStore(b,
+-								   LLVMBuildLoad(b, v_transnullp, "transnull"),
++								   l_load(b, TypeStorageBool, v_transnullp, "transnull"),
+ 								   l_funcnullp(b, v_fcinfo, 0));
+ 
+ 					/* and invoke transition function */
+@@ -2283,8 +2364,8 @@ llvm_compile_expr(ExprState *state)
+ 						b_nocall = l_bb_before_v(opblocks[opno + 1],
+ 												 "op.%d.transnocall", opno);
+ 
+-						v_transvalue = LLVMBuildLoad(b, v_transvaluep, "");
+-						v_transnull = LLVMBuildLoad(b, v_transnullp, "");
++						v_transvalue = l_load(b, TypeSizeT, v_transvaluep, "");
++						v_transnull = l_load(b, TypeStorageBool, v_transnullp, "");
+ 
+ 						/*
+ 						 * DatumGetPointer(newVal) !=
+@@ -2310,9 +2391,11 @@ llvm_compile_expr(ExprState *state)
+ 
+ 						v_fn = llvm_pg_func(mod, "ExecAggTransReparent");
+ 						v_newval =
+-							LLVMBuildCall(b, v_fn,
+-										  params, lengthof(params),
+-										  "");
++							l_call(b,
++								   LLVMGetFunctionType(v_fn),
++								   v_fn,
++								   params, lengthof(params),
++								   "");
+ 
+ 						/* store trans value */
+ 						LLVMBuildStore(b, v_newval, v_transvaluep);
+@@ -2422,32 +2505,38 @@ BuildV1Call(LLVMJitContext *context, LLVMBuilderRef b,
+ 	v_fn = llvm_function_reference(context, b, mod, fcinfo);
+ 
+ 	v_fcinfo = l_ptr_const(fcinfo, l_ptr(StructFunctionCallInfoData));
+-	v_fcinfo_isnullp = LLVMBuildStructGEP(b, v_fcinfo,
+-										  FIELDNO_FUNCTIONCALLINFODATA_ISNULL,
+-										  "v_fcinfo_isnull");
++	v_fcinfo_isnullp = l_struct_gep(b,
++									StructFunctionCallInfoData,
++									v_fcinfo,
++									FIELDNO_FUNCTIONCALLINFODATA_ISNULL,
++									"v_fcinfo_isnull");
+ 	LLVMBuildStore(b, l_sbool_const(0), v_fcinfo_isnullp);
+ 
+-	v_retval = LLVMBuildCall(b, v_fn, &v_fcinfo, 1, "funccall");
++	v_retval = l_call(b, LLVMGetFunctionType(AttributeTemplate), v_fn, &v_fcinfo, 1, "funccall");
+ 
+ 	if (v_fcinfo_isnull)
+-		*v_fcinfo_isnull = LLVMBuildLoad(b, v_fcinfo_isnullp, "");
++		*v_fcinfo_isnull = l_load(b, TypeStorageBool, v_fcinfo_isnullp, "");
++
++#if LLVM_VERSION_MAJOR < 22
+ 
+ 	/*
+ 	 * Add lifetime-end annotation, signaling that writes to memory don't have
+ 	 * to be retained (important for inlining potential).
+ 	 */
+ 	{
++		LLVMContextRef lc = LLVMGetModuleContext(mod);
+ 		LLVMValueRef v_lifetime = create_LifetimeEnd(mod);
+ 		LLVMValueRef params[2];
+ 
+-		params[0] = l_int64_const(sizeof(NullableDatum) * fcinfo->nargs);
+-		params[1] = l_ptr_const(fcinfo->args, l_ptr(LLVMInt8Type()));
+-		LLVMBuildCall(b, v_lifetime, params, lengthof(params), "");
++		params[0] = l_int64_const(lc, sizeof(NullableDatum) * fcinfo->nargs);
++		params[1] = l_ptr_const(fcinfo->args, l_ptr(LLVMInt8TypeInContext(lc)));
++		l_call(b, LLVMGetFunctionType(v_lifetime), v_lifetime, params, lengthof(params), "");
+ 
+-		params[0] = l_int64_const(sizeof(fcinfo->isnull));
+-		params[1] = l_ptr_const(&fcinfo->isnull, l_ptr(LLVMInt8Type()));
+-		LLVMBuildCall(b, v_lifetime, params, lengthof(params), "");
++		params[0] = l_int64_const(lc, sizeof(fcinfo->isnull));
++		params[1] = l_ptr_const(&fcinfo->isnull, l_ptr(LLVMInt8TypeInContext(lc)));
++		l_call(b, LLVMGetFunctionType(v_lifetime), v_lifetime, params, lengthof(params), "");
+ 	}
++#endif
+ 
+ 	return v_retval;
+ }
+@@ -2478,19 +2567,21 @@ build_EvalXFuncInt(LLVMBuilderRef b, LLVMModuleRef mod, const char *funcname,
+ 	for (int i = 0; i < nargs; i++)
+ 		params[argno++] = v_args[i];
+ 
+-	v_ret = LLVMBuildCall(b, v_fn, params, argno, "");
++	v_ret = l_call(b, LLVMGetFunctionType(v_fn), v_fn, params, argno, "");
+ 
+ 	pfree(params);
+ 
+ 	return v_ret;
+ }
+ 
++#if LLVM_VERSION_MAJOR < 22
+ static LLVMValueRef
+ create_LifetimeEnd(LLVMModuleRef mod)
+ {
+ 	LLVMTypeRef sig;
+ 	LLVMValueRef fn;
+ 	LLVMTypeRef param_types[2];
++	LLVMContextRef lc;
+ 
+ 	/* LLVM 5+ has a variadic pointer argument */
+ #if LLVM_VERSION_MAJOR < 5
+@@ -2503,12 +2594,12 @@ create_LifetimeEnd(LLVMModuleRef mod)
+ 	if (fn)
+ 		return fn;
+ 
+-	param_types[0] = LLVMInt64Type();
+-	param_types[1] = l_ptr(LLVMInt8Type());
++	lc = LLVMGetModuleContext(mod);
++	param_types[0] = LLVMInt64TypeInContext(lc);
++	param_types[1] = l_ptr(LLVMInt8TypeInContext(lc));
+ 
+-	sig = LLVMFunctionType(LLVMVoidType(),
+-						   param_types, lengthof(param_types),
+-						   false);
++	sig = LLVMFunctionType(LLVMVoidTypeInContext(lc), param_types,
++						   lengthof(param_types), false);
+ 	fn = LLVMAddFunction(mod, nm, sig);
+ 
+ 	LLVMSetFunctionCallConv(fn, LLVMCCallConv);
+@@ -2517,3 +2608,4 @@ create_LifetimeEnd(LLVMModuleRef mod)
+ 
+ 	return fn;
+ }
++#endif
+diff --git a/src/backend/jit/llvm/llvmjit_inline.cpp b/src/backend/jit/llvm/llvmjit_inline.cpp
+index 0e4ddc5..368a05c 100644
+--- a/src/backend/jit/llvm/llvmjit_inline.cpp
++++ b/src/backend/jit/llvm/llvmjit_inline.cpp
+@@ -114,12 +114,12 @@ typedef llvm::StringMap<std::unique_ptr<llvm::ModuleSummaryIndex> > SummaryCache
+ llvm::ManagedStatic<SummaryCache> summary_cache;
+ 
+ 
+-static std::unique_ptr<ImportMapTy> llvm_build_inline_plan(llvm::Module *mod);
++static std::unique_ptr<ImportMapTy> llvm_build_inline_plan(LLVMContextRef lc, llvm::Module *mod);
+ static void llvm_execute_inline_plan(llvm::Module *mod,
+ 									 ImportMapTy *globalsToInline);
+ 
+-static llvm::Module* load_module_cached(llvm::StringRef modPath);
+-static std::unique_ptr<llvm::Module> load_module(llvm::StringRef Identifier);
++static llvm::Module* load_module_cached(LLVMContextRef c, llvm::StringRef modPath);
++static std::unique_ptr<llvm::Module> load_module(LLVMContextRef c, llvm::StringRef Identifier);
+ static std::unique_ptr<llvm::ModuleSummaryIndex> llvm_load_summary(llvm::StringRef path);
+ 
+ 
+@@ -152,6 +152,18 @@ summaries_for_guid(const InlineSearchPath& path, llvm::GlobalValue::GUID guid);
+ #define ilog(...)	(void) 0
+ #endif
+ 
++/*
++ * Reset inlining related state. This needs to be called before the currently
++ * used LLVMContextRef is disposed (and a new one create), otherwise we would
++ * have dangling references to deleted modules.
++ */
++void
++llvm_inline_reset_caches(void)
++{
++	module_cache->clear();
++	summary_cache->clear();
++}
++
+ /*
+  * Perform inlining of external function references in M based on a simple
+  * cost based analysis.
+@@ -159,9 +171,10 @@ summaries_for_guid(const InlineSearchPath& path, llvm::GlobalValue::GUID guid);
+ void
+ llvm_inline(LLVMModuleRef M)
+ {
++	LLVMContextRef lc = LLVMGetModuleContext(M);
+ 	llvm::Module *mod = llvm::unwrap(M);
+ 
+-	std::unique_ptr<ImportMapTy> globalsToInline = llvm_build_inline_plan(mod);
++	std::unique_ptr<ImportMapTy> globalsToInline = llvm_build_inline_plan(lc, mod);
+ 	if (!globalsToInline)
+ 		return;
+ 	llvm_execute_inline_plan(mod, globalsToInline.get());
+@@ -172,7 +185,7 @@ llvm_inline(LLVMModuleRef M)
+  * mod.
+  */
+ static std::unique_ptr<ImportMapTy>
+-llvm_build_inline_plan(llvm::Module *mod)
++llvm_build_inline_plan(LLVMContextRef lc, llvm::Module *mod)
+ {
+ 	std::unique_ptr<ImportMapTy> globalsToInline(new ImportMapTy());
+ 	FunctionInlineStates functionStates;
+@@ -230,7 +243,11 @@ llvm_build_inline_plan(llvm::Module *mod)
+ 
+ 		llvm_split_symbol_name(symbolName.data(), &cmodname, &cfuncname);
+ 
++#if LLVM_VERSION_MAJOR >= 21
++		funcGUID = llvm::GlobalValue::getGUIDAssumingExternalLinkage(cfuncname);
++#else
+ 		funcGUID = llvm::GlobalValue::getGUID(cfuncname);
++#endif
+ 
+ 		/* already processed */
+ 		if (inlineState.processed)
+@@ -271,7 +288,7 @@ llvm_build_inline_plan(llvm::Module *mod)
+ 				continue;
+ 			}
+ 
+-			defMod = load_module_cached(modPath);
++			defMod = load_module_cached(lc, modPath);
+ 			if (defMod->materializeMetadata())
+ 				elog(FATAL, "failed to materialize metadata");
+ 
+@@ -466,20 +483,20 @@ llvm_execute_inline_plan(llvm::Module *mod, ImportMapTy *globalsToInline)
+  * the cache state would get corrupted.
+  */
+ static llvm::Module*
+-load_module_cached(llvm::StringRef modPath)
++load_module_cached(LLVMContextRef lc, llvm::StringRef modPath)
+ {
+ 	auto it = module_cache->find(modPath);
+ 	if (it == module_cache->end())
+ 	{
+ 		it = module_cache->insert(
+-			std::make_pair(modPath, load_module(modPath))).first;
++			std::make_pair(modPath, load_module(lc, modPath))).first;
+ 	}
+ 
+ 	return it->second.get();
+ }
+ 
+ static std::unique_ptr<llvm::Module>
+-load_module(llvm::StringRef Identifier)
++load_module(LLVMContextRef lc, llvm::StringRef Identifier)
+ {
+ 	LLVMMemoryBufferRef buf;
+ 	LLVMModuleRef mod;
+@@ -491,7 +508,7 @@ load_module(llvm::StringRef Identifier)
+ 	if (LLVMCreateMemoryBufferWithContentsOfFile(path, &buf, &msg))
+ 		elog(FATAL, "failed to open bitcode file \"%s\": %s",
+ 			 path, msg);
+-	if (LLVMGetBitcodeModuleInContext2(LLVMGetGlobalContext(), buf, &mod))
++	if (LLVMGetBitcodeModuleInContext2(lc, buf, &mod))
+ 		elog(FATAL, "failed to parse bitcode in file \"%s\"", path);
+ 
+ 	/*
+@@ -808,7 +825,10 @@ static void
+ add_module_to_inline_search_path(InlineSearchPath& searchpath, llvm::StringRef modpath)
+ {
+ 	/* only extension in libdir are candidates for inlining for now */
+-	if (!modpath.startswith("$libdir/"))
++#if LLVM_VERSION_MAJOR < 16
++#define starts_with startswith
++#endif
++	if (!modpath.starts_with("$libdir/"))
+ 		return;
+ 
+ 	/* if there's no match, attempt to load */
+diff --git a/src/backend/jit/llvm/llvmjit_types.c b/src/backend/jit/llvm/llvmjit_types.c
+index d5191cf..8359392 100644
+--- a/src/backend/jit/llvm/llvmjit_types.c
++++ b/src/backend/jit/llvm/llvmjit_types.c
+@@ -48,7 +48,7 @@
+ PGFunction	TypePGFunction;
+ size_t		TypeSizeT;
+ bool		TypeStorageBool;
+-ExprStateEvalFunc TypeExprStateEvalFunc;
++
+ ExecEvalSubroutine TypeExecEvalSubroutine;
+ ExecEvalBoolSubroutine TypeExecEvalBoolSubroutine;
+ 
+@@ -61,11 +61,14 @@ ExprEvalStep StructExprEvalStep;
+ ExprState	StructExprState;
+ FunctionCallInfoBaseData StructFunctionCallInfoData;
+ HeapTupleData StructHeapTupleData;
++HeapTupleHeaderData StructHeapTupleHeaderData;
+ MemoryContextData StructMemoryContextData;
+ TupleTableSlot StructTupleTableSlot;
+ HeapTupleTableSlot StructHeapTupleTableSlot;
+ MinimalTupleTableSlot StructMinimalTupleTableSlot;
+ TupleDescData StructTupleDescData;
++PlanState	StructPlanState;
++MinimalTupleData StructMinimalTupleData;
+ 
+ 
+ /*
+@@ -77,9 +80,42 @@ extern Datum AttributeTemplate(PG_FUNCTION_ARGS);
+ Datum
+ AttributeTemplate(PG_FUNCTION_ARGS)
+ {
++	AssertVariableIsOfType(&AttributeTemplate, PGFunction);
++
+ 	PG_RETURN_NULL();
+ }
+ 
++/*
++ * And some more "templates" to give us examples of function types
++ * corresponding to function pointer types.
++ */
++
++extern void ExecEvalSubroutineTemplate(ExprState *state,
++									   struct ExprEvalStep *op,
++									   ExprContext *econtext);
++void
++ExecEvalSubroutineTemplate(ExprState *state,
++						   struct ExprEvalStep *op,
++						   ExprContext *econtext)
++{
++	AssertVariableIsOfType(&ExecEvalSubroutineTemplate,
++						   ExecEvalSubroutine);
++}
++
++extern bool ExecEvalBoolSubroutineTemplate(ExprState *state,
++										   struct ExprEvalStep *op,
++										   ExprContext *econtext);
++bool
++ExecEvalBoolSubroutineTemplate(ExprState *state,
++							   struct ExprEvalStep *op,
++							   ExprContext *econtext)
++{
++	AssertVariableIsOfType(&ExecEvalBoolSubroutineTemplate,
++						   ExecEvalBoolSubroutine);
++
++	return false;
++}
++
+ /*
+  * Clang represents stdbool.h style booleans that are returned by functions
+  * differently (as i1) than stored ones (as i8). Therefore we do not just need
+@@ -136,4 +172,5 @@ void	   *referenced_functions[] =
+ 	slot_getsomeattrs_int,
+ 	strlen,
+ 	varsize_any,
++	ExecInterpExprStillValid,
+ };
+diff --git a/src/backend/jit/llvm/llvmjit_wrap.cpp b/src/backend/jit/llvm/llvmjit_wrap.cpp
+index 8f11cc0..2e37acd 100644
+--- a/src/backend/jit/llvm/llvmjit_wrap.cpp
++++ b/src/backend/jit/llvm/llvmjit_wrap.cpp
+@@ -23,10 +23,24 @@ extern "C"
+ 
+ #include <llvm/IR/Attributes.h>
+ #include <llvm/IR/Function.h>
++#if LLVM_VERSION_MAJOR < 17
+ #include <llvm/MC/SubtargetFeature.h>
++#endif
++#if LLVM_VERSION_MAJOR > 16
++#include <llvm/TargetParser/Host.h>
++#else
+ #include <llvm/Support/Host.h>
++#endif
+ 
+ #include "jit/llvmjit.h"
++#include "jit/llvmjit_backport.h"
++
++#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++#include <llvm/ExecutionEngine/Orc/RTDyldObjectLinkingLayer.h>
++#include <llvm/ExecutionEngine/SectionMemoryManager.h>
++#include "jit/SectionMemoryManager.h"
++#include <llvm/Support/CBindingWrapping.h>
++#endif
+ 
+ 
+ /*
+@@ -76,3 +90,42 @@ LLVMGetAttributeCountAtIndexPG(LLVMValueRef F, uint32 Idx)
+ 	 */
+ 	return LLVMGetAttributeCountAtIndex(F, Idx);
+ }
++
++LLVMTypeRef
++LLVMGetFunctionReturnType(LLVMValueRef r)
++{
++	return llvm::wrap(llvm::unwrap<llvm::Function>(r)->getReturnType());
++}
++
++LLVMTypeRef
++LLVMGetFunctionType(LLVMValueRef r)
++{
++	return llvm::wrap(llvm::unwrap<llvm::Function>(r)->getFunctionType());
++}
++
++#if LLVM_VERSION_MAJOR < 8
++LLVMTypeRef
++LLVMGlobalGetValueType(LLVMValueRef g)
++{
++	return llvm::wrap(llvm::unwrap<llvm::GlobalValue>(g)->getValueType());
++}
++#endif
++
++#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++DEFINE_SIMPLE_CONVERSION_FUNCTIONS(llvm::orc::ExecutionSession, LLVMOrcExecutionSessionRef)
++DEFINE_SIMPLE_CONVERSION_FUNCTIONS(llvm::orc::ObjectLayer, LLVMOrcObjectLayerRef);
++
++LLVMOrcObjectLayerRef
++LLVMOrcCreateRTDyldObjectLinkingLayerWithSafeSectionMemoryManager(LLVMOrcExecutionSessionRef ES)
++{
++#if LLVM_VERSION_MAJOR >= 21
++	return wrap(new llvm::orc::RTDyldObjectLinkingLayer(
++		*unwrap(ES), [](const llvm::MemoryBuffer&) {
++			return std::make_unique<llvm::backport::SectionMemoryManager>(nullptr, true);
++		}));
++#else
++	return wrap(new llvm::orc::RTDyldObjectLinkingLayer(
++		*unwrap(ES), [] { return std::make_unique<llvm::backport::SectionMemoryManager>(nullptr, true); }));
++#endif
++}
++#endif
+diff --git a/src/include/jit/SectionMemoryManager.h b/src/include/jit/SectionMemoryManager.h
+new file mode 100644
+index 0000000..aac78b5
+--- /dev/null
++++ b/src/include/jit/SectionMemoryManager.h
+@@ -0,0 +1,226 @@
++/*
++ * This is a copy of LLVM source code modified by the PostgreSQL project.
++ * See SectionMemoryManager.cpp for notes on provenance and license.
++ */
++
++//===- SectionMemoryManager.h - Memory manager for MCJIT/RtDyld -*- C++ -*-===//
++//
++// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
++// See https://llvm.org/LICENSE.txt for license information.
++// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
++//
++//===----------------------------------------------------------------------===//
++//
++// This file contains the declaration of a section-based memory manager used by
++// the MCJIT execution engine and RuntimeDyld.
++//
++//===----------------------------------------------------------------------===//
++
++#ifndef LLVM_EXECUTIONENGINE_BACKPORT_SECTIONMEMORYMANAGER_H
++#define LLVM_EXECUTIONENGINE_BACKPORT_SECTIONMEMORYMANAGER_H
++
++#include "llvm/ADT/SmallVector.h"
++#include "llvm/ExecutionEngine/RTDyldMemoryManager.h"
++#include "llvm/Support/Alignment.h"
++#include "llvm/Support/Memory.h"
++#include <cstdint>
++#include <string>
++#include <system_error>
++
++namespace llvm {
++namespace backport {
++
++/// This is a simple memory manager which implements the methods called by
++/// the RuntimeDyld class to allocate memory for section-based loading of
++/// objects, usually those generated by the MCJIT execution engine.
++///
++/// This memory manager allocates all section memory as read-write.  The
++/// RuntimeDyld will copy JITed section memory into these allocated blocks
++/// and perform any necessary linking and relocations.
++///
++/// Any client using this memory manager MUST ensure that section-specific
++/// page permissions have been applied before attempting to execute functions
++/// in the JITed object.  Permissions can be applied either by calling
++/// MCJIT::finalizeObject or by calling SectionMemoryManager::finalizeMemory
++/// directly.  Clients of MCJIT should call MCJIT::finalizeObject.
++class SectionMemoryManager : public RTDyldMemoryManager {
++public:
++  /// This enum describes the various reasons to allocate pages from
++  /// allocateMappedMemory.
++  enum class AllocationPurpose {
++    Code,
++    ROData,
++    RWData,
++  };
++
++  /// Implementations of this interface are used by SectionMemoryManager to
++  /// request pages from the operating system.
++  class MemoryMapper {
++  public:
++    /// This method attempts to allocate \p NumBytes bytes of virtual memory for
++    /// \p Purpose.  \p NearBlock may point to an existing allocation, in which
++    /// case an attempt is made to allocate more memory near the existing block.
++    /// The actual allocated address is not guaranteed to be near the requested
++    /// address.  \p Flags is used to set the initial protection flags for the
++    /// block of the memory.  \p EC [out] returns an object describing any error
++    /// that occurs.
++    ///
++    /// This method may allocate more than the number of bytes requested.  The
++    /// actual number of bytes allocated is indicated in the returned
++    /// MemoryBlock.
++    ///
++    /// The start of the allocated block must be aligned with the system
++    /// allocation granularity (64K on Windows, page size on Linux).  If the
++    /// address following \p NearBlock is not so aligned, it will be rounded up
++    /// to the next allocation granularity boundary.
++    ///
++    /// \r a non-null MemoryBlock if the function was successful, otherwise a
++    /// null MemoryBlock with \p EC describing the error.
++    virtual sys::MemoryBlock
++    allocateMappedMemory(AllocationPurpose Purpose, size_t NumBytes,
++                         const sys::MemoryBlock *const NearBlock,
++                         unsigned Flags, std::error_code &EC) = 0;
++
++    /// This method sets the protection flags for a block of memory to the state
++    /// specified by \p Flags.  The behavior is not specified if the memory was
++    /// not allocated using the allocateMappedMemory method.
++    /// \p Block describes the memory block to be protected.
++    /// \p Flags specifies the new protection state to be assigned to the block.
++    ///
++    /// If \p Flags is MF_WRITE, the actual behavior varies with the operating
++    /// system (i.e. MF_READ | MF_WRITE on Windows) and the target architecture
++    /// (i.e. MF_WRITE -> MF_READ | MF_WRITE on i386).
++    ///
++    /// \r error_success if the function was successful, or an error_code
++    /// describing the failure if an error occurred.
++    virtual std::error_code protectMappedMemory(const sys::MemoryBlock &Block,
++                                                unsigned Flags) = 0;
++
++    /// This method releases a block of memory that was allocated with the
++    /// allocateMappedMemory method. It should not be used to release any memory
++    /// block allocated any other way.
++    /// \p Block describes the memory to be released.
++    ///
++    /// \r error_success if the function was successful, or an error_code
++    /// describing the failure if an error occurred.
++    virtual std::error_code releaseMappedMemory(sys::MemoryBlock &M) = 0;
++
++    virtual ~MemoryMapper();
++  };
++
++  /// Creates a SectionMemoryManager instance with \p MM as the associated
++  /// memory mapper.  If \p MM is nullptr then a default memory mapper is used
++  /// that directly calls into the operating system.
++  ///
++  /// If \p ReserveAlloc is true all memory will be pre-allocated, and any
++  /// attempts to allocate beyond pre-allocated memory will fail.
++  SectionMemoryManager(MemoryMapper *MM = nullptr, bool ReserveAlloc = false);
++  SectionMemoryManager(const SectionMemoryManager &) = delete;
++  void operator=(const SectionMemoryManager &) = delete;
++  ~SectionMemoryManager() override;
++
++  /// Enable reserveAllocationSpace when requested.
++  bool needsToReserveAllocationSpace() override { return ReserveAllocation; }
++
++  /// Implements allocating all memory in a single block. This is required to
++  /// limit memory offsets to fit the ARM ABI; large memory systems may
++  /// otherwise allocate separate sections too far apart.
++#if LLVM_VERSION_MAJOR < 16
++  virtual void reserveAllocationSpace(uintptr_t CodeSize, uint32_t CodeAlign,
++                                      uintptr_t RODataSize,
++                                      uint32_t RODataAlign,
++                                      uintptr_t RWDataSize,
++                                      uint32_t RWDataAlign) override;
++#else
++  void reserveAllocationSpace(uintptr_t CodeSize, Align CodeAlign,
++                              uintptr_t RODataSize, Align RODataAlign,
++                              uintptr_t RWDataSize, Align RWDataAlign) override;
++#endif
++
++  /// Allocates a memory block of (at least) the given size suitable for
++  /// executable code.
++  ///
++  /// The value of \p Alignment must be a power of two.  If \p Alignment is zero
++  /// a default alignment of 16 will be used.
++  uint8_t *allocateCodeSection(uintptr_t Size, unsigned Alignment,
++                               unsigned SectionID,
++                               StringRef SectionName) override;
++
++  /// Allocates a memory block of (at least) the given size suitable for
++  /// executable code.
++  ///
++  /// The value of \p Alignment must be a power of two.  If \p Alignment is zero
++  /// a default alignment of 16 will be used.
++  uint8_t *allocateDataSection(uintptr_t Size, unsigned Alignment,
++                               unsigned SectionID, StringRef SectionName,
++                               bool isReadOnly) override;
++
++  /// Update section-specific memory permissions and other attributes.
++  ///
++  /// This method is called when object loading is complete and section page
++  /// permissions can be applied.  It is up to the memory manager implementation
++  /// to decide whether or not to act on this method.  The memory manager will
++  /// typically allocate all sections as read-write and then apply specific
++  /// permissions when this method is called.  Code sections cannot be executed
++  /// until this function has been called.  In addition, any cache coherency
++  /// operations needed to reliably use the memory are also performed.
++  ///
++  /// \returns true if an error occurred, false otherwise.
++  bool finalizeMemory(std::string *ErrMsg = nullptr) override;
++
++  /// Invalidate instruction cache for code sections.
++  ///
++  /// Some platforms with separate data cache and instruction cache require
++  /// explicit cache flush, otherwise JIT code manipulations (like resolved
++  /// relocations) will get to the data cache but not to the instruction cache.
++  ///
++  /// This method is called from finalizeMemory.
++  virtual void invalidateInstructionCache();
++
++private:
++  struct FreeMemBlock {
++    // The actual block of free memory
++    sys::MemoryBlock Free;
++    // If there is a pending allocation from the same reservation right before
++    // this block, store it's index in PendingMem, to be able to update the
++    // pending region if part of this block is allocated, rather than having to
++    // create a new one
++    unsigned PendingPrefixIndex;
++  };
++
++  struct MemoryGroup {
++    // PendingMem contains all blocks of memory (subblocks of AllocatedMem)
++    // which have not yet had their permissions applied, but have been given
++    // out to the user. FreeMem contains all block of memory, which have
++    // neither had their permissions applied, nor been given out to the user.
++    SmallVector<sys::MemoryBlock, 16> PendingMem;
++    SmallVector<FreeMemBlock, 16> FreeMem;
++
++    // All memory blocks that have been requested from the system
++    SmallVector<sys::MemoryBlock, 16> AllocatedMem;
++
++    sys::MemoryBlock Near;
++  };
++
++  uint8_t *allocateSection(AllocationPurpose Purpose, uintptr_t Size,
++                           unsigned Alignment);
++
++  std::error_code applyMemoryGroupPermissions(MemoryGroup &MemGroup,
++                                              unsigned Permissions);
++
++  bool hasSpace(const MemoryGroup &MemGroup, uintptr_t Size) const;
++
++  void anchor() override;
++
++  MemoryGroup CodeMem;
++  MemoryGroup RWDataMem;
++  MemoryGroup RODataMem;
++  MemoryMapper *MMapper;
++  std::unique_ptr<MemoryMapper> OwnedMMapper;
++  bool ReserveAllocation;
++};
++
++} // end namespace backport
++} // end namespace llvm
++
++#endif // LLVM_EXECUTIONENGINE_BACKPORT_SECTIONMEMORYMANAGER_H
+diff --git a/src/include/jit/llvmjit.h b/src/include/jit/llvmjit.h
+index 4541f9a..03b8e2c 100644
+--- a/src/include/jit/llvmjit.h
++++ b/src/include/jit/llvmjit.h
+@@ -17,7 +17,12 @@
+  */
+ #ifdef USE_LLVM
+ 
++#include "jit/llvmjit_backport.h"
++
+ #include <llvm-c/Types.h>
++#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++#include <llvm-c/OrcEE.h>
++#endif
+ 
+ 
+ /*
+@@ -42,6 +47,13 @@ typedef struct LLVMJitContext
+ 	/* number of modules created */
+ 	size_t		module_generation;
+ 
++	/*
++	 * The LLVM Context used by this JIT context. An LLVM context is reused
++	 * across many compilations, but occasionally reset to prevent it using
++	 * too much memory due to more and more types accumulating.
++	 */
++	LLVMContextRef llvm_context;
++
+ 	/* current, "open for write", module */
+ 	LLVMModuleRef module;
+ 
+@@ -67,6 +79,8 @@ extern PGDLLIMPORT LLVMTypeRef TypeStorageBool;
+ extern PGDLLIMPORT LLVMTypeRef StructNullableDatum;
+ extern PGDLLIMPORT LLVMTypeRef StructTupleDescData;
+ extern PGDLLIMPORT LLVMTypeRef StructHeapTupleData;
++extern PGDLLIMPORT LLVMTypeRef StructHeapTupleHeaderData;
++extern PGDLLIMPORT LLVMTypeRef StructMinimalTupleData;
+ extern PGDLLIMPORT LLVMTypeRef StructTupleTableSlot;
+ extern PGDLLIMPORT LLVMTypeRef StructHeapTupleTableSlot;
+ extern PGDLLIMPORT LLVMTypeRef StructMinimalTupleTableSlot;
+@@ -78,8 +92,11 @@ extern PGDLLIMPORT LLVMTypeRef StructExprState;
+ extern PGDLLIMPORT LLVMTypeRef StructAggState;
+ extern PGDLLIMPORT LLVMTypeRef StructAggStatePerTransData;
+ extern PGDLLIMPORT LLVMTypeRef StructAggStatePerGroupData;
++extern PGDLLIMPORT LLVMTypeRef StructPlanState;
+ 
+ extern PGDLLIMPORT LLVMValueRef AttributeTemplate;
++extern PGDLLIMPORT LLVMValueRef ExecEvalBoolSubroutineTemplate;
++extern PGDLLIMPORT LLVMValueRef ExecEvalSubroutineTemplate;
+ 
+ 
+ extern void llvm_enter_fatal_on_oom(void);
+@@ -102,6 +119,7 @@ extern LLVMValueRef llvm_function_reference(LLVMJitContext *context,
+ 						LLVMModuleRef mod,
+ 						FunctionCallInfo fcinfo);
+ 
++extern void llvm_inline_reset_caches(void);
+ extern void llvm_inline(LLVMModuleRef mod);
+ 
+ /*
+@@ -133,6 +151,15 @@ extern char *LLVMGetHostCPUFeatures(void);
+ #endif
+ 
+ extern unsigned LLVMGetAttributeCountAtIndexPG(LLVMValueRef F, uint32 Idx);
++extern LLVMTypeRef LLVMGetFunctionReturnType(LLVMValueRef r);
++extern LLVMTypeRef LLVMGetFunctionType(LLVMValueRef r);
++#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++extern LLVMOrcObjectLayerRef LLVMOrcCreateRTDyldObjectLinkingLayerWithSafeSectionMemoryManager(LLVMOrcExecutionSessionRef ES);
++#endif
++
++#if LLVM_MAJOR_VERSION < 8
++extern LLVMTypeRef LLVMGlobalGetValueType(LLVMValueRef g);
++#endif
+ 
+ #ifdef __cplusplus
+ } /* extern "C" */
+diff --git a/src/include/jit/llvmjit_backport.h b/src/include/jit/llvmjit_backport.h
+new file mode 100644
+index 0000000..04851c9
+--- /dev/null
++++ b/src/include/jit/llvmjit_backport.h
+@@ -0,0 +1,25 @@
++/*
++ * A small header than can be included by backported LLVM code or PostgreSQL
++ * code, to control conditional compilation.
++ */
++#ifndef LLVMJIT_BACKPORT_H
++#define LLVMJIT_BACKPORT_H
++
++#include <llvm/Config/llvm-config.h>
++
++/*
++ * Pre-LLVM 22 RuntimeDyld can produce code that crashes on large memory ARM
++ * systems, because llvm::SectionMemoryManager allocates multiple pieces of
++ * memory that can be placed too far apart for the generated code.  See
++ * src/backend/jit/llvm/SectionMemoryManager.cpp for the patched replacement
++ * class llvm::backport::SectionMemoryManager that we use as a workaround.
++ * This header controls whether we use it.
++ *
++ * We have adjusted it to compile against a range of LLVM versions, but not
++ * further back than 12 for now.
++ */
++#if defined(__aarch64__) && LLVM_VERSION_MAJOR > 11 && LLVM_VERSION_MAJOR < 22
++#define USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++#endif
++
++#endif
+diff --git a/src/include/jit/llvmjit_emit.h b/src/include/jit/llvmjit_emit.h
+index 379be09..0a0f876 100644
+--- a/src/include/jit/llvmjit_emit.h
++++ b/src/include/jit/llvmjit_emit.h
+@@ -16,6 +16,7 @@
+ #ifdef USE_LLVM
+ 
+ #include <llvm-c/Core.h>
++#include <llvm-c/Target.h>
+ 
+ #include "jit/llvmjit.h"
+ 
+@@ -44,36 +45,36 @@ l_ptr(LLVMTypeRef t)
+  * Emit constant integer.
+  */
+ static inline LLVMValueRef
+-l_int8_const(int8 i)
++l_int8_const(LLVMContextRef lc, int8 i)
+ {
+-	return LLVMConstInt(LLVMInt8Type(), i, false);
++	return LLVMConstInt(LLVMInt8TypeInContext(lc), i, false);
+ }
+ 
+ /*
+  * Emit constant integer.
+  */
+ static inline LLVMValueRef
+-l_int16_const(int16 i)
++l_int16_const(LLVMContextRef lc, int16 i)
+ {
+-	return LLVMConstInt(LLVMInt16Type(), i, false);
++	return LLVMConstInt(LLVMInt16TypeInContext(lc), i, false);
+ }
+ 
+ /*
+  * Emit constant integer.
+  */
+ static inline LLVMValueRef
+-l_int32_const(int32 i)
++l_int32_const(LLVMContextRef lc, int32 i)
+ {
+-	return LLVMConstInt(LLVMInt32Type(), i, false);
++	return LLVMConstInt(LLVMInt32TypeInContext(lc), i, false);
+ }
+ 
+ /*
+  * Emit constant integer.
+  */
+ static inline LLVMValueRef
+-l_int64_const(int64 i)
++l_int64_const(LLVMContextRef lc, int64 i)
+ {
+-	return LLVMConstInt(LLVMInt64Type(), i, false);
++	return LLVMConstInt(LLVMInt64TypeInContext(lc), i, false);
+ }
+ 
+ /*
+@@ -103,26 +104,65 @@ l_pbool_const(bool i)
+ 	return LLVMConstInt(TypeParamBool, (int) i, false);
+ }
+ 
++static inline LLVMValueRef
++l_struct_gep(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef v, int32 idx, const char *name)
++{
++#if LLVM_VERSION_MAJOR < 16
++	return LLVMBuildStructGEP(b, v, idx, "");
++#else
++	return LLVMBuildStructGEP2(b, t, v, idx, "");
++#endif
++}
++
++static inline LLVMValueRef
++l_gep(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef v, LLVMValueRef *indices, int32 nindices, const char *name)
++{
++#if LLVM_VERSION_MAJOR < 16
++	return LLVMBuildGEP(b, v, indices, nindices, name);
++#else
++	return LLVMBuildGEP2(b, t, v, indices, nindices, name);
++#endif
++}
++
++static inline LLVMValueRef
++l_load(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef v, const char *name)
++{
++#if LLVM_VERSION_MAJOR < 16
++	return LLVMBuildLoad(b, v, name);
++#else
++	return LLVMBuildLoad2(b, t, v, name);
++#endif
++}
++
++static inline LLVMValueRef
++l_call(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef fn, LLVMValueRef *args, int32 nargs, const char *name)
++{
++#if LLVM_VERSION_MAJOR < 16
++	return LLVMBuildCall(b, fn, args, nargs, name);
++#else
++	return LLVMBuildCall2(b, t, fn, args, nargs, name);
++#endif
++}
++
+ /*
+  * Load a pointer member idx from a struct.
+  */
+ static inline LLVMValueRef
+-l_load_struct_gep(LLVMBuilderRef b, LLVMValueRef v, int32 idx, const char *name)
++l_load_struct_gep(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef v, int32 idx, const char *name)
+ {
+-	LLVMValueRef v_ptr = LLVMBuildStructGEP(b, v, idx, "");
+-
+-	return LLVMBuildLoad(b, v_ptr, name);
++	return l_load(b,
++				  LLVMStructGetTypeAtIndex(t, idx),
++				  l_struct_gep(b, t, v, idx, ""),
++				  name);
+ }
+ 
+ /*
+  * Load value of a pointer, after applying one index operation.
+  */
+ static inline LLVMValueRef
+-l_load_gep1(LLVMBuilderRef b, LLVMValueRef v, LLVMValueRef idx, const char *name)
++l_load_gep1(LLVMBuilderRef b, LLVMTypeRef t, LLVMValueRef v, LLVMValueRef idx, const char *name)
+ {
+-	LLVMValueRef v_ptr = LLVMBuildGEP(b, v, &idx, 1, "");
+-
+-	return LLVMBuildLoad(b, v_ptr, name);
++	return l_load(b, t, l_gep(b, t, v, &idx, 1, ""), name);
+ }
+ 
+ /* separate, because pg_attribute_printf(2, 3) can't appear in definition */
+@@ -137,12 +177,15 @@ l_bb_before_v(LLVMBasicBlockRef r, const char *fmt,...)
+ {
+ 	char		buf[512];
+ 	va_list		args;
++	LLVMContextRef lc;
+ 
+ 	va_start(args, fmt);
+ 	vsnprintf(buf, sizeof(buf), fmt, args);
+ 	va_end(args);
+ 
+-	return LLVMInsertBasicBlock(r, buf);
++	lc = LLVMGetTypeContext(LLVMTypeOf(LLVMGetBasicBlockParent(r)));
++
++	return LLVMInsertBasicBlockInContext(lc, r, buf);
+ }
+ 
+ /* separate, because pg_attribute_printf(2, 3) can't appear in definition */
+@@ -157,12 +200,15 @@ l_bb_append_v(LLVMValueRef f, const char *fmt,...)
+ {
+ 	char		buf[512];
+ 	va_list		args;
++	LLVMContextRef lc;
+ 
+ 	va_start(args, fmt);
+ 	vsnprintf(buf, sizeof(buf), fmt, args);
+ 	va_end(args);
+ 
+-	return LLVMAppendBasicBlock(f, buf);
++	lc = LLVMGetTypeContext(LLVMTypeOf(f));
++
++	return LLVMAppendBasicBlockInContext(lc, f, buf);
+ }
+ 
+ /*
+@@ -174,7 +220,7 @@ l_callsite_ro(LLVMValueRef f)
+ 	const char	argname[] = "readonly";
+ 	LLVMAttributeRef ref;
+ 
+-	ref = LLVMCreateStringAttribute(LLVMGetGlobalContext(),
++	ref = LLVMCreateStringAttribute(LLVMGetTypeContext(LLVMTypeOf(f)),
+ 									argname,
+ 									sizeof(argname) - 1,
+ 									NULL, 0);
+@@ -194,7 +240,7 @@ l_callsite_alwaysinline(LLVMValueRef f)
+ 
+ 	id = LLVMGetEnumAttributeKindForName(argname,
+ 										 sizeof(argname) - 1);
+-	attr = LLVMCreateEnumAttribute(LLVMGetGlobalContext(), id, 0);
++	attr = LLVMCreateEnumAttribute(LLVMGetTypeContext(LLVMTypeOf(f)), id, 0);
+ 	LLVMAddCallSiteAttribute(f, LLVMAttributeFunctionIndex, attr);
+ }
+ 
+@@ -210,7 +256,7 @@ l_mcxt_switch(LLVMModuleRef mod, LLVMBuilderRef b, LLVMValueRef nc)
+ 
+ 	if (!(cur = LLVMGetNamedGlobal(mod, cmc)))
+ 		cur = LLVMAddGlobal(mod, l_ptr(StructMemoryContextData), cmc);
+-	ret = LLVMBuildLoad(b, cur, cmc);
++	ret = l_load(b, l_ptr(StructMemoryContextData), cur, cmc);
+ 	LLVMBuildStore(b, nc, cur);
+ 
+ 	return ret;
+@@ -225,13 +271,21 @@ l_funcnullp(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ 	LLVMValueRef v_args;
+ 	LLVMValueRef v_argn;
+ 
+-	v_args = LLVMBuildStructGEP(b,
+-								v_fcinfo,
+-								FIELDNO_FUNCTIONCALLINFODATA_ARGS,
+-								"");
+-	v_argn = LLVMBuildStructGEP(b, v_args, argno, "");
+-
+-	return LLVMBuildStructGEP(b, v_argn, FIELDNO_NULLABLE_DATUM_ISNULL, "");
++	v_args = l_struct_gep(b,
++						  StructFunctionCallInfoData,
++						  v_fcinfo,
++						  FIELDNO_FUNCTIONCALLINFODATA_ARGS,
++						  "");
++	v_argn = l_struct_gep(b,
++						  LLVMArrayType(StructNullableDatum, 0),
++						  v_args,
++						  argno,
++						  "");
++	return l_struct_gep(b,
++						StructNullableDatum,
++						v_argn,
++						FIELDNO_NULLABLE_DATUM_ISNULL,
++						"");
+ }
+ 
+ /*
+@@ -243,13 +297,21 @@ l_funcvaluep(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ 	LLVMValueRef v_args;
+ 	LLVMValueRef v_argn;
+ 
+-	v_args = LLVMBuildStructGEP(b,
+-								v_fcinfo,
+-								FIELDNO_FUNCTIONCALLINFODATA_ARGS,
+-								"");
+-	v_argn = LLVMBuildStructGEP(b, v_args, argno, "");
+-
+-	return LLVMBuildStructGEP(b, v_argn, FIELDNO_NULLABLE_DATUM_DATUM, "");
++	v_args = l_struct_gep(b,
++						  StructFunctionCallInfoData,
++						  v_fcinfo,
++						  FIELDNO_FUNCTIONCALLINFODATA_ARGS,
++						  "");
++	v_argn = l_struct_gep(b,
++						  LLVMArrayType(StructNullableDatum, 0),
++						  v_args,
++						  argno,
++						  "");
++	return l_struct_gep(b,
++						StructNullableDatum,
++						v_argn,
++						FIELDNO_NULLABLE_DATUM_DATUM,
++						"");
+ }
+ 
+ /*
+@@ -258,7 +320,7 @@ l_funcvaluep(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ static inline LLVMValueRef
+ l_funcnull(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ {
+-	return LLVMBuildLoad(b, l_funcnullp(b, v_fcinfo, argno), "");
++	return l_load(b, TypeStorageBool, l_funcnullp(b, v_fcinfo, argno), "");
+ }
+ 
+ /*
+@@ -267,7 +329,7 @@ l_funcnull(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ static inline LLVMValueRef
+ l_funcvalue(LLVMBuilderRef b, LLVMValueRef v_fcinfo, size_t argno)
+ {
+-	return LLVMBuildLoad(b, l_funcvaluep(b, v_fcinfo, argno), "");
++	return l_load(b, TypeSizeT, l_funcvaluep(b, v_fcinfo, argno), "");
+ }
+ 
+ #endif							/* USE_LLVM */

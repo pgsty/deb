@@ -1,0 +1,29 @@
+--- a/src/backend/parser/parse_expr.c
++++ b/src/backend/parser/parse_expr.c
+@@ -644,7 +644,7 @@
+ 					 * Access the sequence as a column reference.
+ 					 * e.g : sequence.nextval = nextval('sequence').
+ 					 */
+-					if (IsA(field2, String))
++					if (compatible_db == COMPATIBLE_ORA && IsA(field2, String))
+ 					{
+ 						if (!strcmp(strVal(field2), "nextval") || !strcmp(strVal(field2), "currval"))
+ 						{
+@@ -715,7 +715,7 @@
+ 					 * In the schema, access the sequence as a column reference.
+ 					 * e.g : schema.sequence.nextval = nextval('schema.sequence').
+ 					 */
+-					if (IsA(field3, String))
++					if (compatible_db == COMPATIBLE_ORA && IsA(field3, String))
+ 					{
+ 						if (!strcmp(strVal(field3), "nextval") || !strcmp(strVal(field3), "currval"))
+ 						{
+@@ -799,7 +799,7 @@
+ 					 * In the database, access the sequence as a column reference.
+ 					 * e.g : db.schema.sequence.nextval = nextval('db.schema.sequence').
+ 					 */
+-					if (IsA(field4, String))
++					if (compatible_db == COMPATIBLE_ORA && IsA(field4, String))
+ 					{
+ 						if (!strcmp(strVal(field4), "nextval") || !strcmp(strVal(field4), "currval"))
+ 						{

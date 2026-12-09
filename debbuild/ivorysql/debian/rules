@@ -3,7 +3,14 @@
 export DH_VERBOSE=1
 export PGBASEINSTDIR=/usr/ivory-@PG_MAJOR@
 export DEB_HOST_MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
-export IVORY_CONTRIB := ivorysql_ora ora_btree_gin ora_btree_gist
+ifeq (@PG_MAJOR@,15)
+IVORY_CONTRIB := orafce
+else
+IVORY_CONTRIB := ivorysql_ora ora_btree_gin ora_btree_gist
+endif
+ifneq ($(filter 18 19,@PG_MAJOR@),)
+IVORY_IO_FLAGS := --with-liburing --with-libnuma
+endif
 
 # Filter out -ffast-math to avoid precision regressions.
 CC_FOR_STD_CHECK := $(if $(CC),$(CC),cc)
@@ -30,11 +37,10 @@ override_dh_auto_configure:
 		--libdir=$(PGBASEINSTDIR)/lib \
 			--docdir=/usr/share/doc/ivorysql-@PG_MAJOR@ \
 				--htmldir=/usr/share/doc/ivorysql-@PG_MAJOR@/html \
-				--with-extra-version=" (IvorySQL @IVORY_VERSION@)" \
 				--with-pgport=5432 \
 				--with-system-tzdata=/usr/share/zoneinfo \
 		--with-lz4 --with-zstd \
-		--with-liburing --with-libnuma \
+		$(IVORY_IO_FLAGS) \
 		--with-uuid=e2fs --with-libxml --with-libxslt \
 		--with-icu --with-llvm \
 		--with-gssapi \
@@ -97,7 +103,8 @@ override_dh_shlibdeps:
 	dh_shlibdeps -l$(PGBASEINSTDIR)/lib
 
 override_dh_auto_test:
-	:
+	grep -Fxq '#define PG_VERSION "@PG_VERSION@"' src/include/pg_config.h
+	grep -Fq '#define PG_VERSION_STR "PostgreSQL @PG_VERSION@ (IvorySQL @IVORY_VERSION@) on ' src/include/pg_config.h
 
 override_dh_installinit:
 	:

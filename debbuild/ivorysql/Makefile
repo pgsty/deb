@@ -13,6 +13,15 @@ setup: check-src
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 ifeq ($(PG_MAJOR),19)
 	cp changelog-19 $(BUILD_DIR)/debian/changelog
+else ifneq ($(PG_MAJOR),18)
+	cp changelog-legacy $(BUILD_DIR)/debian/changelog
+	sed -i '/^ libnuma-dev,/d; /^ liburing-dev,/d' $(BUILD_DIR)/debian/control
+endif
+ifeq ($(PG_MAJOR),15)
+	printf '%s\n' ivorysql-2.3-sequence-parser-mode.patch ivorysql-2.3-libxml.patch > $(BUILD_DIR)/debian/patches/series
+endif
+ifneq ($(filter 15 16 17,$(PG_MAJOR)),)
+	printf '%s\n' ivorysql-$(IVORY_VERSION)-llvm.patch >> $(BUILD_DIR)/debian/patches/series
 endif
 	find $(BUILD_DIR)/debian -type f -exec perl -pi -e \
 		's/\@PG_MAJOR\@/$(PG_MAJOR)/g; s/\@PG_VERSION\@/$(PG_VERSION)/g; s/\@IVORY_MAJOR\@/$(IVORY_MAJOR)/g; s/\@IVORY_VERSION\@/$(IVORY_VERSION)/g; s/\@PKG_REV\@/$(PKG_REV)/g' {} +
@@ -34,7 +43,7 @@ move:
 clean:
 	rm -rf $(BUILD_DIR) *.buildinfo *.changes *.ddeb *.deb
 
-ivorysql-18 ivorysql-19:
+ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	$(MAKE) PG_MAJOR=$(patsubst ivorysql-%,%,$@) all
 
-.PHONY: all check-src setup build move clean ivorysql-18 ivorysql-19
+.PHONY: all check-src setup build move clean ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19

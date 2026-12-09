@@ -1,0 +1,204 @@
+Subject: Backport LLVM compatibility fixes from PostgreSQL 17.12
+Upstream: https://git.postgresql.org/gitweb/?p=postgresql.git
+Commits: 755f01ad743 60215eae7c4 174bbc06775 d0bb0e5b364 b6d0cddbe27 0a2291b59f9
+
+diff --git a/src/backend/jit/llvm/SectionMemoryManager.cpp b/src/backend/jit/llvm/SectionMemoryManager.cpp
+index c4fbf15..f04e4e4 100644
+--- a/src/backend/jit/llvm/SectionMemoryManager.cpp
++++ b/src/backend/jit/llvm/SectionMemoryManager.cpp
+@@ -1,18 +1,11 @@
+ /*
+- * This file is from https://github.com/llvm/llvm-project/pull/71968
+- * with minor modifications to avoid name clash and work with older
+- * LLVM versions.  The llvm::backport::SectionMemoryManager class is a
+- * drop-in replacement for llvm::SectionMemoryManager, for use with
+- * llvm::RuntimeDyld.  It fixes a memory layout bug on large memory
+- * ARM systems (see pull request for details).  If the LLVM project
+- * eventually commits the change, we may need to resynchronize our
+- * copy with any further modifications, but they would be unlikely to
+- * backport it into the LLVM versions that we target so we would still
+- * need this copy.
++ * This file is from LLVM 22 (originally pull request #71968), with minor
++ * modifications to avoid name clash and work with older LLVM versions.  It
++ * replaces llvm::SectionMemoryManager, and is injected into llvm::RuntimeDyld
++ * to fix a memory layout bug on large memory ARM systems on LLVM < 22.
+  *
+- * In the future we will switch to using JITLink instead of
+- * RuntimeDyld where possible, and later remove this code (.cpp, .h,
+- * .LICENSE) after all LLVM versions that we target allow it.
++ * We can remove this code (.cpp, .h, .LICENSE) once LLVM 22 is our minimum
++ * supported version or we've switched to JITLink for at least Aarch64.
+  *
+  * This file is a modified copy of a part of the LLVM source code that
+  * we would normally access from the LLVM library.  It is therefore
+diff --git a/src/backend/jit/llvm/llvmjit.c b/src/backend/jit/llvm/llvmjit.c
+index 51b6a91..087c422 100644
+--- a/src/backend/jit/llvm/llvmjit.c
++++ b/src/backend/jit/llvm/llvmjit.c
+@@ -706,7 +706,11 @@ llvm_optimize_module(LLVMJitContext *context, LLVMModuleRef module)
+ 
+ 	if (context->base.flags & PGJIT_OPT3)
+ 		passes = "default<O3>";
++	else if (context->base.flags & PGJIT_INLINE)
++		/* if doing inlining, but no expensive optimization, add inline pass */
++		passes = "default<O0>,mem2reg,inline";
+ 	else
++		/* default<O0> includes always-inline pass */
+ 		passes = "default<O0>,mem2reg";
+ 
+ 	options = LLVMCreatePassBuilderOptions();
+@@ -1274,7 +1278,10 @@ llvm_log_jit_error(void *ctx, LLVMErrorRef error)
+ static LLVMOrcObjectLayerRef
+ llvm_create_object_layer(void *Ctx, LLVMOrcExecutionSessionRef ES, const char *Triple)
+ {
+-#ifdef USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
++#if LLVM_VERSION_MAJOR >= 22
++	LLVMOrcObjectLayerRef objlayer =
++		LLVMOrcCreateRTDyldObjectLinkingLayerWithSectionMemoryManagerReserveAlloc(ES, true);
++#elif defined(USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER)
+ 	LLVMOrcObjectLayerRef objlayer =
+ 		LLVMOrcCreateRTDyldObjectLinkingLayerWithSafeSectionMemoryManager(ES);
+ #else
+@@ -1297,7 +1304,8 @@ llvm_create_object_layer(void *Ctx, LLVMOrcExecutionSessionRef ES, const char *T
+ 	{
+ 		LLVMJITEventListenerRef l = LLVMCreatePerfJITEventListener();
+ 
+-		LLVMOrcRTDyldObjectLinkingLayerRegisterJITEventListener(objlayer, l);
++		if (l)
++			LLVMOrcRTDyldObjectLinkingLayerRegisterJITEventListener(objlayer, l);
+ 	}
+ #endif
+ 
+diff --git a/src/backend/jit/llvm/llvmjit_expr.c b/src/backend/jit/llvm/llvmjit_expr.c
+index f0d8922..500c838 100644
+--- a/src/backend/jit/llvm/llvmjit_expr.c
++++ b/src/backend/jit/llvm/llvmjit_expr.c
+@@ -62,7 +62,9 @@ static LLVMValueRef build_EvalXFuncInt(LLVMBuilderRef b, LLVMModuleRef mod,
+ 									   LLVMValueRef v_state,
+ 									   ExprEvalStep *op,
+ 									   int natts, LLVMValueRef *v_args);
++#if LLVM_VERSION_MAJOR < 22
+ static LLVMValueRef create_LifetimeEnd(LLVMModuleRef mod);
++#endif
+ 
+ /* macro making it easier to call ExecEval* functions */
+ #define build_EvalXFunc(b, mod, funcname, v_state, op, ...) \
+@@ -2706,14 +2708,11 @@ BuildV1Call(LLVMJitContext *context, LLVMBuilderRef b,
+ 			LLVMModuleRef mod, FunctionCallInfo fcinfo,
+ 			LLVMValueRef *v_fcinfo_isnull)
+ {
+-	LLVMContextRef lc;
+ 	LLVMValueRef v_fn;
+ 	LLVMValueRef v_fcinfo_isnullp;
+ 	LLVMValueRef v_retval;
+ 	LLVMValueRef v_fcinfo;
+ 
+-	lc = LLVMGetModuleContext(mod);
+-
+ 	v_fn = llvm_function_reference(context, b, mod, fcinfo);
+ 
+ 	v_fcinfo = l_ptr_const(fcinfo, l_ptr(StructFunctionCallInfoData));
+@@ -2729,11 +2728,14 @@ BuildV1Call(LLVMJitContext *context, LLVMBuilderRef b,
+ 	if (v_fcinfo_isnull)
+ 		*v_fcinfo_isnull = l_load(b, TypeStorageBool, v_fcinfo_isnullp, "");
+ 
++#if LLVM_VERSION_MAJOR < 22
++
+ 	/*
+ 	 * Add lifetime-end annotation, signaling that writes to memory don't have
+ 	 * to be retained (important for inlining potential).
+ 	 */
+ 	{
++		LLVMContextRef lc = LLVMGetModuleContext(mod);
+ 		LLVMValueRef v_lifetime = create_LifetimeEnd(mod);
+ 		LLVMValueRef params[2];
+ 
+@@ -2745,6 +2747,7 @@ BuildV1Call(LLVMJitContext *context, LLVMBuilderRef b,
+ 		params[1] = l_ptr_const(&fcinfo->isnull, l_ptr(LLVMInt8TypeInContext(lc)));
+ 		l_call(b, LLVMGetFunctionType(v_lifetime), v_lifetime, params, lengthof(params), "");
+ 	}
++#endif
+ 
+ 	return v_retval;
+ }
+@@ -2782,6 +2785,7 @@ build_EvalXFuncInt(LLVMBuilderRef b, LLVMModuleRef mod, const char *funcname,
+ 	return v_ret;
+ }
+ 
++#if LLVM_VERSION_MAJOR < 22
+ static LLVMValueRef
+ create_LifetimeEnd(LLVMModuleRef mod)
+ {
+@@ -2811,3 +2815,4 @@ create_LifetimeEnd(LLVMModuleRef mod)
+ 
+ 	return fn;
+ }
++#endif
+diff --git a/src/backend/jit/llvm/llvmjit_inline.cpp b/src/backend/jit/llvm/llvmjit_inline.cpp
+index 2007eb5..a633321 100644
+--- a/src/backend/jit/llvm/llvmjit_inline.cpp
++++ b/src/backend/jit/llvm/llvmjit_inline.cpp
+@@ -238,7 +238,11 @@ llvm_build_inline_plan(LLVMContextRef lc, llvm::Module *mod)
+ 
+ 		llvm_split_symbol_name(symbolName.data(), &cmodname, &cfuncname);
+ 
++#if LLVM_VERSION_MAJOR >= 21
++		funcGUID = llvm::GlobalValue::getGUIDAssumingExternalLinkage(cfuncname);
++#else
+ 		funcGUID = llvm::GlobalValue::getGUID(cfuncname);
++#endif
+ 
+ 		/* already processed */
+ 		if (inlineState.processed)
+diff --git a/src/backend/jit/llvm/llvmjit_wrap.cpp b/src/backend/jit/llvm/llvmjit_wrap.cpp
+index 1d061cf..c08d4d2 100644
+--- a/src/backend/jit/llvm/llvmjit_wrap.cpp
++++ b/src/backend/jit/llvm/llvmjit_wrap.cpp
+@@ -57,7 +57,14 @@ DEFINE_SIMPLE_CONVERSION_FUNCTIONS(llvm::orc::ObjectLayer, LLVMOrcObjectLayerRef
+ LLVMOrcObjectLayerRef
+ LLVMOrcCreateRTDyldObjectLinkingLayerWithSafeSectionMemoryManager(LLVMOrcExecutionSessionRef ES)
+ {
++#if LLVM_VERSION_MAJOR >= 21
++	return wrap(new llvm::orc::RTDyldObjectLinkingLayer(
++		*unwrap(ES), [](const llvm::MemoryBuffer&) {
++			return std::make_unique<llvm::backport::SectionMemoryManager>(nullptr, true);
++		}));
++#else
+ 	return wrap(new llvm::orc::RTDyldObjectLinkingLayer(
+ 		*unwrap(ES), [] { return std::make_unique<llvm::backport::SectionMemoryManager>(nullptr, true); }));
++#endif
+ }
+ #endif
+diff --git a/src/include/jit/SectionMemoryManager.h b/src/include/jit/SectionMemoryManager.h
+index 93cf977..aac78b5 100644
+--- a/src/include/jit/SectionMemoryManager.h
++++ b/src/include/jit/SectionMemoryManager.h
+@@ -1,5 +1,5 @@
+ /*
+- * This is a copy LLVM source code modified by the PostgreSQL project.
++ * This is a copy of LLVM source code modified by the PostgreSQL project.
+  * See SectionMemoryManager.cpp for notes on provenance and license.
+  */
+ 
+diff --git a/src/include/jit/llvmjit_backport.h b/src/include/jit/llvmjit_backport.h
+index 92874f7..04851c9 100644
+--- a/src/include/jit/llvmjit_backport.h
++++ b/src/include/jit/llvmjit_backport.h
+@@ -8,7 +8,7 @@
+ #include <llvm/Config/llvm-config.h>
+ 
+ /*
+- * LLVM's RuntimeDyld can produce code that crashes on larger memory ARM
++ * Pre-LLVM 22 RuntimeDyld can produce code that crashes on large memory ARM
+  * systems, because llvm::SectionMemoryManager allocates multiple pieces of
+  * memory that can be placed too far apart for the generated code.  See
+  * src/backend/jit/llvm/SectionMemoryManager.cpp for the patched replacement
+@@ -18,7 +18,7 @@
+  * We have adjusted it to compile against a range of LLVM versions, but not
+  * further back than 12 for now.
+  */
+-#if defined(__aarch64__) && LLVM_VERSION_MAJOR > 11
++#if defined(__aarch64__) && LLVM_VERSION_MAJOR > 11 && LLVM_VERSION_MAJOR < 22
+ #define USE_LLVM_BACKPORT_SECTION_MEMORY_MANAGER
+ #endif
+ 

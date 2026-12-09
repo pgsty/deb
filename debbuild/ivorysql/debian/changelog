@@ -1,26 +1,32 @@
 ivorysql-@PG_MAJOR@ (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
 
+  * Use upstream version strings so the server banner identifies IvorySQL once.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 12:00:00 +0800
+
+ivorysql-18 (5.6-1PGSTY) unstable; urgency=medium
+
   * Update to IvorySQL 5.6 based on PostgreSQL 18.6.
   * Preserve the Oracle sequence parser compatibility fix.
 
  -- Ruohang Feng <rh@vonng.com>  Sat, 19 Sep 2026 17:00:00 +0800
 
-ivorysql-@PG_MAJOR@ (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
+ivorysql-18 (5.4-1PGSTY) unstable; urgency=medium
 
   * Restrict Oracle sequence syntax to the Oracle parser mode.
 
  -- Ruohang Feng <rh@vonng.com>  Wed, 09 Sep 2026 10:30:00 +0800
 
-ivorysql-@PG_MAJOR@ (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
+ivorysql-18 (5.4-1PGSTY) unstable; urgency=medium
 
   * Collect automatic debug symbols with either .deb or .ddeb suffixes.
 
  -- Ruohang Feng <rh@vonng.com>  Tue, 08 Sep 2026 23:00:00 +0800
 
-ivorysql-@PG_MAJOR@ (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
+ivorysql-18 (5.4-1PIGSTY) unstable; urgency=medium
 
-  * Add IvorySQL @IVORY_VERSION@ PostgreSQL @PG_MAJOR@ kernel package.
-  * Build a single complete package under /usr/ivory-@PG_MAJOR@ with PGDG-like options.
-  * Keep private RUNPATH entries under /usr/ivory-@PG_MAJOR@/lib.
+  * Add IvorySQL 5.4 PostgreSQL 18 kernel package.
+  * Build a single complete package under /usr/ivory-18 with PGDG-like options.
+  * Keep private RUNPATH entries under /usr/ivory-18/lib.
 
  -- Ruohang Feng <rh@vonng.com>  Sun, 05 Jul 2026 21:00:00 +0000

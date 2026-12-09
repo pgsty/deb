@@ -1224,7 +1224,7 @@ openhalo openhalodb aux_mysql openhalo-19 openhalo19: openhalodb-19
 .PHONY: openhalo openhalodb aux_mysql openhalo-19 openhalo19 openhalodb-19
 
 ivorysql: ivorysql-19
-ivorysql-18 ivorysql-19:
+ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	$(MAKE) -C ivorysql $@
 
 pgtde: pgtde-18
@@ -1315,7 +1315,7 @@ collect:
 	documentdb postgresbson pgtt session_variable pg_variables pg_statement_rollback plpgsql_wrap spat pg_trickle pg_stat_ch fsm_core pg_command_fw pg_dispatch pg_fsql pg_liquid pg_regresql pg_slug_gen pgcalendar pgclone pgelog pglock pgproto re2 rdf_fdw ulak \
 	pglogical_ticker pgl_ddl_deploy pg_failover_slots db_migrator pgactive wal2mongo decoder_raw pg_bulkload logical_ddl pg_fact_loader \
 	pglinter pg_enigma pg_typeid pg_pinyin pg_eviltransform \
-	ivorysql ivorysql-18 ivorysql-19 pgtde pgtde-18 pgtde-19 oriole oriole_16 oriole_17 oriole_18 oriole_all orioledb orioledb-16 orioledb-17 orioledb-18 orioledb-all antlr4 babelfish babelfish-17 babelfish-18 cloudberry cloudberry-backup cloudberry-pxf polardb agensgraph inchi \
+	ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 pgtde pgtde-18 pgtde-19 oriole oriole_16 oriole_17 oriole_18 oriole_all orioledb orioledb-16 orioledb-17 orioledb-18 orioledb-all antlr4 babelfish babelfish-17 babelfish-18 cloudberry cloudberry-backup cloudberry-pxf polardb agensgraph inchi \
 	pgedge-15 pgedge-16 pgedge-17 pgedge-18
 
 # Extensions added from the September 2026 discovery batch.
