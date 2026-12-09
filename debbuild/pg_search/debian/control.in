@@ -10,7 +10,7 @@ Homepage: https://github.com/paradedb/paradedb/tree/main/pg_search
 Package: postgresql-PGVERSION-pg-search
 Architecture: any
 Provides: postgresql-pg-search
-Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}, postgresql-PGVERSION-pgvector
+Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
 Description: Full text search over SQL tables using the BM25 algorithm
   pg_search is a PostgreSQL extension that enables full text search over SQL tables using the BM25 algorithm,
   the state-of-the-art ranking function for full text search.

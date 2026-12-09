@@ -1,14 +1,13 @@
-# pg_search 0.27.1
+# pg_search 0.28.0
 
-Build PostgreSQL 15–18 from the official `pg_search-0.27.1.tar.gz`.
-The upstream Cargo.lock pins pgrx 0.20.1. Its SHA-256 is `da9858216005c7c04e6d129de209ea08c386f407f537ade6b735de37256f9937`.
-PG19 requires upstream changes to page items, buffer access and WAL handling.
+Build PostgreSQL 15–19 from the official `pg_search-0.28.0.tar.gz`.
+The upstream Cargo.lock pins pgrx 0.20.1. Its SHA-256 is `9faa2aef6c543df2c741cc27a52ab7d6bef9469e0e96c34c7163fd7fcb10a671`.
 
-Lindera 6.2.0 dictionary archives are fetched with curl and checked against
+Lindera 7.2.0 dictionary archives are fetched with curl and checked against
 pinned SHA-256 digests before the offline Cargo build. Set
 `LINDERA_BUILD_DICTIONARY_CACHE_DIR` to an absolute directory to reuse these
-assets; the default is `$HOME/.cache/pg_search/lindera`. Lindera stores format 2
-dictionaries in its `6.2.0-fmt2` subdirectory and validates cached metadata.
+assets; the default is `$HOME/.cache/pg_search/lindera`. Lindera stores format 3
+dictionaries in its `7.2.0-fmt3` subdirectory and validates cached metadata.
 `CARGO_TARGET_DIR` may point to a persistent builder directory to reuse compiled
 dependencies across PostgreSQL majors; package installation uses that same path.
 
@@ -20,7 +19,7 @@ dpkg-managed dependencies are checked before compilation and again during normal
 `CARGO_BUILD_JOBS` defaults to 1: optimized builds retain full DWARF
 and thin LTO. Release debug is 2 and stripping is deferred to dh_strip.
 
-Install the matching pgvector package, add `pg_search` to
+Add `pg_search` to
 `shared_preload_libraries`, and restart PostgreSQL before creating the
 extension. Packaging preserves upstream SQL files; it does not synthesize
 missing upgrade scripts.
