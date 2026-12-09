@@ -1,0 +1,5 @@
+babelfish-@PG_MAJOR@ (@DEB_VERSION@~@CODENAME@) unstable; urgency=medium
+
+  * Report the PostgreSQL base and Babelfish version in the SQL banner.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 19:00:00 +0800

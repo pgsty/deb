@@ -11,6 +11,7 @@ PREFIX_MAP := -ffile-prefix-map=$(BUILDSTAGE)=$(PREFIX) -ffile-prefix-map=$(CURD
 
 LLVM_CONFIG ?= $(shell command -v llvm-config || command -v llvm-config-21 || command -v llvm-config-20 || command -v llvm-config-19 || command -v llvm-config-18 || command -v llvm-config-17)
 CLANG ?= $(shell $(LLVM_CONFIG) --bindir)/clang
+CLANG_DEFAULT_CXX := $(shell $(CLANG) -dM -E -x c++ /dev/null | awk '$$2 == "__cplusplus" {print $$3}')
 export LLVM_CONFIG CLANG
 
 export cmake := /usr/bin/cmake
@@ -29,7 +30,7 @@ export BBF_AFTER_WERROR_CFLAGS :=
 CC_FOR_FLAG_CHECK := $(if $(CC),$(CC),cc)
 CC_SUPPORTS_MISSING_VARIABLE_DECLARATIONS := $(shell printf 'int main(void) { return 0; }' | $(CC_FOR_FLAG_CHECK) -x c -Wno-error=missing-variable-declarations -c -o /dev/null - >/dev/null 2>&1 && echo yes)
 
-ifeq ($(PG_MAJOR),18)
+ifneq ($(filter 18 19,$(PG_MAJOR)),)
 export CPPFLAGS += -DHAVE_OPENSSL_INIT_SSL -DHAVE_BIO_METH_NEW
 ifeq ($(CC_SUPPORTS_MISSING_VARIABLE_DECLARATIONS),yes)
 export CFLAGS += -Wno-error=missing-variable-declarations
@@ -83,6 +84,7 @@ override_dh_auto_configure:
 		--with-libraries=/usr/lib/$(DEB_HOST_MULTIARCH) \
 		--enable-nls \
 		--enable-dtrace
+	grep -Fq '#define PG_VERSION_STR "PostgreSQL @PG_VERSION@ (Babelfish $(subst ~,-,@BBF_VERSION@)) on ' src/include/pg_config.h
 
 override_dh_auto_build:
 	cd src/backend && MAKELEVEL=0 $(MAKE) submake-generated-headers
@@ -125,8 +127,8 @@ override_dh_auto_build:
 		contrib/babelfishpg_tsql/Makefile
 	sed -i 's#^export ANTLR4_RUNTIME_LIB_DIR=.*#export ANTLR4_RUNTIME_LIB_DIR=$(ANTLR4_RUNTIME_LIB_DIR)#' \
 		contrib/babelfishpg_tsql/Makefile
-ifeq ($(OS_CODENAME),jammy)
-	# LLVM 14 defaults to C++14, while ANTLR 4.13 requires C++17.
+# ANTLR 4.13 requires C++17 for T-SQL bitcode, including with Clang 14.
+ifneq ($(filter 199711L 201103L 201402L,$(CLANG_DEFAULT_CXX)),)
 	sed -i '/^override BITCODE_CXXFLAGS += -std=c++17$$/d' contrib/babelfishpg_tsql/Makefile
 	printf '\noverride BITCODE_CXXFLAGS += -std=c++17\n' >> contrib/babelfishpg_tsql/Makefile
 endif
