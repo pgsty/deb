@@ -15,14 +15,14 @@ BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 PG_VERSIONS := 15 16 17 18 19
 PGRX_VERSION := 0.20.1
-SOURCE_PATCH := patches/pg-turbovec-2.17.0-pgrx-0.20.1.patch
+SOURCE_PATCHES := patches/pg-turbovec-2.17.0-pgrx-0.20.1.patch patches/pg-turbovec-2.17.1-getstruct.patch
 CARGO_NET_GIT_FETCH_WITH_CLI ?= true
 
 check-src:
 	@test -f "$(SOURCE_TARBALL)" || (echo "missing $(SOURCE_TARBALL), run pig build get first; if needed, copy $(TARBALL) into ../SOURCES"; exit 1)
 
 check-patches:
-	@test -f "$(SOURCE_PATCH)" || (echo "missing $(SOURCE_PATCH), keep the source patch name aligned with $(TARBALL)"; exit 1)
+	@for patch in $(SOURCE_PATCHES); do test -f "$$patch" || { echo "missing $$patch"; exit 1; }; done
 
 setup: check-src check-patches
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
@@ -35,8 +35,9 @@ setup: check-src check-patches
 	perl -0pi -e "s/PGSTY\)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog
 
 apply-patches:
-	@echo "apply $(SOURCE_PATCH)"
-	@(cd $(BUILD_DIR) && patch --fuzz=0 --batch --forward -p1 < "../$(SOURCE_PATCH)")
+	@set -e; cd $(BUILD_DIR); for file in $(SOURCE_PATCHES); do \
+		echo "apply $$file"; patch --fuzz=0 --batch --forward -p1 < "../$$file"; \
+	done
 
 build: building packaging
 

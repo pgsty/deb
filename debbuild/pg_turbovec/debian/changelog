@@ -1,6 +1,7 @@
 pg-turbovec (2.17.1-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 2.17.1.
+  * Use the pgrx tuple accessor for pg_class on PostgreSQL 15.
 
  -- Ruohang Feng <rh@vonng.com>  Wed, 09 Dec 2026 12:00:00 +0800
 

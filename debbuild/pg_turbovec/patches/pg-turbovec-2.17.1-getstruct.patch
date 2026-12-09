@@ -1,0 +1,11 @@
+--- a/src/xact.rs
++++ b/src/xact.rs
+@@ -224,7 +224,7 @@
+         if tup.is_null() {
+             break;
+         }
+-        let form = pg_sys::GETSTRUCT(tup) as pg_sys::Form_pg_class;
++        let form = pg_sys::GETSTRUCT!(tup).get().cast::<pg_sys::FormData_pg_class>();
+         if (*form).relkind as u8 == pg_sys::RELKIND_INDEX as u8
+             && (*form).relam == turbovec_am
+             && locked_exclusively_by_me((*form).oid)
