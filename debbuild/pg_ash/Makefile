@@ -4,6 +4,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 all: setup build move
 
 TARBALL := pg_ash-2.0.tar.gz
+HISTORY_TARBALLS := pg_ash-1.4.tar.gz pg_ash-1.5.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -15,8 +16,9 @@ check-src:
 setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
-	for v in 1.4 1.5; do \
-	    tar -xOzf "$(dir $(SOURCE_TARBALL))pg_ash-$$v.tar.gz" "pg_ash-$$v/sql/ash-install.sql" > "$(BUILD_DIR)/sql/ash-install-$$v.sql" || exit 1; \
+	for archive in $(HISTORY_TARBALLS); do \
+	    tree=$${archive%.tar.gz}; v=$${tree#pg_ash-}; \
+	    tar -xOzf "$(dir $(SOURCE_TARBALL))$$archive" "pg_ash-$$v/sql/ash-install.sql" > "$(BUILD_DIR)/sql/ash-install-$$v.sql" || exit 1; \
 	done
 	find $(BUILD_DIR) \( -name '._*' -o -name '.DS_Store' \) -delete
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
