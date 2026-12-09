@@ -1,3 +1,9 @@
+openhalodb-19 (19.0.0-2PGSTY) unstable; urgency=medium
+
+  * Identify the kernel once in the PostgreSQL version banner.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 07 Dec 2026 19:00:00 +0800
+
 openhalodb-19 (19.0.0-1PGSTY) unstable; urgency=medium
 
   * Package OpenHalo 19.0.0 with PostgreSQL 19.0, aux_mysql 2.0 and LLVM JIT.

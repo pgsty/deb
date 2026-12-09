@@ -1,4 +1,5 @@
-TARBALL := openhalodb-19.0.0.tar.gz
+VERSION := 19.0.0
+TARBALL := openhalodb-$(VERSION).tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 PACKAGE := openhalodb-19
@@ -10,6 +11,7 @@ setup:
 	rm -rf build
 	mkdir build
 	tar -C build --strip-components=1 -xf "$(SOURCE_TARBALL)"
+	cd build && sed -i 's|"PostgreSQL \$$PG_VERSION on |"PostgreSQL $$PG_VERSION (openHalo $(VERSION)) on |' configure configure.ac
 	cp -a debian build/
 	. /etc/os-release && test -n "$$VERSION_CODENAME" && \
 		sed -i "1s/PGSTY)/PGSTY~$$VERSION_CODENAME)/" build/debian/changelog
