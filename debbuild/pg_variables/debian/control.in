@@ -2,7 +2,7 @@ Source: pg-variables
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), postgresql-all (>= 217~)
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/postgrespro/pg_variables

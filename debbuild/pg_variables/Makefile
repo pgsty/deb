@@ -1,4 +1,5 @@
 all: setup build move
+.NOTPARALLEL:
 
 TARBALL := pg_variables-1.2.5.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
@@ -13,6 +14,10 @@ setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	@$(MAKE) apply-patches
+	# PG19 has different record coercion code and regression output.
+	mkdir $(BUILD_DIR)/pg19
+	find $(BUILD_DIR) -mindepth 1 -maxdepth 1 ! -name pg19 -exec cp -a -t $(BUILD_DIR)/pg19 {} +
+	patch -d $(BUILD_DIR)/pg19 -p1 --fuzz=0 < patches/pg_variables-1.2.5-pg19.patch
 	pg_buildext updatecontrol
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 	OS_CODENAME=$$( (lsb_release -sc 2>/dev/null) || (. /etc/os-release 2>/dev/null; echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) ); \
@@ -22,7 +27,7 @@ apply-patches:
 	@set -e; \
 	for p in $(PATCHES); do \
 		echo "apply $$p"; \
-		(cd $(BUILD_DIR) && patch -p1 < "../$$p"); \
+		(cd $(BUILD_DIR) && patch -p1 --fuzz=0 < "../$$p"); \
 	done
 
 build:

@@ -1,3 +1,10 @@
+pg-variables (1.2.5-3PGSTY) unstable; urgency=medium
+
+  * Backport PostgreSQL 19 support and the record coercion fix from the RPM
+    build. Apply this patch only to the PostgreSQL 19 source tree.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 08 Dec 2026 09:00:00 +0800
+
 pg-variables (1.2.5-2PGSTY) unstable; urgency=medium
 
   * Keep PostgreSQL 19 disabled after regression review; omit the unaccepted patch.

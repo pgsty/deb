@@ -1,0 +1,199 @@
+Backport PostgreSQL 19 support and record coercion from postgrespro/pg_variables PRs 60 and 62.
+
+diff --git a/expected/pg_variables.out b/expected/pg_variables.out
+index 1e5bee6..cde1554 100644
+--- a/expected/pg_variables.out
++++ b/expected/pg_variables.out
+@@ -1026,3 +1026,17 @@ SELECT pgv_select('vars', 'r5');
+  (0,str00)
+ (2 rows)
+ 
++-- An unknown literal in the first row is stored as text in later reads and updates.
++DO $$
++DECLARE
++    stored text;
++BEGIN
++    PERFORM pgv_insert('coercion', 'rows', ROW(1, 'first'));
++    PERFORM pgv_update('coercion', 'rows', ROW(1, 'second'::text));
++    SELECT value INTO stored
++      FROM pgv_select('coercion', 'rows') AS t(id integer, value text);
++    IF stored IS DISTINCT FROM 'second' THEN
++        RAISE EXCEPTION 'unexpected stored text: %', stored;
++    END IF;
++END
++$$;
+diff --git a/pg_variables.c b/pg_variables.c
+index 9749a6e..288c142 100644
+--- a/pg_variables.c
++++ b/pg_variables.c
+@@ -122,7 +122,6 @@ do { \
+ #endif							/* PG_VERSION_NUM */
+ 
+ /* User controlled GUCs */
+-bool convert_unknownoid_guc;
+ bool convert_unknownoid;
+ 
+ static HTAB *packagesHash = NULL;
+diff --git a/pg_variables.h b/pg_variables.h
+index afa9b22..f53fd9e 100644
+--- a/pg_variables.h
++++ b/pg_variables.h
+@@ -204,8 +204,14 @@ extern void removeObject(TransObject *object, TransObjectType type);
+ #define GetPackState(package) \
+ 	(((PackState *) GetActualState(package)))
+ 
++#if PG_VERSION_NUM >= 190000
++#define GetName(object) \
++	(StaticAssertVariableIsOfTypeMacro(object->transObject, TransObject), \
++	 object->transObject.name)
++#else
+ #define GetName(object) \
+ 	(AssertVariableIsOfTypeMacro(object->transObject, TransObject), \
+ 	 object->transObject.name)
++#endif
+ 
+ #endif							/* __PG_VARIABLES_H__ */
+diff --git a/pg_variables_record.c b/pg_variables_record.c
+index c7eb6cb..41663b5 100644
+--- a/pg_variables_record.c
++++ b/pg_variables_record.c
+@@ -205,17 +205,14 @@ coerce_unknown_rewrite_tupdesc(TupleDesc old_tupdesc, TupleDesc *return_tupdesc)
+ 
+ 		if (attr->atttypid == UNKNOWNOID)
+ 		{
+-			FormData_pg_attribute new_attr = *attr;
+-
+-			new_attr.atttypid = TEXTOID;
+-			new_attr.attlen = -1;
+-			new_attr.atttypmod = -1;
+-			memcpy(TupleDescAttr((*return_tupdesc), i), &new_attr, sizeof(FormData_pg_attribute));
+-#if PG_VERSION_NUM >= 180000
+-			populate_compact_attribute(*return_tupdesc, i);
+-#endif
++			TupleDescInitEntry(*return_tupdesc, i + 1, NameStr(attr->attname),
++							   TEXTOID, -1, attr->attndims);
+ 		}
+ 	}
++	/* The rewritten anonymous row needs its own registered typmod. */
++	(*return_tupdesc)->tdtypeid = RECORDOID;
++	(*return_tupdesc)->tdtypmod = -1;
++	BlessTupleDesc(*return_tupdesc);
+ }
+ 
+ /*
+@@ -246,7 +243,7 @@ reconstruct_tuple(TupleDesc old_tupdesc, TupleDesc new_tupdesc, HeapTupleHeader
+ 	{
+ 		Form_pg_attribute attr = GetTupleDescAttr(old_tupdesc, i);
+ 
+-		if (attr->atttypid == UNKNOWNOID)
++		if (!isnull[i] && attr->atttypid == UNKNOWNOID)
+ 		{
+ 			values[i] = stringTypeDatum(baseType,
+ 										DatumGetCString(values[i]),
+@@ -368,7 +365,7 @@ get_record_key(Datum tuple, TupleDesc tupdesc, bool *isnull)
+ {
+ 	HeapTupleHeader th = (HeapTupleHeader) DatumGetPointer(tuple);
+ 	bool		hasnulls = th->t_infomask & HEAP_HASNULL;
+-	bits8	   *bp = th->t_bits;	/* ptr to null bitmap in tuple */
++	uint8_t	   *bp = th->t_bits;	/* ptr to null bitmap in tuple */
+ 	char	   *tp;				/* ptr to tuple data */
+ 	long		off;			/* offset in tuple data */
+ 	int			keyatt = 0;
+diff --git a/sql/pg_variables.sql b/sql/pg_variables.sql
+index 4b9a3d2..3009f7e 100644
+--- a/sql/pg_variables.sql
++++ b/sql/pg_variables.sql
+@@ -283,3 +283,18 @@ SELECT pgv_select('vars', 'r4');
+ SELECT pgv_insert('vars', 'r5', foo) FROM foo; -- types: int, text
+ SELECT pgv_insert('vars', 'r5', row(1, 'str1')); -- ok, UNKNOWNOID of 'str1' converts to TEXTOID
+ SELECT pgv_select('vars', 'r5');
++
++-- An unknown literal in the first row is stored as text in later reads and updates.
++DO $$
++DECLARE
++    stored text;
++BEGIN
++    PERFORM pgv_insert('coercion', 'rows', ROW(1, 'first'));
++    PERFORM pgv_update('coercion', 'rows', ROW(1, 'second'::text));
++    SELECT value INTO stored
++      FROM pgv_select('coercion', 'rows') AS t(id integer, value text);
++    IF stored IS DISTINCT FROM 'second' THEN
++        RAISE EXCEPTION 'unexpected stored text: %', stored;
++    END IF;
++END
++$$;
+--- a/expected/pg_variables_trans.out
++++ b/expected/pg_variables_trans.out
+@@ -2630,7 +2630,7 @@
+ ERROR:  function pgv_select(unknown) does not exist
+ LINE 1: SELECT pgv_select('test');
+                ^
+-HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
++DETAIL:  No function of that name accepts the given number of arguments.
+ SELECT pgv_free();
+  pgv_free 
+ ----------
+@@ -2684,7 +2684,7 @@
+ ERROR:  function pgv_select(unknown) does not exist
+ LINE 1: SELECT pgv_select('test');
+                ^
+-HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
++DETAIL:  No function of that name accepts the given number of arguments.
+ SELECT pgv_free();
+  pgv_free 
+ ----------
+@@ -3840,44 +3840,44 @@
+ --
+ BEGIN;
+ 	SELECT pgv_insert('test', 'x', ROW (1::int, 2::int), true);
+- pgv_insert
+-------------
+-
++ pgv_insert 
++------------
++ 
+ (1 row)
+ 
+ 	DECLARE r1_cur CURSOR FOR SELECT pgv_select('test', 'x');
+ 	SAVEPOINT sp1;
+ 	FETCH 1 in r1_cur;
+- pgv_select
++ pgv_select 
+ ------------
+  (1,2)
+ (1 row)
+ 
+ 	ROLLBACK TO SAVEPOINT sp1;
+ 	FETCH 1 in r1_cur;
+- pgv_select
++ pgv_select 
+ ------------
+ (0 rows)
+ 
+ ROLLBACK;
+ BEGIN;
+ 	SELECT pgv_insert('test', 'x', ROW (1::int, 2::int), TRUE);
+- pgv_insert
+-------------
+-
++ pgv_insert 
++------------
++ 
+ (1 row)
+ 
+ 	DECLARE r1_cur CURSOR FOR SELECT pgv_stats();
+ 	SAVEPOINT sp1;
+ 	FETCH 1 in r1_cur;
+-  pgv_stats
++  pgv_stats   
+ --------------
+  (test,32768)
+ (1 row)
+ 
+ 	ROLLBACK TO SAVEPOINT sp1;
+ 	FETCH 1 in r1_cur;
+- pgv_stats
++ pgv_stats 
+ -----------
+ (0 rows)
+ 
