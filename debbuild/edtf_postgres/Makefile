@@ -1,5 +1,5 @@
 export RUSTUP_TOOLCHAIN ?= 1.100.0
-TARBALL := edtf_postgres-2.0.0.tar.gz
+TARBALL := edtf_postgres-2.0.1.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -10,7 +10,7 @@ all: move
 
 check-src:
 	@test -f "$(SOURCE_TARBALL)" || (echo "missing $(SOURCE_TARBALL); run pig build get edtf_postgres first" >&2; exit 1)
-	@echo "6a9fe57732e34aa40a1c7f7d12810f16acd5169dc465c10562a2b659d637843b  $(SOURCE_TARBALL)" | sha256sum -c -
+	@echo "9ec708a693389b53a69f10ebf06280e4e4be8347c25f0d9803e240a5139f8b47  $(SOURCE_TARBALL)" | sha256sum -c -
 
 setup: check-src
 	rm -rf $(BUILD_DIR)
