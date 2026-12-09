@@ -1,3 +1,9 @@
+redis-fdw (3.0.0-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 3.0.0.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 09 Dec 2026 12:00:00 +0800
+
 redis-fdw (2.0.0-1PGSTY) unstable; urgency=medium
 
   * Use a short package version for upstream snapshot ff37a7c8.

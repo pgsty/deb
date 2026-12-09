@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-TARBALL := redis_fdw-2.0+git20260808.ff37a7c8.tar.gz
+TARBALL := redis_fdw-3.0.0.tar.gz
 
 # prepare directory
 setup:
