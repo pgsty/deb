@@ -18,19 +18,19 @@ $(error pgtde supports PG_MAJOR=18 or 19)
 endif
 
 PERCONA_RELEASE ?= 1
-PGVECTOR_VERSION ?= 0.8.7
+PGVECTOR_VERSION ?= 1.0.0
 WAL2JSON_VERSION ?= 2.7
 PGREPACK_VERSION ?= 1.5.3
 SET_USER_VERSION ?= 4.3.0
 PG_GATHER_VERSION ?= 33
-PKG_REV ?= 1PGSTY
+PKG_REV ?= 3PGSTY
 PACKAGE ?= pgtde-$(PG_MAJOR)
 CORE_TARBALL := percona-postgresql-$(PG_VERSION).$(PERCONA_RELEASE).tar.gz
 TDE_TARBALL := percona-pg_tde$(PG_MAJOR)-$(PGTDE_VERSION).tar.gz
 PG_CONFIG_WRAPPER := pgtde-pg-config
 SFCGAL_CONFIG_WRAPPER := pgtde-sfcgal-config
 POSTGIS_TARBALL := percona-postgis-$(POSTGIS_VERSION).tar.gz
-PGVECTOR_TARBALL := percona-pgvector_$(PG_MAJOR)-$(PGVECTOR_VERSION).tar.gz
+PGVECTOR_TARBALL := pgvector-$(PGVECTOR_VERSION).tar.gz
 WAL2JSON_TARBALL := percona-wal2json-$(WAL2JSON_VERSION).tar.gz
 PGREPACK_TARBALL := percona-pg_repack-$(PGREPACK_VERSION).tar.gz
 PGAUDIT_TARBALL := percona-pgaudit-$(PGAUDIT_VERSION).tar.gz

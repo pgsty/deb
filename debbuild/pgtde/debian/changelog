@@ -1,5 +1,12 @@
 pgtde-@PG_MAJOR@ (@PG_VERSION@-@PKG_REV@) unstable; urgency=medium
 
+  * Build the bundled vector extension from pgvector 1.0.0.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 09 Dec 2026 12:00:00 +0800
+
+
+pgtde-@PG_MAJOR@ (@PG_VERSION@-1PGSTY) unstable; urgency=medium
+
   * Update Percona Server to @PG_VERSION@.@PERCONA_RELEASE@ with pg_tde @PGTDE_VERSION@.
   * Update pgvector, wal2json and set_user. Bundle the separate PG19
     address standardizer and TIGER geocoder with PostGIS 3.7.

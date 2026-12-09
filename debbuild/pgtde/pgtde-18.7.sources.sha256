@@ -1,7 +1,7 @@
 8848521d5c80ddcb8bedfe0fd0e36a731bd471c3f6b7925e393db08ef2067b23  percona-postgresql-18.7.1.tar.gz
 551ef03143b018bfb216cdcd1eec341c4a651860f13867806ad65d0fc632ad0e  percona-pg_tde18-2.2.2.tar.gz
 caa8c9749b764c1caefac410aa4f03cd0cfe67bacd0b53faf18c51e97c86d091  percona-postgis-3.5.7.tar.gz
-781ae4044f3ec5d176bc26e852774c33e8285dc0d8882e15324a9ea0e85c0259  percona-pgvector_18-0.8.7.tar.gz
+4c51677b5620bce4544f06b34e354805ce05662be58927ae6119ce54c4d15952  pgvector-1.0.0.tar.gz
 fa32aadff4ba67534adda93b0df5b2394879bf28b57f8d501b4ec668bfa4958d  percona-wal2json-2.7.tar.gz
 891782f7dbac6496ac5f1cd523583215e0652371795a46fe85d20f438b849a01  percona-pg_repack-1.5.3.tar.gz
 e4a064fa93550afea4ac337b1d966b9079390fe255a9bf2e05ae7cae74a29505  percona-pgaudit-18.0.tar.gz

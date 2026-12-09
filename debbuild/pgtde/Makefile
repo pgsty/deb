@@ -31,7 +31,7 @@ setup: check-src
 	tar -C $(BUILD_DIR) -xf "$(POSTGIS_SOURCE)"
 	mv $(BUILD_DIR)/percona-postgis-$(POSTGIS_VERSION) $(BUILD_DIR)/.postgis-src
 	tar -C $(BUILD_DIR) -xf "$(PGVECTOR_SOURCE)"
-	mv $(BUILD_DIR)/percona-pgvector_$(PG_MAJOR)-$(PGVECTOR_VERSION) $(BUILD_DIR)/.pgvector-src
+	mv $(BUILD_DIR)/pgvector-$(PGVECTOR_VERSION) $(BUILD_DIR)/.pgvector-src
 	tar -C $(BUILD_DIR) -xf "$(WAL2JSON_SOURCE)"
 	mv $(BUILD_DIR)/percona-wal2json-$(WAL2JSON_VERSION) $(BUILD_DIR)/.wal2json-src
 	tar -C $(BUILD_DIR) -xf "$(PGREPACK_SOURCE)"
