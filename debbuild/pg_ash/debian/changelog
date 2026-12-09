@@ -1,3 +1,9 @@
+pg-ash (2.0-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 2.0.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 09 Dec 2026 12:00:00 +0800
+
 pg-ash (1.5-1PGSTY) unstable; urgency=medium
 
   * Upgrade to upstream release v1.5.

@@ -13,22 +13,8 @@ override_dh_auto_clean:
 override_dh_auto_test:
 
 override_dh_auto_install:
-	for PG_VERSION in $(PG_VERSIONS); do \
-	    FULL_NAME=postgresql-$$PG_VERSION-$(PKG_NAME); \
-	    EXT_DIR=$(CURDIR)/debian/$$FULL_NAME/usr/share/postgresql/$$PG_VERSION/extension; \
-	    dh_installdirs -p$$FULL_NAME; \
-	    mkdir -p $$EXT_DIR; \
-	    cp sql/ash-install.sql $$EXT_DIR/ash--1.5.sql; \
-	    cp sql/ash-1.0.sql $$EXT_DIR/ash--1.0.sql; \
-	    cp sql/ash-1.1.sql $$EXT_DIR/ash--1.1.sql; \
-	    : 'The upstream 1.0-to-1.1 wrapper is psql-only; install its idempotent SQL body directly.'; \
-	    cp sql/ash-1.1.sql $$EXT_DIR/ash--1.0--1.1.sql; \
-	    cp sql/ash-1.1-to-1.2.sql $$EXT_DIR/ash--1.1--1.2.sql; \
-	    cp sql/ash-1.2-to-1.3.sql $$EXT_DIR/ash--1.2--1.3.sql; \
-	    : 'Upstream wrappers use psql \\ir, invalid in extension scripts; install idempotent release SQL directly.'; \
-	    cp sql/ash-install.sql $$EXT_DIR/ash--1.3--1.4.sql; \
-	    cp sql/ash-install.sql $$EXT_DIR/ash--1.4--1.5.sql; \
-	    printf "comment = 'Active Session History for PostgreSQL'\\ndefault_version = '1.5'\\nrelocatable = false\\nrequires = 'pg_cron'\\n" > $$EXT_DIR/ash.control; \
+	set -e; for major in $(PG_VERSIONS); do \
+	    sh install-extension.sh "$(CURDIR)/debian/postgresql-$$major-$(PKG_NAME)/usr/share/postgresql/$$major/extension"; \
 	done
 
 override_dh_installdocs:
