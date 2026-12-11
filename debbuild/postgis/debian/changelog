@@ -1,11 +1,13 @@
-postgis (3.7.0-1PGSTY) unstable; urgency=medium
+postgis (3.7.0-1PGSTY) unstable; urgency=high
 
   * Update the shared PostGIS source and documentation to 3.7.0.
   * Remove packaging references to the address standardizer and Tiger geocoder
     extensions, which moved out of the upstream source tree.
   * Refresh the timing workaround and add the upstream Chaikin test patch.
+  * Backport the upstream raster fixes for CVE-2026-144604 and CVE-2026-144605.
+  * Refresh copyright notices for bundled geometry and vector tile code.
 
- -- Ruohang Feng <rh@vonng.com>  Mon, 02 Nov 2026 16:00:00 +0800
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 01:22:00 +0800
 
 postgis (3.6.4-1PGSTY) unstable; urgency=medium
 

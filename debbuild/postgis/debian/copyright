@@ -63,6 +63,11 @@ Files: deps/flatgeobuf/include/flatbuffers/*
 Copyright: 2014-2023, Google Inc
 License: Apache-2.0
 
+Files: deps/flatgeobuf/packedrtree.cpp
+       deps/flatgeobuf/packedrtree.h
+Copyright: 2018-2020, Björn Harrtell <bjorn at wololo dot org>
+License: Expat
+
 Files: deps/ryu/*
 Copyright: 2018, Ulf Adams
 License: Apache-2.0 or BSL-1.0
@@ -107,6 +112,15 @@ Comment: Parts of the code in the Wagyu Library are derived from the
  by Angus Johnson, 2010-2015. All other copyright for the Wagyu Library
  are held by Mapbox, 2016. This code is published in accordance with, and
  retains the same license as the Clipper Library by Angus Johnson.
+License: BSL-1.0
+
+Files: deps/wagyu/include/mapbox/*
+Copyright: 2016, Mapbox
+License: ISC
+
+Files: deps/wagyu/include/mapbox/geometry/wagyu/*
+Copyright: 2010-2015, Angus Johnson
+                2016, Mapbox
 License: BSL-1.0
 
 Files: deps/wagyu/include/mapbox/geometry/wagyu/almost_equal.hpp
@@ -177,6 +191,11 @@ Files: fuzzers/fuzzingengine.c
 Copyright: 2017, Even Rouault <even.rouault@spatialys.com>
 License: Expat
 
+Files: liblwgeom/lwalgorithm.c
+Copyright: 2008, David Troy <dave@roundhousetech.com>
+           2008, Paul Ramsey
+License: GPL-2+ and Expat
+
 Files: liblwgeom/bytebuffer.c
        liblwgeom/bytebuffer.h
 Copyright: 2015, Nicklas Avén <nicklas.aven@jordogskog.no>
@@ -234,7 +253,7 @@ License: public-domain
 
 Files: postgis/vector_tile.proto
 Copyright: Unknown
-License: CCPL
+License: CC-BY-3.0-US
 
 Files: debian/*
 Copyright: 2004-2005, Alex Bodnaru <alexbodn@012.net.il>
@@ -789,7 +808,7 @@ License: CC-BY-SA-3.0
  .
  Creative Commons may be contacted at http://creativecommons.org/.
 
-License: CCPL
+License: CC-BY-3.0-US
  THE WORK (AS DEFINED BELOW) IS PROVIDED UNDER THE TERMS OF THIS CREATIVE
  COMMONS PUBLIC LICENSE ("CCPL" OR "LICENSE"). THE WORK IS PROTECTED BY
  COPYRIGHT AND/OR OTHER APPLICABLE LAW. ANY USE OF THE WORK OTHER THAN AS

@@ -1,3 +1,5 @@
 relax-test-timing-constraints.patch
 chaikin
 incorrect-path-for-interpreter.patch
+postgis-CVE-2026-144604.patch
+postgis-CVE-2026-144605.patch
