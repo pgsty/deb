@@ -11,5 +11,6 @@ Package: postgresql-PGVERSION-pgnodemx
 Architecture: any
 Provides: postgresql-pgnodemx
 Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
+Breaks: ${postgresql:Breaks}
 Description: A PostgreSQL extension that provides SQL functions to allow capture of node OS metrics via SQL queries.
   SQL functions that allow capture of node OS metrics from PostgreSQL
