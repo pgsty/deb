@@ -1,3 +1,10 @@
+mobilitydb (1.3.3-2PGSTY) unstable; urgency=medium
+
+  * Record the CC-BY-SA-3.0 documentation license and refresh notices for
+    bundled PostgreSQL and PostGIS code in the 1.3.3 source tree.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 01:35:00 +0800
+
 mobilitydb (1.3.3-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 1.3.3.

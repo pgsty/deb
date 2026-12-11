@@ -50,14 +50,9 @@ Copyright: 2021, Vicky Vergara <vicky at georepublic dot de>
  2007, Martin Dobias <wonder.sk at gmail.com>
 License: BSD-2-Clause
 
-Files: datagen/*
-Copyright: 2016-2023, Université libre de Bruxelles and MobilityDB
- 2001-2023, PostGIS contributors
-License: GPL-2.0-or-later or PostgreSQL
-
 Files: doc/*
 Copyright: MobilityDB Contributors
-License: PostgreSQL
+License: CC-BY-SA-3.0
 
 Files: doc/CMakeLists.txt
 Copyright: 2021, Esteban Zimanyi
@@ -77,71 +72,38 @@ Copyright: 2016-2023, Université libre de Bruxelles and MobilityDB
  2000-2023, PostGIS contributors
 License: GPL-2.0-or-later or PostgreSQL
 
-Files: meos/postgres/c.h
- meos/postgres/pg_config_manual.h
- meos/postgres/port.h
- meos/postgres/postgres.h
+Files: meos/include/geo/meos_transform.h
+ meos/src/geo/tspatial_transform_meos.c
+Copyright: 2001-2003, Refractions Research Inc.
+License: GPL-2.0-or-later
+
+Files: postgres/*
 Copyright: 1996-2023, PostgreSQL Global Development Group
  1994, 1995, Regents of the University of California
 License: PostgreSQL
 
-Files: meos/postgres/common/*
-Copyright: 1996-2021, PostgreSQL Global Development Group
-License: PostgreSQL
-
-Files: meos/postgres/common/hashfn.c
- meos/postgres/common/pgfnames.c
-Copyright: 1996-2023, PostgreSQL Global Development Group
- 1994, 1995, Regents of the University of California
-License: PostgreSQL
-
-Files: meos/postgres/lib/*
-Copyright: 1996-2023, PostgreSQL Global Development Group
- 1994, 1995, Regents of the University of California
-License: PostgreSQL
-
-Files: meos/postgres/pgtime.h
-Copyright: 1996-2021, PostgreSQL Global Development Group
-License: PostgreSQL
-
-Files: meos/postgres/port/pg_bitutils.c
- meos/postgres/port/pg_bitutils.h
- meos/postgres/port/pg_bswap.h
- meos/postgres/port/pgstrcasecmp.c
-Copyright: 1996-2021, PostgreSQL Global Development Group
-License: PostgreSQL
-
-Files: meos/postgres/port/snprintf.c
+Files: postgres/port/snprintf.c
 Copyright: 1996-2021, PostgreSQL Global Development Group
  1988, 1993, The Regents of the University of California.
  1983, 1995, 1996, Eric P. Allman
 License: BSD-3-Clause
 
-Files: meos/postgres/port/sort_template.h
+Files: postgres/port/sort_template.h
 Copyright: 2021, PostgreSQL Global Development Group
  1992-1994, Regents of the University of California
 License: BSD-3-Clause
 
-Files: meos/postgres/port/win32_port.h
-Copyright: 1996-2023, PostgreSQL Global Development Group
- 1994, 1995, Regents of the University of California
-License: PostgreSQL
-
-Files: meos/postgres/timezone/*
-Copyright: 1996-2021, PostgreSQL Global Development Group
-License: PostgreSQL
-
-Files: meos/postgres/timezone/localtime.c
- meos/postgres/timezone/private.h
- meos/postgres/timezone/tzfile.h
+Files: postgres/timezone/localtime.c
+ postgres/timezone/private.h
+ postgres/timezone/tzfile.h
 Copyright: public-domain
 License: LicenseRef-Public-Domain
  This program is in the public domain.
 
-Files: meos/postgres/utils/*
-Copyright: 1996-2023, PostgreSQL Global Development Group
- 1994, 1995, Regents of the University of California
-License: PostgreSQL
+Files: postgres/utils/pg_error.c
+Copyright: 2016-2025, Université libre de Bruxelles and MobilityDB contributors
+ 2001-2025, PostGIS contributors
+License: GPL-2.0-or-later or PostgreSQL
 
 Files: mobilitydb/*
 Copyright: 2016-2023, Université libre de Bruxelles and MobilityDB
@@ -151,6 +113,11 @@ License: GPL-2.0-or-later or PostgreSQL
 Files: postgis/*
 Copyright: 2001-2006, Refractions Research Inc.
 License: GPL-2.0-or-later
+
+Files: postgis/liblwgeom/lwgeodetic_measures.c
+Copyright: 2016-2023, Université libre de Bruxelles and MobilityDB contributors
+ 2001-2023, PostGIS contributors
+License: GPL-2.0-or-later or PostgreSQL
 
 Files: postgis/liblwgeom/Makefile.in
 Copyright: 2008, Mark Cave-Ayland <mark.cave-ayland@siriusit.co.uk>
@@ -171,7 +138,6 @@ License: GPL-2.0-or-later
 
 Files: postgis/liblwgeom/gbox.c
  postgis/liblwgeom/gserialized.h
- postgis/liblwgeom/lwalgorithm.c
  postgis/liblwgeom/lwgeodetic.h
  postgis/liblwgeom/lwgeodetic_tree.h
  postgis/liblwgeom/lwin_wkb.c
@@ -181,6 +147,20 @@ Files: postgis/liblwgeom/gbox.c
  postgis/liblwgeom/lwtree.c
  postgis/liblwgeom/lwtree.h
 Copyright: 2008-2015, 2019, Paul Ramsey <pramsey@cleverelephant.ca>
+License: GPL-2.0-or-later
+
+Files: postgis/liblwgeom/lwalgorithm.c
+Copyright: 2008, David Troy <dave@roundhousetech.com>
+ 2008, Paul Ramsey <pramsey@cleverelephant.ca>
+License: GPL-2.0-or-later and MIT
+
+Files: postgis/liblwgeom/gserialized.c
+Copyright: 2022, Loïc Bartoletti <loic.bartoletti@oslandia.com>
+ 2019, Darafei Praliaskouski <me@komzpa.net>
+ 2019-2020, Raúl Marín <git@rmr.ninja>
+ 2019, Regina Obe <lr@pcorp.us>
+ 2019, Paul Ramsey <pramsey@cleverelephant.ca>
+ 2004-2024, Sandro Santilli <strk@kbt.io>
 License: GPL-2.0-or-later
 
 Files: postgis/liblwgeom/gserialized1.c
@@ -198,12 +178,9 @@ Copyright: 2011, 2012, Sandro Santilli <strk@kbt.io>
  2001-2006, Refractions Research Inc.
 License: GPL-2.0-or-later
 
-Files: postgis/liblwgeom/liblwgeom_topo.h
- postgis/liblwgeom/liblwgeom_topo_internal.h
- postgis/liblwgeom/lwgeom_geos_clean.c
+Files: postgis/liblwgeom/lwgeom_geos_clean.c
  postgis/liblwgeom/lwgeom_geos_node.c
  postgis/liblwgeom/lwgeom_geos_split.c
- postgis/liblwgeom/lwgeom_topo.c
  postgis/liblwgeom/lwgeom_wrapx.c
 Copyright: 2009-2020, Sandro Santilli <strk@kbt.io>
 License: GPL-2.0-or-later
@@ -273,7 +250,8 @@ License: GPL-2.0-or-later
 
 Files: postgis/liblwgeom/lwin_encoded_polyline.c
  postgis/liblwgeom/lwout_encoded_polyline.c
-Copyright: 2014, Kashif Rasul <kashif.rasul@gmail.com> and
+Copyright: 2014, Kashif Rasul <kashif.rasul@gmail.com>
+ 2014, Shoaib Burq <saburq@gmail.com>
 License: GPL-2.0-or-later
 
 Files: postgis/liblwgeom/lwin_geojson.c
@@ -285,7 +263,7 @@ License: GPL-2.0-or-later
 Files: postgis/liblwgeom/lwin_wkt_parse.c
  postgis/liblwgeom/lwin_wkt_parse.h
 Copyright: 1984, 1989, 1990, 2000-2015, Free Software Foundation, Inc.
-License: GPL-3.0-or-later with Bison-exception-2.2 exception
+License: GPL-3.0-or-later with Bison-2.2 exception
  This program is free software: you can redistribute it and/or modify it
  under the terms of the GNU General Public License as published by the
  Free Software Foundation, either version 3 of the License, or (at your
@@ -547,6 +525,25 @@ License: BSL-1.0
  WHETHER IN CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
 
 License: GPL-2.0-or-later
  This program is free software; you can redistribute it and/or modify it
