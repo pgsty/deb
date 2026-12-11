@@ -128,8 +128,8 @@ build_pg_partman() {
 }
 
 build_pgroonga() {
-  local source="${WORK_DIR}/pgroonga-4.0.9"
-  # PGroonga 4.0.9 uses Meson and emits shared modules, without PGXS bitcode.
+  local source="${WORK_DIR}/pgroonga-4.1.1"
+  # PGroonga uses Meson and emits shared modules, without PGXS bitcode.
   meson setup "${source}/build-ivory" "${source}" \
     -Dinstall_to_postgresql=true -Dmessage_pack=enabled -Dtest=false \
     -Dxxhash=enabled -Dpg_config="${PG_CONFIG}"
@@ -360,7 +360,7 @@ main() {
     pg_hint_plan-REL18_1_8_0.tar.gz
     ivy_jieba-d0ffac8.tar.gz
     pg_partman-5.4.2.tar.gz
-    pgroonga-4.0.9.tar.gz
+    pgroonga-4.1.1.tar.gz
     pgrouting-3.8.0.tar.gz
     pg_show_plans-2.1.8.tar.gz
     pg_stat_monitor-2.3.2.tar.gz
@@ -385,6 +385,9 @@ main() {
   for archive in "${archives[@]}"; do
     extract_source "${archive}"
   done
+
+  patch -d "${WORK_DIR}/postgis-3.5.4" -p1 --fuzz=0 < "${PWD}/postgis-CVE-2026-144604.patch"
+  patch -d "${WORK_DIR}/postgis-3.5.4" -p1 --fuzz=0 < "${PWD}/postgis-CVE-2026-144605.patch"
 
   run_step pg_bulkload build_pg_bulkload
   run_step pg_profile build_pg_profile

@@ -18,9 +18,9 @@ module, despite the release-note list. PgBouncer, pgBackRest and PgDog remain
 independent tools. The bundled pg_bulkload and pg_repack clients belong to
 their extension projects and are included below the IvorySQL prefix.
 
-PGroonga advances from 4.0.4 to the official 4.0.9, and pgvector from 0.8.4
-to 1.0.0. Existing PostGIS 3.5.4, pgRouting 3.8.0 and plpgsql_check 2.8 ABI
-(source 2.8.11) remain unchanged. Existing newer component choices such as
+The bundle uses PGroonga 4.1.1 and pgvector 1.0.0. PostGIS 3.5.4 carries
+the upstream raster fixes for CVE-2026-144604 and CVE-2026-144605. It also
+includes pgRouting 3.8.0 and plpgsql_check 2.8 (source 2.8.11). Existing newer component choices such as
 pg_partman 5.4.2 and pg_textsearch 1.2.0 are retained. System GIS libraries
 remain distribution dependencies. Only EL9 uses this batch's repaired
 Groonga 16.1.4 packages; other platforms retain their existing provider.
@@ -66,7 +66,7 @@ configured proxy. `SOURCES.sha256` and `sources.json` record every exact input.
 | `pgaudit-18.0.tar.gz` | `pgaudit-18.0` |
 | `pgddl-0.31.tar.gz` | `pgddl-0.31` |
 | `pgnodemx-1.7.tar.gz` | `pgnodemx-1.7` |
-| `pgroonga-4.0.9.tar.gz` | `pgroonga-4.0.9` |
+| `pgroonga-4.1.1.tar.gz` | `pgroonga-4.1.1` |
 | `pgrouting-3.8.0.tar.gz` | `pgrouting-3.8.0` |
 | `pgsql-http-1.7.1.tar.gz` | `pgsql-http-1.7.1` |
 | `pgtt-4.5.tar.gz` | `pgtt-4.5` |

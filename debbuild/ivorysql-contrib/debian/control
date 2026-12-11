@@ -27,7 +27,7 @@ Build-Depends:
  libgeos-dev,
  libgeotiff-dev,
  libgmp-dev,
- libgroonga-dev (>= 15.1.7),
+ libgroonga-dev (>= @GROONGA_VERSION@),
  libhiredis-dev,
  libicu-dev,
  libjson-c-dev,
@@ -74,6 +74,7 @@ Depends:
  ${misc:Depends},
  ivorysql-@PG_MAJOR@ (>= 5.0),
  ivorysql-@PG_MAJOR@ (<< 6.0),
+ libgroonga0 (>= @GROONGA_VERSION@),
  python3-psycopg2
 Description: External extensions for IvorySQL @IVORY_MAJOR@ / PostgreSQL @PG_MAJOR@
  This package adds the 39 extension controls and wal2json output plugin that

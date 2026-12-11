@@ -7,9 +7,9 @@ else
 $(error ivorysql-contrib supports PG_MAJOR=18 for now)
 endif
 
-PKG_REV ?= 3PGSTY
+PKG_REV ?= 4PGSTY
 PACKAGE ?= ivorysql-$(PG_MAJOR)-contrib
-TARBALL := $(PACKAGE)-$(IVORY_VERSION)-sources-vector-1.0.0.tar.gz
+TARBALL := $(PACKAGE)-$(IVORY_VERSION)-sources-pgroonga-4.1.1.tar.gz
 
 SOURCE_DIR ?= ../SOURCES
 SOURCE_TARBALL ?= $(SOURCE_DIR)/$(TARBALL)

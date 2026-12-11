@@ -1,4 +1,12 @@
-ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
+ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=high
+
+  * Update bundled PGroonga to 4.1.1.
+  * Match bundled PGroonga's build and runtime Groonga dependencies to the suite.
+  * Backport CVE-2026-144604 and CVE-2026-144605 to PostGIS 3.5.4.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 09:00:00 +0800
+
+ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-3PGSTY) unstable; urgency=medium
 
   * Rebuild the contrib bundle with pgvector 1.0.0.
 

@@ -11,7 +11,7 @@ setup: check-src
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	cp -p ivorysql-contrib-build.sh sfcgal-config-pkgconf $(BUILD_DIR)/
-	cp -p EXTENSIONS.md $(BUILD_DIR)/
+	cp -p EXTENSIONS.md patches/postgis-CVE-2026-144604.patch patches/postgis-CVE-2026-144605.patch $(BUILD_DIR)/
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 	find $(BUILD_DIR)/debian -type f -exec perl -pi -e \
 		's/\@PG_MAJOR\@/$(PG_MAJOR)/g; s/\@IVORY_MAJOR\@/$(IVORY_MAJOR)/g; s/\@IVORY_VERSION\@/$(IVORY_VERSION)/g; s/\@PKG_REV\@/$(PKG_REV)/g' {} +
@@ -21,6 +21,11 @@ setup: check-src
 		OS_CODENAME=$${VERSION_CODENAME:-$${UBUNTU_CODENAME:-}}; \
 	fi; \
 	OS_CODENAME=$${OS_CODENAME:-unknown}; \
+	groonga_version=16.1.8; if [ "$$OS_CODENAME" = bookworm ]; then groonga_version=16.0.5; fi; \
+	sed -i "s/@GROONGA_VERSION@/$$groonga_version/g" $(BUILD_DIR)/debian/control; \
+	if [ "$$OS_CODENAME" = resolute ]; then \
+		sed -i 's/libgroonga0 (>= 16.1.8)/libgroonga0 (>= 16.1.8) | libgroonga0t64 (>= 16.1.8)/' $(BUILD_DIR)/debian/control; \
+	fi; \
 	perl -pi -e 'if ($$. == 1) { s/PGSTY\)/PGSTY~'"$${OS_CODENAME}"'\)/ }' $(BUILD_DIR)/debian/changelog
 
 build:
