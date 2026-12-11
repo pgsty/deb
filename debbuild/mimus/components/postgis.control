@@ -3,13 +3,14 @@ Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
 Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
- gcc, make, clang, llvm-dev, pkgconf, g++, libgmp-dev, libgeos-dev, libproj-dev, libjson-c-dev, libxml2-dev, libprotobuf-c-dev, protobuf-c-compiler
+ gcc, make, clang, llvm-dev, pkgconf, g++, libgmp-dev, libgeos-dev (>= @GEOS_VERSION@),
+ libproj-dev (>= @PROJ_VERSION@), libjson-c-dev, libxml2-dev, libprotobuf-c-dev, protobuf-c-compiler
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://postgis.net
 
 Package: mimus-19-postgis
 Architecture: any
-Depends: mimus-19 (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Depends: mimus-19 (= @KERNEL_VERSION@), @PROJ_LIBRARY@ (>= @PROJ_VERSION@), ${shlibs:Depends}, ${misc:Depends}
 Description: PostGIS geometry and topology for Mimus 19
  PostGIS geometry and topology, built for the Mimus PostgreSQL 19 server ABI.

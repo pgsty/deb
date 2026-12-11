@@ -7,6 +7,11 @@ inputs = $(CURDIR)/sources
 prefix = /usr/mimus-19
 package_root = $(CURDIR)/debian/$(DEB_SOURCE)
 
+ifeq ($(component),postgis)
+# pgsql2shp links the Mimus SDK's private libpq.
+export LDFLAGS := $(shell dpkg-buildflags --get LDFLAGS) -Wl,-rpath,$(prefix)/lib
+endif
+
 %:
 	dh $@
 

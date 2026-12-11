@@ -123,7 +123,7 @@ PC
     ;;
 anon|vchord)
     export PATH="$HOME/.cargo/bin:$PATH"
-    export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-1.100.0}
+    export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-1.100.1}
     export CARGO_TARGET_DIR="$root/target" PGRX_HOME="$root/pgrx"
     export PGRX_PG_CONFIG_PATH="$PG_CONFIG"
     export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
@@ -138,7 +138,19 @@ anon|vchord)
             cargo pgrx package --no-default-features --features pg19 --pg-config "$PG_CONFIG"
         else
             echo 'faf0b707aba2572d5f9569fcfe955901f332a9d812742ea17f8c13b4ad15172d  Cargo.lock' | sha256sum -c -
-            export CC=clang CXX=clang++ CLANG_NO_DEFAULT_CONFIG=1 CLANG_PATH="$(command -v clang)"
+            clang_version=$(clang -dumpversion)
+            if (( ${clang_version%%.*} < 16 )); then
+                # Debian 12 and Ubuntu 22.04 can install Clang 19 alongside the system compiler.
+                clang_version=19
+                export CC=clang-19 CXX=clang++-19
+            else
+                export CC=clang CXX=clang++
+            fi
+            # pgrx checks the compiler against the loaded libclang when multiple LLVM versions coexist.
+            clang_libdir=/usr/lib/llvm-${clang_version%%.*}/lib
+            if [[ -d $clang_libdir ]]; then export LIBCLANG_PATH="$clang_libdir"; fi
+            CLANG_PATH=$(command -v "$CC")
+            export CLANG_PATH CLANG_NO_DEFAULT_CONFIG=1
             make build PG_CONFIG="$PG_CONFIG"
         fi
         sha256sum -c "$root/cargo-lock.sha256"

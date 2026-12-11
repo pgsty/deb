@@ -23,6 +23,7 @@ if [[ $component == kernel ]]; then
     tree=$work/kernel
     sed -i 's|"PostgreSQL \$PG_VERSION on |"PostgreSQL $PG_VERSION (Mimus '"$version"') on |' "$tree/configure" "$tree/configure.ac"
     cp -a debian "$tree/"
+    sed -i "1s/^[^;]*;/$package ($kernel_binary) $suite;/" "$tree/debian/changelog"
 else
     read -r name version module < <(awk -v c="$component" '$1 == c {print;exit}' components/versions)
     [[ $name == "$component" ]]
@@ -37,6 +38,16 @@ else
     cp mimus-extension.sh "$tree/debian/"
     install -m 0755 components/rules "$tree/debian/rules"
     sed "s/@KERNEL_VERSION@/$kernel_binary/g" "components/$component.control" > "$tree/debian/control"
+    if [[ $component == postgis ]]; then
+        # PGDG builds PostGIS with Jammy's native libraries and its backports on the other suites.
+        if [[ $suite == jammy ]]; then
+            geos_version=3.10.2 proj_version=8.2.1 proj_library=libproj22
+        else
+            geos_version=3.15.1 proj_version=9.9.0 proj_library=libproj25
+        fi
+        sed -i -e "s/@GEOS_VERSION@/$geos_version/g" -e "s/@PROJ_VERSION@/$proj_version/g" \
+            -e "s/@PROJ_LIBRARY@/$proj_library/g" "$tree/debian/control"
+    fi
     echo "$module" > "$tree/debian/module"
     # Preserve the original copyright and license texts in the Debian copyright file.
     primary=$(awk -v c="$component" '$1 == c {print $3;exit}' mimus-19.sources.lock)
@@ -44,14 +55,14 @@ else
     mapfile -t notices < <(tar -tf "$archive" | awk -F/ 'NF == 2 && tolower($2) ~ /^(copying|copyright|license|notice|third-party-licenses|3party-legal-notices)/ && $2 != ""')
     if (( ${#notices[@]} == 0 )); then echo "missing upstream copyright in $primary" >&2; exit 1; fi
     for notice in "${notices[@]}"; do tar -xOf "$archive" "$notice"; printf '\n'; done > "$tree/debian/copyright"
-fi
-cat > "$tree/debian/changelog" <<CHANGELOG
+    cat > "$tree/debian/changelog" <<CHANGELOG
 $package ($version-$revision~$suite) $suite; urgency=medium
 
-  * Build from the frozen Mimus kernel and component sources.
+  * Build against the Mimus $kernel_binary SDK.
 
- -- Ruohang Feng <rh@vonng.com>  Sun, 06 Dec 2026 00:00:00 +0000
+ -- $(dpkg-parsechangelog -ldebian/changelog -S Maintainer)  $(dpkg-parsechangelog -ldebian/changelog -S Date)
 CHANGELOG
+fi
 (cd "$tree" && dpkg-buildpackage -b -us -uc)
 shopt -s nullglob
 outputs=("$work"/*.deb "$work"/*.ddeb "$work"/*.buildinfo "$work"/*.changes)
