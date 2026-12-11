@@ -10,6 +10,7 @@ Homepage: https://github.com/valehdba/pgclone
 Package: postgresql-PGVERSION-pgclone
 Architecture: any
 Provides: postgresql-pgclone
+Breaks: ${postgresql:Breaks}
 Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
 Description: Clone PostgreSQL databases, schemas, and tables across environments
   pgclone clones databases, schemas, tables, and functions directly from SQL,

@@ -17,5 +17,12 @@ override_dh_auto_install:
 override_dh_installdocs:
 	dh_installdocs --all README.*
 
+override_dh_gencontrol:
+	# Older pg_buildext versions only set postgresql:Depends.
+	set -e; for vars in debian/postgresql-*-pgclone.substvars; do \
+		grep -q '^postgresql:Breaks=' "$$vars" || echo 'postgresql:Breaks=' >> "$$vars"; \
+	done
+	dh_gencontrol
+
 %:
 	dh $@
