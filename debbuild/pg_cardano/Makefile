@@ -7,7 +7,7 @@ all: setup build move
 
 .NOTPARALLEL:
 
-TARBALL := pg_cardano-1.2.3.tar.gz
+TARBALL := pg_cardano-1.3.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
