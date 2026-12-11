@@ -31,6 +31,8 @@ setup: check-src
 	mv $(BUILD_DIR)/percona-pg_tde$(PG_MAJOR)-$(PGTDE_VERSION) $(BUILD_DIR)/.pg_tde-src
 	tar -C $(BUILD_DIR) -xf "$(POSTGIS_SOURCE)"
 	mv $(BUILD_DIR)/percona-postgis-$(POSTGIS_VERSION) $(BUILD_DIR)/.postgis-src
+	patch -d $(BUILD_DIR)/.postgis-src -p1 --fuzz=0 < patches/postgis-CVE-2026-144604.patch
+	patch -d $(BUILD_DIR)/.postgis-src -p1 --fuzz=0 < patches/postgis-CVE-2026-144605.patch
 	tar -C $(BUILD_DIR) -xf "$(PGVECTOR_SOURCE)"
 	mv $(BUILD_DIR)/pgvector-$(PGVECTOR_VERSION) $(BUILD_DIR)/.pgvector-src
 	tar -C $(BUILD_DIR) -xf "$(WAL2JSON_SOURCE)"

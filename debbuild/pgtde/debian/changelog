@@ -1,4 +1,10 @@
-pgtde-@PG_MAJOR@ (@PG_VERSION@-@PKG_REV@) unstable; urgency=medium
+pgtde-@PG_MAJOR@ (@PG_VERSION@-@PKG_REV@) unstable; urgency=high
+
+  * Backport CVE-2026-144604 and CVE-2026-144605 to bundled PostGIS.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 09:00:00 +0800
+
+pgtde-@PG_MAJOR@ (@PG_VERSION@-3PGSTY) unstable; urgency=medium
 
   * Build the bundled vector extension from pgvector 1.0.0.
 
