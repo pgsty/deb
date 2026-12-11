@@ -1,3 +1,10 @@
+edtf-postgres (2.0.4-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 2.0.4.
+  * Upstream provides no SQL upgrade path from 2.0.1 to 2.0.4.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 01:15:00 +0800
+
 edtf-postgres (2.0.1-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 2.0.1.
