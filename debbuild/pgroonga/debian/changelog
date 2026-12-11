@@ -1,3 +1,10 @@
+pgroonga (4.1.1-1PGSTY) unstable; urgency=medium
+
+  * Update pgroonga and pgroonga_database to upstream 4.1.1.
+  * Use Groonga 16.0.5 on Bookworm and 16.1.8 on the newer Arrow ABI.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 01:15:00 +0800
+
 pgroonga (4.1.0-2PGSTY) unstable; urgency=medium
 
   * Rebuild against Groonga 16.1.8.

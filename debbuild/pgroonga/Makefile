@@ -3,7 +3,7 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: check-src setup build move
 
-TARBALL := pgroonga-4.1.0.tar.gz
+TARBALL := pgroonga-4.1.1.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 
 check-src:
@@ -17,8 +17,11 @@ setup:
 	rm -rf build/debian; cp -r debian build/debian
 	OS_CODENAME=$$( (lsb_release -sc 2>/dev/null) || (. /etc/os-release 2>/dev/null; echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) ); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" build/debian/changelog; \
+	if [ "$$OS_CODENAME" != "bookworm" ]; then \
+		sed -i 's/libgroonga\(-dev\|0\) (>= 16\.0\.5)/libgroonga\1 (>= 16.1.8)/g' build/debian/control.in; \
+	fi; \
 	if [ "$$OS_CODENAME" = "resolute" ]; then \
-		sed -i 's/libgroonga0 (>= 15.1.7)/libgroonga0t64 | libgroonga0 (>= 15.1.7)/' build/debian/control.in; \
+		sed -i 's/libgroonga0 (>= 16.1.8)/libgroonga0 (>= 16.1.8) | libgroonga0t64 (>= 16.1.8)/' build/debian/control.in; \
 	fi
 
 # building deb
