@@ -9,7 +9,9 @@ build)
     fi
     ./configure --prefix="$prefix" --with-llvm --with-ssl=openssl --with-libxml \
         --with-libxslt --with-icu --with-uuid=e2fs --with-lz4 --with-zstd \
-        --with-system-tzdata=/usr/share/zoneinfo
+        --with-liburing --with-libnuma --with-libcurl --with-gssapi --with-ldap \
+        --with-pam --with-selinux --with-systemd --with-perl --with-python --with-tcl \
+        --enable-nls --enable-dtrace --enable-tap-tests --with-system-tzdata=/usr/share/zoneinfo
     MAKELEVEL=0 make -C src/backend -j"$jobs" submake-generated-headers
     MAKELEVEL=0 make -j"$jobs"
     make -j"$jobs" -C contrib

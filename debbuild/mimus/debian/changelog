@@ -1,3 +1,10 @@
+mimus-19 (19.0.1-2PGSTY) unstable; urgency=medium
+
+  * Enable io_uring and align optional build features with PGDG PostgreSQL 19.
+  * Rebuild the extension packages against the matching Mimus SDK.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 06:00:00 +0000
+
 mimus-19 (19.0.1-1PGSTY) unstable; urgency=medium
 
   * Package the frozen kernel, development kit and upstream contrib.

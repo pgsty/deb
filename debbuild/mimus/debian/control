@@ -4,7 +4,10 @@ Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
 Build-Depends: debhelper-compat (= 13), bison, flex, gcc, g++, make, perl, clang, llvm-dev,
  libreadline-dev, zlib1g-dev, libssl-dev, libxml2-dev, libxslt1-dev, libicu-dev,
- uuid-dev, liblz4-dev, libzstd-dev, pkgconf
+ uuid-dev, liblz4-dev, libzstd-dev, pkgconf, liburing-dev, libnuma-dev,
+ libcurl4-openssl-dev | libcurl4-gnutls-dev, libkrb5-dev, libldap2-dev | libldap-dev,
+ libpam0g-dev, libselinux1-dev, libsystemd-dev, libperl-dev, python3-dev, tcl-dev,
+ gettext, systemtap-sdt-dev, libipc-run-perl
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://github.com/pgsty/mimus
@@ -18,7 +21,7 @@ Description: Mimus PostgreSQL 19 server and clients
 Package: mimus-19-dev
 Section: devel
 Architecture: any
-Depends: mimus-19 (= ${binary:Version}), ${misc:Depends}
+Depends: mimus-19 (= ${binary:Version}), libkrb5-dev, libssl-dev, systemtap-sdt-dev, ${misc:Depends}
 Description: headers and PGXS for Mimus PostgreSQL 19
  Build extensions against the headers, static libraries and PGXS from this kernel.
 
