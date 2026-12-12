@@ -3,7 +3,7 @@ all: build
 export DPKG_EXPORT_BUILDFLAGS = 1
 include /usr/share/dpkg/buildflags.mk
 
-VERSION := 2.32.2
+VERSION := 2.32.3
 PG_VERSIONS ?= 18 17 16
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 TARBALL := timescaledb-$(VERSION).tar.gz
