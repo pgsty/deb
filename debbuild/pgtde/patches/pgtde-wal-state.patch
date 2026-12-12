@@ -1,0 +1,53 @@
+Description: report current and historical TDE WAL dependencies on replication connections
+--- a/src/pg_tde_guc.c
++++ b/src/pg_tde_guc.c
+@@ -4,6 +4,10 @@
+ 
+ #include "postgres.h"
+ 
++#include <sys/stat.h>
++
++#include "miscadmin.h"
++#include "pg_tde.h"
+ #include "utils/guc.h"
+ 
+ #include "encryption/enc_tde.h"
+@@ -29,9 +33,38 @@
+ 	KeyLength = pg_tde_cipher_key_length(newval);
+ }
+ 
++/* Server keys can remain necessary after pg_tde.wal_encrypt is turned off.
++ * Report only the presence of that dependency to the replication client. */
++static bool WalRequiresTde;
++
++static const char *
++show_wal_requires_tde(void)
++{
++	char		path[MAXPGPATH];
++	struct stat st;
++
++	if (EncryptXLog)
++		return "on";
++	if (DataDir == NULL ||
++		snprintf(path, sizeof(path), "%s/" PG_TDE_DATA_DIR "/" PG_TDE_WAL_KEY_FILE_NAME,
++				 DataDir) >= sizeof(path))
++		elog(ERROR, "could not determine the WAL key file path");
++	if (lstat(path, &st) == 0)
++		return "on";
++	if (errno != ENOENT)
++		ereport(ERROR, (errcode_for_file_access(),
++						errmsg("could not stat file \"%s\": %m", path)));
++	return "off";
++}
++
+ void
+ TdeGucInit(void)
+ {
++	DefineCustomBoolVariable("pg_tde.wal_requires_tde",
++							 "Whether streamed WAL needs TDE handling.", NULL,
++							 &WalRequiresTde, false, PGC_INTERNAL, GUC_NOT_IN_SAMPLE,
++							 NULL, NULL, show_wal_requires_tde);
++
+ 	DefineCustomBoolVariable("pg_tde.inherit_global_providers", /* name */
+ 							 "Allow using global key providers for databases.", /* short_desc */
+ 							 NULL,	/* long_desc */

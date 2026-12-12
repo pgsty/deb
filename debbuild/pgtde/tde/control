@@ -1,0 +1,17 @@
+Source: @PACKAGE@
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), git, python3, @PRODUCT@-dev (= @KERNEL_VERSION@),
+ patchelf, pkgconf,
+ meson, ninja-build, cmake, libcurl4-openssl-dev, libssl-dev, libjson-c-dev,
+ libzstd-dev, liblz4-dev, zlib1g-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://www.percona.com/postgresql/software/postgresql-distribution
+
+Package: @PACKAGE@
+Architecture: any
+Depends: @PRODUCT@-core (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: Percona PostgreSQL @PG_VERSION@ with pg_tde
+ Encryption extension and six TDE-aware command line tools for @PRODUCT@.

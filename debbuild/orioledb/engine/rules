@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+prefix := /usr/oriole-@PG_MAJOR@
+export PG_CONFIG := $(prefix)/bin/pg_config
+export USE_PGXS := 1
+
+%:
+	dh $@ --without autoreconf
+
+override_dh_auto_configure:
+override_dh_auto_clean:
+override_dh_auto_test:
+
+override_dh_auto_build:
+	$(MAKE) -j$(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),1) PG_CONFIG=$(PG_CONFIG) USE_PGXS=1
+
+override_dh_auto_install:
+	$(MAKE) PG_CONFIG=$(PG_CONFIG) USE_PGXS=1 DESTDIR=$(CURDIR)/debian/@PRODUCT@ install
+	test -s debian/@PRODUCT@$(prefix)/lib/postgresql/orioledb.so
+
+override_dh_installdocs:
+	dh_installdocs README.md LICENSE-APACHE.txt LICENSE-POSTGRESQL.txt PATENTS.txt
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(prefix)/lib

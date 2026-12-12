@@ -7,11 +7,10 @@ BUILD_JOBS := $(shell nproc)
 endif
 DPKG_EXPORT_BUILDFLAGS = 1
 include /usr/share/dpkg/buildflags.mk
-PG_MAJOR ?= 18
+PG_MAJOR := @PG_MAJOR@
 PGBASEINSTDIR := /usr/oriole-$(PG_MAJOR)
-DEB_PACKAGE := orioledb-$(PG_MAJOR)
-ORIOLEDB_PATCHSET_VERSION ?= 4
-export ORIOLEDB_VERSION ?= 1.10.3
+ORIOLEDB_PATCHSET_VERSION := @PATCHSET@
+export ORIOLEDB_VERSION := @VERSION@
 
 # Filter out -ffast-math which is known to cause precision issues
 export CFLAGS=$(shell dpkg-buildflags --get CFLAGS | sed 's/-ffast-math//g')
@@ -43,36 +42,32 @@ override_dh_auto_configure:
 			--enable-nls --enable-dtrace
 
 override_dh_auto_build:
-	# Source tarball lacks .git metadata; pin patchset version for contrib/orioledb.
+	# Source tarball lacks .git metadata; pin patchset version for the installed SDK.
 	sed -E -i 's|^ORIOLEDB_PATCHSET_VERSION =.*|ORIOLEDB_PATCHSET_VERSION = $(ORIOLEDB_PATCHSET_VERSION)|' src/Makefile.global
 	cd src/backend && MAKELEVEL=0 $(MAKE) submake-generated-headers
 	MAKELEVEL=0 $(MAKE) -j$(BUILD_JOBS) world-bin
 
+
+server := $(CURDIR)/debian/@PACKAGE@
+dev := $(CURDIR)/debian/@PRODUCT@-dev
+base := /usr/oriole-@PG_MAJOR@
 override_dh_auto_install:
-	$(MAKE) DESTDIR=$(CURDIR)/debian/$(DEB_PACKAGE) install-world-bin
-	for library in $(CURDIR)/debian/$(DEB_PACKAGE)$(PGBASEINSTDIR)/lib/postgresql/*plpython3*.so; do \
+	$(MAKE) DESTDIR=$(server) install-world-bin
+	set -e; for library in $(server)$(base)/lib/postgresql/*plpython3*.so; do \
 		[ -e "$$library" ] || continue; chrpath -d "$$library"; \
 	done
+	bash debian/split-sdk.sh $(server) $(dev) $(base)
 
 override_dh_installdocs:
 	dh_installdocs COPYRIGHT
-	mkdir -p debian/$(DEB_PACKAGE)/usr/share/doc/$(DEB_PACKAGE)/orioledb
-	cp contrib/orioledb/README.md contrib/orioledb/LICENSE-APACHE.txt contrib/orioledb/LICENSE-POSTGRESQL.txt contrib/orioledb/PATENTS.txt debian/$(DEB_PACKAGE)/usr/share/doc/$(DEB_PACKAGE)/orioledb/
 
 override_dh_shlibdeps:
-	dh_shlibdeps -l$(CURDIR)/debian/$(DEB_PACKAGE)$(PGBASEINSTDIR)/lib
-
-override_dh_auto_test:
-	:
-
-override_dh_dwz:
-	:
+	dh_shlibdeps -l$(server)$(base)/lib -l$(server)$(base)/lib/postgresql
 
 override_dh_makeshlibs:
-	:
+	dh_makeshlibs --no-scripts
 
+override_dh_dwz:
+override_dh_auto_test:
 override_dh_installinit:
-	:
-
 override_dh_installsystemd:
-	:

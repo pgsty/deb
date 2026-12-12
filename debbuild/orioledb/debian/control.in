@@ -1,8 +1,9 @@
-Source: @SOURCE_PACKAGE@
+Source: @PACKAGE@
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
 Build-Depends:
+ git, python3,
  autoconf,
  bison,
  chrpath,
@@ -45,11 +46,16 @@ Homepage: https://github.com/orioledb/orioledb
 Package: @PACKAGE@
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, adduser, tzdata
-Description: OrioleDB PostgreSQL @PG_MAJOR@ kernel with bundled storage engine extension
- OrioleDB is a new storage engine for PostgreSQL, bringing a modern approach
- to database capacity, capabilities and performance to the world's most-loved
- database platform.
- .
- This package bundles the patched PostgreSQL @PG_MAJOR@ kernel and OrioleDB
- extension under /usr/oriole-@PG_MAJOR@. It is based on patched version
- (@PATCHSET_LABEL@) of PostgreSQL @PG_UPSTREAM_VERSION@.
+Breaks: @PRODUCT@ (<< @FIRST_SPLIT@)
+Replaces: @PRODUCT@ (<< @FIRST_SPLIT@)
+Description: @PRODUCT@ PostgreSQL @PG_VERSION@ server and client runtime
+ Private kernel built from PostgreSQL and the pinned vendor changes.
+
+Package: @PRODUCT@-dev
+Section: devel
+Architecture: any
+Depends: @PACKAGE@ (= ${binary:Version}), ${misc:Depends}, libssl-dev, systemtap-sdt-dev
+Breaks: @PRODUCT@ (<< @FIRST_SPLIT@)
+Replaces: @PRODUCT@ (<< @FIRST_SPLIT@)
+Description: PostgreSQL development kit for @PRODUCT@
+ Server headers, static libraries and PGXS from the matching kernel build.

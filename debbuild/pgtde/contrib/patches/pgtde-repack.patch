@@ -1,0 +1,34 @@
+Description: parse the version returned by the installed Percona SDK
+--- a/.pg_repack-src/Makefile
++++ b/.pg_repack-src/Makefile
+@@ -12,7 +12,7 @@
+ .PHONY: dist/$(EXTENSION)-$(EXTVERSION).zip
+ 
+ # Pull out PostgreSQL version number from pg_config
+-VERSION := $(shell $(PG_CONFIG) --version | awk '{print $2}')
++VERSION := $(shell $(PG_CONFIG) --version | awk '{print $$2}')
+ ifeq ("$(VERSION)","")
+ $(error pg_config not found)
+ endif
+--- a/.pg_repack-src/lib/Makefile
++++ b/.pg_repack-src/lib/Makefile
+@@ -9,7 +9,7 @@
+ PG_CONFIG ?= pg_config
+ 
+ # version as a number, e.g. 9.1.4 -> 901
+-VERSION := $(shell $(PG_CONFIG) --version | awk '{print $2}')
++VERSION := $(shell $(PG_CONFIG) --version | awk '{print $$2}')
+ INTVERSION := $(shell echo $$(($$(echo $(VERSION).0 | sed 's/\([[:digit:]]\{1,\}\)\.\([[:digit:]]\{1,\}\).*/\1*100+\2/'))))
+ 
+ EXTENSION = pg_repack
+--- a/.pg_repack-src/regress/Makefile
++++ b/.pg_repack-src/regress/Makefile
+@@ -9,7 +9,7 @@
+ PG_CONFIG ?= pg_config
+ 
+ # version as a number, e.g. 9.1.4 -> 901
+-VERSION := $(shell $(PG_CONFIG) --version | awk '{print $2}')
++VERSION := $(shell $(PG_CONFIG) --version | awk '{print $$2}')
+ INTVERSION := $(shell echo $$(($$(echo $(VERSION).0 | sed 's/\([[:digit:]]\{1,\}\)\.\([[:digit:]]\{1,\}\).*/\1*100+\2/'))))
+ 
+ 

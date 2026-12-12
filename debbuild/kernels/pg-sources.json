@@ -1,0 +1,141 @@
+{
+  "orioledb-18": {
+    "inputs": {
+      "postgresql-18.6.tar.gz": "983ee554ec53dbeb9b70797bef9fcf4e67e117e7e48ca1463cc80b3ff8e8ff3f",
+      "postgresql-18.6-orioledb-18_4.patch.gz": "1408045a07a4772bbb806c3e67c6cb34fb19c5c43a0a25ebeb73b92ef402a1b5"
+    },
+    "tree": "9f2f68679bf5030cf2c7dce86d3d1a9e25b6215c",
+    "origin": "postgres-patches18_4.tar.gz",
+    "origin_sha256": "5c47d7a975aee2cd67e00ce156e050a26e018511ea4b9db3ac97737eefbf2e00"
+  },
+  "babelfish-19": {
+    "inputs": {
+      "postgresql-19.0.tar.gz": "763a0da85d78278db309b7fdc63dc7f980b256507a97384f074a6c78dd6d926a",
+      "postgresql-19.0-babelfish-7.0.0~alpha1.patch.gz": "91c06d22b27c3f5be0e577b718a113f95c18d6d0c622529d5249d1e4d390dd19"
+    },
+    "tree": "6f3038e2d3f03fd2e2f01224190dc4acbce3044e",
+    "origin": "babelfish-19-19.0-7.0.0~alpha1.tar.gz",
+    "origin_sha256": "a48a0ef9180115375a4ccc5026a9162a537ad772d327c173d9ae42e8aa04531f"
+  },
+  "pgtde-19": {
+    "inputs": {
+      "postgresql-19.0.tar.gz": "763a0da85d78278db309b7fdc63dc7f980b256507a97384f074a6c78dd6d926a",
+      "percona-postgresql-19.0.1.patch.gz": "f9bad96a475715c411dc0221609817e01938198c6cf2a95e39b55c05f412e05a"
+    },
+    "tree": "2504965aa5686e8317f7991c2616db3ae75b6e82",
+    "origin": "percona-postgresql-19.0.1.tar.gz",
+    "origin_sha256": "0fed3fb69d17b27c16e8f967a1f1b66fd1de3890f7a16020e7e51058424747ee"
+  },
+  "pgtde-18-el8": {
+    "inputs": {
+      "postgresql-18.6.tar.gz": "983ee554ec53dbeb9b70797bef9fcf4e67e117e7e48ca1463cc80b3ff8e8ff3f",
+      "percona-postgresql-18.6-el8.patch.gz": "53b9d0f22196120a09192711ab6acfe58c7150eec74b7ca8752a8104762bc931"
+    },
+    "tree": "4782885963a0a116f9474d42d78e136e4b45ed6f",
+    "origin": "percona-postgresql-18.6.tar.gz",
+    "origin_sha256": "cbd0d8d0d2c736c64512d38091d375acc9f23914328017b6e536f78f850683e2"
+  },
+  "pgtde-18": {
+    "inputs": {
+      "postgresql-18.7.tar.gz": "19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7",
+      "percona-postgresql-18.7.1.patch.gz": "cccf78505919d0fd2c5039f08426d756e82cc55b36c2c46160d318e5ab0e5b79"
+    },
+    "tree": "c073e5f2a50be5141ee626fda3d9fe18ff8c6af3",
+    "origin": "percona-postgresql-18.7.1.tar.gz",
+    "origin_sha256": "8848521d5c80ddcb8bedfe0fd0e36a731bd471c3f6b7925e393db08ef2067b23"
+  },
+  "orioledb-16": {
+    "inputs": {
+      "postgresql-16.15.tar.gz": "4f200ca23dfb120ff9838f13ce06014aad1d3c432d16ee9f93ab2000c0eeef7b",
+      "postgresql-16.15-orioledb-16_50.patch.gz": "7fcfc2cd171e6821e90aeb43e39805939cec894ce4e4faadab435e57e025bd79"
+    },
+    "tree": "525e52e249fd3561ffda7e9f47cb48151608db60",
+    "origin": "postgres-patches16_50.tar.gz",
+    "origin_sha256": "4ffef2b213ea7bd0014f69b67ef11590fe6120f86d10173fd9cd6a7f0b78b1ca"
+  },
+  "orioledb-17": {
+    "inputs": {
+      "postgresql-17.11.tar.gz": "5367f6fb2ec97efe1eb2e0c7926bb33438e51b0bd3a9733b88498056a7dc9a7e",
+      "postgresql-17.11-orioledb-17_23.patch.gz": "dbe11dc398a580888c30173b4001ea6ad74f04e4413cf8f604332fb0aa9ca37f"
+    },
+    "tree": "5a26b63db4e1d237278bea32353ef77fd420b1a8",
+    "origin": "postgres-patches17_23.tar.gz",
+    "origin_sha256": "d2a09b303d1a2ab7a29da387e9ea703c320c49f254dabb36a029d75678375943"
+  },
+  "babelfish-17": {
+    "inputs": {
+      "postgresql-17.11.tar.gz": "5367f6fb2ec97efe1eb2e0c7926bb33438e51b0bd3a9733b88498056a7dc9a7e",
+      "postgresql-17.11-babelfish-5.7.0.patch.gz": "9fec8123025e5f1700ea9fc16f7a79d33d761f2cbc397eaf2243ee2c8bdf8a07"
+    },
+    "tree": "44b8b1ab8a4be13d481623b7e61befb87950c69e",
+    "origin": "babelfish-17-17.11-5.7.0.tar.gz",
+    "origin_sha256": "92582a76ecb39435d4f50afa21b7e396d8e8a86c760961fb0edfcf750daea0fd"
+  },
+  "babelfish-18": {
+    "inputs": {
+      "postgresql-18.6.tar.gz": "983ee554ec53dbeb9b70797bef9fcf4e67e117e7e48ca1463cc80b3ff8e8ff3f",
+      "postgresql-18.6-babelfish-6.2.0.patch.gz": "606d8af5ebaa45e61a4c464f0cab6c3d1972e479c68a18f8ab459a8696abe38b"
+    },
+    "tree": "9cd0b7688d61294117f830bc1a6d416615b3ae56",
+    "origin": "babelfish-18-18.6-6.2.0.tar.gz",
+    "origin_sha256": "88adf21a0b86d79c8e5d784fc820b9a035b18bbf114d0e3d7f29dbdd6bc3f375"
+  },
+  "orioledb-engine": {
+    "inputs": {
+      "orioledb-1.10.3.tar.gz": "bcc07133da30b3c2f1051ac1f7ac17c9ecbb8c37c97ed127a13f597016885b7f"
+    },
+    "tree": "d88fa2521a900317e0992bd20d916e62a7f7924c",
+    "origin": "orioledb-1.10.3.tar.gz",
+    "origin_sha256": "bcc07133da30b3c2f1051ac1f7ac17c9ecbb8c37c97ed127a13f597016885b7f"
+  },
+  "pgtde-18-tde": {
+    "inputs": {
+      "percona-pg_tde18-2.2.2.tar.gz": "551ef03143b018bfb216cdcd1eec341c4a651860f13867806ad65d0fc632ad0e"
+    },
+    "tree": "25f574e534335b5fbef08a7f8ba34bf5cc07315f",
+    "origin": "percona-pg_tde18-2.2.2.tar.gz",
+    "origin_sha256": "551ef03143b018bfb216cdcd1eec341c4a651860f13867806ad65d0fc632ad0e"
+  },
+  "pgtde-19-tde": {
+    "inputs": {
+      "percona-pg_tde19-2.3.0.tar.gz": "7b14219fa1b03c05a65de216bad7fb69c629198918c8dd3fe4946e7b7134b5ef"
+    },
+    "tree": "049795aaebc0d7f6271ae464886cba63155d863e",
+    "origin": "percona-pg_tde19-2.3.0.tar.gz",
+    "origin_sha256": "7b14219fa1b03c05a65de216bad7fb69c629198918c8dd3fe4946e7b7134b5ef"
+  },
+  "babelfish-17-extensions": {
+    "inputs": {
+      "babelfish-extensions-5.7.0-pg17.tar.gz": "9e0392195e1653130af5bf8e48170899179aa2d9f2a1bbbc38710c112e9df554"
+    },
+    "tree": "38426fe76cea6a2ed3249cf9ffa17476a05511f5",
+    "origin": "babelfish-17-17.11-5.7.0.tar.gz",
+    "origin_sha256": "92582a76ecb39435d4f50afa21b7e396d8e8a86c760961fb0edfcf750daea0fd"
+  },
+  "babelfish-18-extensions": {
+    "inputs": {
+      "babelfish-extensions-6.2.0-pg18.tar.gz": "5bee0f1c8bd3f3a28fc7c5380c766223827f40e0e435bbed4a60c49ac3473a6a"
+    },
+    "tree": "edb4f2f24e47d95caade2ba0f8d7782defbcc283",
+    "origin": "babelfish-18-18.6-6.2.0.tar.gz",
+    "origin_sha256": "88adf21a0b86d79c8e5d784fc820b9a035b18bbf114d0e3d7f29dbdd6bc3f375"
+  },
+  "babelfish-19-extensions": {
+    "inputs": {
+      "babelfish-extensions-a6e79da1.tar.gz": "448002d2aad2c3a0487320a2a807d0f1dbf5839b134cf1083c30d44f52da7549",
+      "babelfish-extensions-7.0.0~alpha1.patch.gz": "30352a0e075eb6005cc8604ee29305f30294ee5e7d8bffe8e79e1180021fa1aa"
+    },
+    "tree": "294ec70030cefcb7d122218e8cff4948bd76674f",
+    "origin": "babelfish-19-19.0-7.0.0~alpha1.tar.gz",
+    "origin_sha256": "a48a0ef9180115375a4ccc5026a9162a537ad772d327c173d9ae42e8aa04531f"
+  },
+  "pgtde-19-postgis": {
+    "inputs": {
+      "postgis-3.7.0.tar.gz": "832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04",
+      "percona-postgis-3.7.0.patch.gz": "ee6e31129629d8ad30fab0e29fa898f2e7186ce8c739dcf522bc0629570e2203"
+    },
+    "tree": "216caedd1855d3b7d6e208ef47fea7d680876639",
+    "origin": "percona-postgis-3.7.0.tar.gz",
+    "origin_sha256": "961312c60c2266d4eb282f507a84aca3e0b4afd2f2e8dea9dad48602a57e73ed"
+  }
+}

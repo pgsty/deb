@@ -1,0 +1,15 @@
+Source: @PACKAGE@
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), git, python3, @PRODUCT@-dev (= @KERNEL_VERSION@),
+ libcurl4-openssl-dev, libzstd-dev, libssl-dev, clang, llvm-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/orioledb/orioledb
+
+Package: @PACKAGE@
+Architecture: any
+Depends: @PRODUCT@-core (= @KERNEL_VERSION@), ${shlibs:Depends}, ${misc:Depends}
+Description: OrioleDB storage engine and matching PostgreSQL runtime
+ Built with the matching @PRODUCT@ SDK for PostgreSQL @PG_VERSION@.

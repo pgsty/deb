@@ -1,0 +1,101 @@
+#!/usr/bin/make -f
+
+export DH_VERBOSE=1
+export PGBASEINSTDIR=/usr/pgtde-@PG_MAJOR@
+export DEB_HOST_MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
+NUMJOBS ?= $(shell nproc)
+
+# PostgreSQL does not support fast-math. GCC 15 and later default to C23, so
+# force GNU17 only when the compiler advertises a C23-or-newer default.
+CC_FOR_STD_CHECK := $(if $(CC),$(CC),cc)
+CC_DEFAULT_STDC_VERSION := $(shell printf '\n' | $(CC_FOR_STD_CHECK) -dM -E -x c - 2>/dev/null | awk '$$2 == "__STDC_VERSION__" { print $$3 }')
+NEED_GNU17_CFLAGS := $(shell printf '%s\n' '$(CC_DEFAULT_STDC_VERSION)' | awk '{ gsub(/L$$/, "", $$1); if ($$1 ~ /^[0-9]+$$/ && $$1 >= 202311) print "-std=gnu17" }')
+export CFLAGS=$(shell dpkg-buildflags --get CFLAGS | sed 's/-ffast-math//g') $(NEED_GNU17_CFLAGS)
+export CXXFLAGS=$(shell dpkg-buildflags --get CXXFLAGS)
+export CPPFLAGS=$(shell dpkg-buildflags --get CPPFLAGS)
+export LDFLAGS=$(shell dpkg-buildflags --get LDFLAGS) -Wl,--as-needed
+
+%:
+	dh $@ --without autoreconf
+
+override_dh_auto_clean:
+
+override_dh_auto_configure:
+
+stage := $(CURDIR)/debian/@PACKAGE@
+export PATH := $(PGBASEINSTDIR)/bin:$(PATH)
+pg_config := $(PGBASEINSTDIR)/bin/pg_config
+
+override_dh_auto_build:
+	mkdir -p $(CURDIR)/.modules
+	set -e; \
+		build_pg_config=$(pg_config); \
+		ext_cppflags="-I$$($(pg_config) --includedir-server) -I$$($(pg_config) --includedir) $(CPPFLAGS)"; \
+		ext_ldflags="-L$(PGBASEINSTDIR)/lib -Wl,-rpath,$(PGBASEINSTDIR)/lib $(LDFLAGS)"; \
+		build_pgxs() { \
+			srcdir="$$1"; \
+			shift; \
+			MAKELEVEL=0 $(MAKE) -C "$$srcdir" -j$(NUMJOBS) \
+				USE_PGXS=1 PG_CONFIG="$$build_pg_config" "$$@" \
+				CPPFLAGS="$$ext_cppflags" LDFLAGS="$$ext_ldflags"; \
+			MAKELEVEL=0 $(MAKE) -C "$$srcdir" \
+				USE_PGXS=1 PG_CONFIG="$$build_pg_config" "$$@" \
+				CPPFLAGS="$$ext_cppflags" LDFLAGS="$$ext_ldflags" \
+				DESTDIR=$(CURDIR)/.modules install; \
+		}; \
+		build_pgxs .pgvector-src OPTFLAGS=; \
+		build_pgxs .wal2json-src; \
+		build_pgxs .pg_repack-src; \
+		build_pgxs .pgaudit-src; \
+		build_pgxs .set_user-src; \
+		build_pgxs .pg_stat_monitor-src; \
+		if [ '@PG_MAJOR@' = 19 ]; then \
+			build_pgxs .address-standardizer-src; \
+			build_pgxs .tiger-geocoder-src; \
+		fi
+	cd .postgis-src && ./autogen.sh
+	cd .postgis-src && \
+		CPPFLAGS="-I$$($(pg_config) --includedir-server) -I$$($(pg_config) --includedir) $(CPPFLAGS)" \
+		LDFLAGS="-L$(PGBASEINSTDIR)/lib -Wl,-rpath,$(PGBASEINSTDIR)/lib $(LDFLAGS)" \
+		./configure \
+			--prefix=$(PGBASEINSTDIR) \
+			--bindir=$(PGBASEINSTDIR)/bin \
+			--datadir=$(PGBASEINSTDIR)/share/postgresql \
+			--libdir=$(PGBASEINSTDIR)/lib/postgresql \
+			--mandir=$(PGBASEINSTDIR)/share/man \
+			--with-pgconfig=$(pg_config) \
+			--with-sfcgal=$(CURDIR)/.pgtde-sfcgal-config \
+			--with-protobuf --without-gui --enable-rpath
+	$(MAKE) -C .postgis-src -j$(NUMJOBS)
+	$(MAKE) -C .postgis-src DESTDIR=$(CURDIR)/.modules install
+	install -d $(CURDIR)/.modules$(PGBASEINSTDIR)/share/postgresql/postgis-utils
+	install -m 0755 .postgis-src/utils/*.pl \
+		$(CURDIR)/.modules$(PGBASEINSTDIR)/share/postgresql/postgis-utils/
+
+override_dh_auto_install:
+	test ! -e .modules/root
+	mkdir -p $(stage)
+	cp -a .modules/usr $(stage)/
+	find $(stage)$(PGBASEINSTDIR)/lib/postgresql \
+		-type f -name '*.so' -exec patchelf --remove-rpath {} +
+	install -D -m 0644 .pg_gather-src/gather.sql \
+		$(stage)$(PGBASEINSTDIR)/share/postgresql/contrib/gather.sql
+	set -e; for extension in \
+		postgis postgis_raster postgis_sfcgal postgis_tiger_geocoder postgis_topology \
+		address_standardizer address_standardizer_data_us vector pg_repack pgaudit \
+		set_user pg_stat_monitor; do \
+		test -f "$(stage)$(PGBASEINSTDIR)/share/postgresql/extension/$$extension.control"; \
+	done
+	test -f $(stage)$(PGBASEINSTDIR)/lib/postgresql/wal2json.so
+	test -f $(stage)$(PGBASEINSTDIR)/share/postgresql/contrib/gather.sql
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(PGBASEINSTDIR)/lib
+
+override_dh_makeshlibs:
+	dh_makeshlibs --no-scripts
+
+override_dh_dwz:
+override_dh_auto_test:
+override_dh_installinit:
+override_dh_installsystemd:

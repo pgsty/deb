@@ -1,12 +1,12 @@
-Source: babelfish-@PG_MAJOR@
+Source: @PACKAGE@
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
 Build-Depends:
+ git, python3,
  autoconf,
  bison,
  clang | clang-21 | clang-20 | clang-19 | clang-18 | clang-17,
- cmake,
  debhelper-compat (= 13),
  dh-exec (>= 0.13~),
  docbook-xml,
@@ -14,7 +14,6 @@ Build-Depends:
  dpkg-dev (>= 1.16~),
  flex,
  gettext,
- libantlr4-runtime413-dev (>= 4.13.2),
  libicu-dev,
  libkrb5-dev,
  libldap2-dev,
@@ -40,16 +39,24 @@ Build-Depends:
  tzdata,
  uuid-dev,
  xsltproc,
- zlib1g-dev,
- openjdk-21-jre-headless | default-jre-headless
+ zlib1g-dev
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/babelfish-for-postgresql
 
-Package: babelfish-@PG_MAJOR@
+Package: @PACKAGE@
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, adduser, tzdata, ssl-cert, libantlr4-runtime413 (>= 4.13.2)
-Description: Babelfish PostgreSQL kernel and extensions for PG @PG_MAJOR@
- This package ships Babelfish patched PostgreSQL @PG_VERSION@ under
- /usr/babelfish-@PG_MAJOR@ and includes the core Babelfish extension payload:
- babelfishpg_money, babelfishpg_common, babelfishpg_tds, and babelfishpg_tsql.
+Depends: ${shlibs:Depends}, ${misc:Depends}, adduser, tzdata, ssl-cert
+Breaks: @PRODUCT@ (<< @FIRST_SPLIT@)
+Replaces: @PRODUCT@ (<< @FIRST_SPLIT@)
+Description: @PRODUCT@ PostgreSQL @PG_VERSION@ server and client runtime
+ Private kernel built from PostgreSQL and the pinned vendor changes.
+
+Package: @PRODUCT@-dev
+Section: devel
+Architecture: any
+Depends: @PACKAGE@ (= ${binary:Version}), ${misc:Depends}, libssl-dev, systemtap-sdt-dev
+Breaks: @PRODUCT@ (<< @FIRST_SPLIT@)
+Replaces: @PRODUCT@ (<< @FIRST_SPLIT@)
+Description: PostgreSQL development kit for @PRODUCT@
+ Server headers, static libraries and PGXS from the matching kernel build.

@@ -15,6 +15,9 @@ tmp/
 /research_notes/
 debbuild/SOURCES
 debbuild/*/build/
+debbuild/pgtde/build-1?-*/
+debbuild/orioledb/build-1?-*/
+debbuild/babelfish/build-1?-*/
 *.tar
 *.tar.*
 *.tgz

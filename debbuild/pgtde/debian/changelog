@@ -1,5 +1,14 @@
 pgtde-@PG_MAJOR@ (@PG_VERSION@-@PKG_REV@) unstable; urgency=high
 
+  * Split the private server, development kit, TDE and external contrib builds.
+  * Backport PG-2963 to encrypt streamed WAL correctly across segments.
+  * Reject unencrypted streaming of protected WAL before writing the backup.
+  * Only allow staged pg_tde metadata in an encrypted backup destination.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 17:00:00 +0800
+
+pgtde-@PG_MAJOR@ (@PG_VERSION@-4PGSTY) unstable; urgency=high
+
   * Backport CVE-2026-144604 and CVE-2026-144605 to bundled PostGIS.
 
  -- Ruohang Feng <rh@vonng.com>  Fri, 11 Dec 2026 09:00:00 +0800

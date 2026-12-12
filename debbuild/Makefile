@@ -1228,29 +1228,34 @@ ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	$(MAKE) -C ivorysql $@
 
 pgtde: pgtde-18
-pgtde-18 pgtde-19:
-	cd pgtde && $(MAKE) PG_MAJOR=$(@:pgtde-%=%)
-
+babelfish: babelfish-17
 orioledb: orioledb-18
 oriole: orioledb
-orioledb-16:
-	cd orioledb && make orioledb-16
 oriole_16: orioledb-16
-orioledb-17:
-	cd orioledb && make orioledb-17
 oriole_17: orioledb-17
-orioledb-18:
-	cd orioledb && make orioledb-18
 oriole_18: orioledb-18
-orioledb-all:
-	cd orioledb && make orioledb-all
+orioledb-all: orioledb-18 orioledb-17 orioledb-16
 oriole_all: orioledb-all
 antlr4:
 	cd antlr4_runtime413 && make
 
-babelfish: babelfish-17
-babelfish-17 babelfish-18 babelfish-19:
-	$(MAKE) -C babelfish PG_MAJOR=$(@:babelfish-%=%)
+# Example: make -s kernel-inputs TARGETS="pgtde-19-bundle babelfish-19-bundle"
+.PHONY: kernel-inputs
+kernel-inputs:
+	@python3 kernels/list-inputs.py $(TARGETS)
+
+private_kernels := pgtde-18 pgtde-19 orioledb-16 orioledb-17 orioledb-18 babelfish-17 babelfish-18 babelfish-19
+.PHONY: $(private_kernels) $(private_kernels:%=%-install-sdk) $(private_kernels:%=%-core) $(private_kernels:%=%-extensions) $(private_kernels:%=%-bundle) \
+        pgtde-18-tde pgtde-19-tde pgtde-18-contrib pgtde-19-contrib
+$(private_kernels): %: %-core
+$(private_kernels:%=%-install-sdk):
+	$(MAKE) -C $(word 1,$(subst -, ,$@)) PG_MAJOR=$(word 2,$(subst -, ,$@)) install-sdk
+$(private_kernels:%=%-core) $(private_kernels:%=%-bundle) $(private_kernels:%=%-extensions):
+	$(MAKE) -C $(word 1,$(subst -, ,$@)) PG_MAJOR=$(word 2,$(subst -, ,$@)) $(word 3,$(subst -, ,$@))
+
+pgtde-18-tde pgtde-19-tde pgtde-18-contrib pgtde-19-contrib:
+	$(MAKE) -C pgtde PG_MAJOR=$(word 2,$(subst -, ,$@)) PART=$(word 3,$(subst -, ,$@)) all
+
 cloudberry:
 	cd cloudberry && make
 cloudberry-backup:

@@ -2,8 +2,6 @@
 
 export DH_VERBOSE=1
 export PGBASEINSTDIR=/usr/pgtde-@PG_MAJOR@
-export PGTDE_STAGE=$(CURDIR)/.pgtde-stage
-export PGTDE_CONTRIB_STAGE=$(CURDIR)/.pgtde-contrib-stage
 export DEB_HOST_MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 NUMJOBS ?= $(shell nproc)
 
@@ -31,8 +29,8 @@ override_dh_auto_configure:
 		--mandir=$(PGBASEINSTDIR)/share/man \
 		--datadir=$(PGBASEINSTDIR)/share \
 		--libdir=$(PGBASEINSTDIR)/lib \
-		--docdir=/usr/share/doc/pgtde-@PG_MAJOR@ \
-		--htmldir=/usr/share/doc/pgtde-@PG_MAJOR@/html \
+		--docdir=$(PGBASEINSTDIR)/doc \
+		--htmldir=$(PGBASEINSTDIR)/doc/html \
 		--with-system-tzdata=/usr/share/zoneinfo \
 		--with-lz4 --with-zstd --with-liburing \
 		--with-uuid=e2fs --with-libxml --with-libxslt \
@@ -47,161 +45,26 @@ override_dh_auto_configure:
 override_dh_auto_build:
 	cd src/backend && MAKELEVEL=0 $(MAKE) submake-generated-headers
 	MAKELEVEL=0 $(MAKE) -j$(NUMJOBS) world-bin
-	rm -rf $(PGTDE_STAGE) $(PGTDE_CONTRIB_STAGE)
-	mkdir -p $(PGTDE_STAGE) $(PGTDE_CONTRIB_STAGE)
-	$(MAKE) DESTDIR=$(PGTDE_STAGE) -j$(NUMJOBS) install
-	$(MAKE) -C contrib DESTDIR=$(PGTDE_CONTRIB_STAGE) -j$(NUMJOBS) install
-	PGTDE_STAGE=$(PGTDE_STAGE) PGTDE_PG_CONFIG_MODE=stage \
-		meson setup .pgtde-build .pg_tde-src \
-		--buildtype=release -Dpg_config=$(CURDIR)/.pgtde-pg-config
-	PGTDE_STAGE=$(PGTDE_STAGE) meson compile -C .pgtde-build -j $(NUMJOBS)
-	PGTDE_STAGE=$(PGTDE_STAGE) meson install -C .pgtde-build
-	install -D -m 0644 \
-		.pg_tde-src/ci_scripts/perl/PostgreSQL/Test/TdeCluster.pm \
-		$(PGTDE_STAGE)$(PGBASEINSTDIR)/lib/postgresql/pgxs/src/test/perl/PostgreSQL/Test/TdeCluster.pm
-	set -e; find "$(PGTDE_STAGE)$(PGBASEINSTDIR)" -type f \
-		\( -name 'pg_tde*' -o -name 'pg_tde.so' \) -perm /111 | \
-	while IFS= read -r file; do \
-		patchelf --set-rpath $(PGBASEINSTDIR)/lib "$$file" 2>/dev/null || true; \
-	done
-	set -e; \
-		build_pg_config=$(CURDIR)/.pgtde-pg-config; \
-		ext_cppflags="-I$(PGTDE_STAGE)$(PGBASEINSTDIR)/include/server -I$(PGTDE_STAGE)$(PGBASEINSTDIR)/include"; \
-		ext_ldflags="-L$(PGTDE_STAGE)$(PGBASEINSTDIR)/lib -Wl,-rpath,$(PGBASEINSTDIR)/lib $(LDFLAGS)"; \
-		build_pgxs() { \
-			srcdir="$$1"; \
-			shift; \
-			MAKELEVEL=0 $(MAKE) -C "$$srcdir" -j$(NUMJOBS) \
-				USE_PGXS=1 PG_CONFIG="$$build_pg_config" "$$@" \
-				CPPFLAGS="$$ext_cppflags" LDFLAGS="$$ext_ldflags"; \
-			MAKELEVEL=0 $(MAKE) -C "$$srcdir" \
-				USE_PGXS=1 PG_CONFIG="$$build_pg_config" "$$@" \
-				CPPFLAGS="$$ext_cppflags" LDFLAGS="$$ext_ldflags" \
-				DESTDIR=$(PGTDE_CONTRIB_STAGE) install; \
-		}; \
-		build_pgxs .pgvector-src OPTFLAGS=; \
-		build_pgxs .wal2json-src; \
-		build_pgxs .pg_repack-src; \
-		build_pgxs .pgaudit-src; \
-		build_pgxs .set_user-src; \
-		build_pgxs .pg_stat_monitor-src; \
-		if [ '@PG_MAJOR@' = 19 ]; then \
-			build_pgxs .address-standardizer-src; \
-			build_pgxs .tiger-geocoder-src; \
-		fi
-	cd .postgis-src && ./autogen.sh
-	cd .postgis-src && \
-		CPPFLAGS="-I$(PGTDE_STAGE)$(PGBASEINSTDIR)/include/server -I$(PGTDE_STAGE)$(PGBASEINSTDIR)/include" \
-		LDFLAGS="-L$(PGTDE_STAGE)$(PGBASEINSTDIR)/lib -Wl,-rpath,$(PGBASEINSTDIR)/lib $(LDFLAGS)" \
-		./configure \
-			--prefix=$(PGBASEINSTDIR) \
-			--bindir=$(PGBASEINSTDIR)/bin \
-			--datadir=$(PGBASEINSTDIR)/share/postgresql \
-			--libdir=$(PGBASEINSTDIR)/lib/postgresql \
-			--mandir=$(PGBASEINSTDIR)/share/man \
-			--with-pgconfig=$(CURDIR)/.pgtde-pg-config \
-			--with-sfcgal=$(CURDIR)/.pgtde-sfcgal-config \
-			--with-protobuf --without-gui --enable-rpath
-	$(MAKE) -C .postgis-src -j$(NUMJOBS)
-	$(MAKE) -C .postgis-src DESTDIR=$(PGTDE_CONTRIB_STAGE) install
-	install -d $(PGTDE_CONTRIB_STAGE)$(PGBASEINSTDIR)/share/postgresql/postgis-utils
-	install -m 0755 .postgis-src/utils/*.pl \
-		$(PGTDE_CONTRIB_STAGE)$(PGBASEINSTDIR)/share/postgresql/postgis-utils/
-	set -e; nested_stage="$(PGTDE_CONTRIB_STAGE)$(PGTDE_STAGE)"; \
-	if [ -d "$$nested_stage" ]; then \
-		cp -a "$$nested_stage/." "$(PGTDE_CONTRIB_STAGE)/"; \
-	fi; \
-	find "$(PGTDE_CONTRIB_STAGE)" -mindepth 1 -maxdepth 1 ! -name usr \
-		-exec rm -rf -- {} +
-	find $(PGTDE_CONTRIB_STAGE)$(PGBASEINSTDIR)/lib/postgresql \
-		-type f -name '*.so' -exec patchelf --remove-rpath {} +
-	install -D -m 0644 .pg_gather-src/gather.sql \
-		$(PGTDE_CONTRIB_STAGE)$(PGBASEINSTDIR)/share/postgresql/contrib/gather.sql
 
+server := $(CURDIR)/debian/@PACKAGE@
+dev := $(CURDIR)/debian/@PRODUCT@-dev
+base := /usr/pgtde-@PG_MAJOR@
 override_dh_auto_install:
-	test ! -e $(PGTDE_CONTRIB_STAGE)/root
-	rm -rf debian/tmp debian/pgtde-@PG_MAJOR@ debian/pgtde-@PG_MAJOR@-contrib
-	mkdir -p debian/pgtde-@PG_MAJOR@ debian/pgtde-@PG_MAJOR@-contrib
-	cp -a $(PGTDE_STAGE)/usr debian/pgtde-@PG_MAJOR@/
-	cp -a $(PGTDE_CONTRIB_STAGE)/usr debian/pgtde-@PG_MAJOR@-contrib/
-	mv debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/pg_upgrade debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/pg_upgrade-core
-	set -e; for mapping in \
-		pg_tde_basebackup:pg_basebackup \
-		pg_tde_checksums:pg_checksums \
-		pg_tde_resetwal:pg_resetwal \
-		pg_tde_rewind:pg_rewind \
-		pg_tde_waldump:pg_waldump \
-		pg_tde_upgrade:pg_upgrade; do \
-		source_name=$${mapping%%:*}; target_name=$${mapping##*:}; \
-		test -x "debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/$$source_name"; \
-		mv -f "debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/$$source_name" \
-			"debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/$$target_name"; \
-		ln -s "$$target_name" "debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/$$source_name"; \
-	done
-	set -e; \
-		allowed_runpath="$(PGBASEINSTDIR)/lib"; \
-		runpath_files=$$(mktemp); \
-		bad_runpath=$$(mktemp); \
-		find "$(CURDIR)/debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)" \
-			"$(CURDIR)/debian/pgtde-@PG_MAJOR@-contrib$(PGBASEINSTDIR)" \
-			-type f > "$$runpath_files"; \
-		while IFS= read -r file; do \
-			runpath=$$(readelf -d "$$file" 2>/dev/null | sed -n \
-				's/.*(RUNPATH).*Library runpath: \[\(.*\)\].*/\1/p;s/.*(RPATH).*Library rpath: \[\(.*\)\].*/\1/p' | head -n1); \
-			[ -n "$$runpath" ] || continue; \
-			clean_runpath=""; old_ifs=$$IFS; IFS=:; \
-			for path in $$runpath; do \
-				[ "$$path" = "$$allowed_runpath" ] && \
-					clean_runpath="$${clean_runpath:+$$clean_runpath:}$$path"; \
-			done; \
-			IFS=$$old_ifs; \
-			if [ -n "$$clean_runpath" ]; then \
-				[ "$$clean_runpath" = "$$runpath" ] || patchelf --set-rpath "$$clean_runpath" "$$file"; \
-			else \
-				patchelf --remove-rpath "$$file"; \
-			fi; \
-		done < "$$runpath_files"; \
-		while IFS= read -r file; do \
-			runpath=$$(readelf -d "$$file" 2>/dev/null | sed -n \
-				's/.*(RUNPATH).*Library runpath: \[\(.*\)\].*/\1/p;s/.*(RPATH).*Library rpath: \[\(.*\)\].*/\1/p' | head -n1); \
-			[ -z "$$runpath" ] || [ "$$runpath" = "$$allowed_runpath" ] || \
-				echo "$$file: $$runpath" >> "$$bad_runpath"; \
-		done < "$$runpath_files"; \
-		rm -f "$$runpath_files"; \
-		if [ -s "$$bad_runpath" ]; then \
-			cat "$$bad_runpath"; rm -f "$$bad_runpath"; exit 1; \
-		fi; \
-		rm -f "$$bad_runpath"
-	test "$$(debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/bin/pg_config --version)" = \
-		"PostgreSQL @PG_VERSION@ - Percona Server for PostgreSQL @PG_VERSION@.@PERCONA_RELEASE@"
-	test -f debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/lib/postgresql/pg_tde.so
-	test -f debian/pgtde-@PG_MAJOR@$(PGBASEINSTDIR)/share/postgresql/extension/pg_tde.control
-	set -e; for extension in \
-		postgis postgis_raster postgis_sfcgal postgis_tiger_geocoder postgis_topology \
-		address_standardizer address_standardizer_data_us vector pg_repack pgaudit \
-		set_user pg_stat_monitor; do \
-		test -f "debian/pgtde-@PG_MAJOR@-contrib$(PGBASEINSTDIR)/share/postgresql/extension/$$extension.control"; \
-	done
-	test -f debian/pgtde-@PG_MAJOR@-contrib$(PGBASEINSTDIR)/lib/postgresql/wal2json.so
-	test -f debian/pgtde-@PG_MAJOR@-contrib$(PGBASEINSTDIR)/share/postgresql/contrib/gather.sql
+	$(MAKE) DESTDIR=$(server) install
+	$(MAKE) -C contrib DESTDIR=$(server)-contrib install
+	find $(server)$(base)/lib/postgresql $(server)-contrib$(base)/lib/postgresql -type f -name '*.so' -exec patchelf --remove-rpath {} +
+	bash debian/split-sdk.sh $(server) $(dev) $(base)
+
+override_dh_installdocs:
+	dh_installdocs COPYRIGHT
 
 override_dh_shlibdeps:
-	dh_shlibdeps -l$(PGBASEINSTDIR)/lib
+	dh_shlibdeps -l$(server)$(base)/lib -l$(server)$(base)/lib/postgresql
 
 override_dh_makeshlibs:
 	dh_makeshlibs --no-scripts
 
 override_dh_dwz:
-	:
-
 override_dh_auto_test:
-	:
-
 override_dh_installinit:
-	:
-
 override_dh_installsystemd:
-	:
-
-override_dh_missing:
-	dh_missing --fail-missing

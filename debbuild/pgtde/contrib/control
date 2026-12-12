@@ -1,0 +1,22 @@
+Source: @PACKAGE@
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), git, python3, @PRODUCT@-dev (= @KERNEL_VERSION@),
+ patchelf, pkgconf,
+ autoconf, automake, libtool, clang, llvm-dev, gettext, libgdal-dev, libgeos-dev,
+ libgeotiff-dev, libgmp-dev, libjson-c-dev, libpcre2-dev, libproj-dev,
+ libprotobuf-c-dev, protobuf-c-compiler, libsfcgal-dev, libxerces-c-dev,
+ libxml2-dev, libxml2-utils, libxslt1-dev, libicu-dev, libcurl4-openssl-dev,
+ libkrb5-dev, libldap2-dev, liblz4-dev, libpam0g-dev, libselinux1-dev,
+ liburing-dev, libzstd-dev, uuid-dev, xsltproc, zlib1g-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://www.percona.com/postgresql/software/postgresql-distribution
+
+Package: @PACKAGE@
+Architecture: any
+Depends: @PRODUCT@ (= @KERNEL_VERSION@), @PRODUCT@-core-contrib (= @KERNEL_VERSION@), libdbd-pg-perl, ${shlibs:Depends}, ${misc:Depends}
+Description: external extensions for @PRODUCT@
+ PostGIS and its tools, pgvector, wal2json, pg_repack, pgaudit, set_user,
+ pg_stat_monitor and pg_gather for the matching Percona PostgreSQL kernel.
