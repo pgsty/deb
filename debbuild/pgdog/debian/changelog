@@ -1,3 +1,10 @@
+pgdog (0.1.68-1PGSTY) unstable; urgency=medium
+
+  * Update to upstream 0.1.68.
+  * Use the shared pg_raw_parse revision pinned by Cargo.lock.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 10:05:00 +0800
+
 pgdog (0.1.66-1PGSTY) unstable; urgency=high
 
   * Update to upstream 0.1.66.

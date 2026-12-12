@@ -13,15 +13,15 @@ override_dh_update_autotools_config:
 	:
 
 override_dh_auto_build:
-	@set -eu; export RUSTUP_TOOLCHAIN=1.96.1; export GIT_HASH=4453d6d; \
+	@set -eu; export RUSTUP_TOOLCHAIN=1.100.1; export GIT_HASH=bb8343e; \
 	export RUSTFLAGS="--cfg tokio_unstable"; \
 	if [ "$$(dpkg --print-architecture)" = "arm64" ]; then \
 		export RUSTFLAGS="$$RUSTFLAGS -C target-feature=+lse"; \
 	fi; \
 	unset MAKEFLAGS MFLAGS; \
 	PATH=$$HOME/.cargo/bin:$$PATH CARGO_NET_OFFLINE=true cargo build --release --locked -p pgdog; \
-	test "$$(sha256sum Cargo.lock | awk '{print $$1}')" = bd8194d533aca9359c06be4dcb75736314d97f230529a2df6d11c7eeed5be21a; \
-	target/release/pgdog --version | grep -Fq 'PgDog v0.1.66 (4453d6d)'; \
+	test "$$(sha256sum Cargo.lock | awk '{print $$1}')" = c09e2168975cc024e802accf2f5cbd27d7332a5fedc20d6af4862cc217a39869; \
+	target/release/pgdog --version | grep -Fq 'PgDog v0.1.68 (bb8343e)'; \
 	target/release/pgdog -c debian/pgdog.toml -u debian/users.toml configcheck
 
 override_dh_auto_clean:

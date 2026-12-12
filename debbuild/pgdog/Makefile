@@ -4,13 +4,13 @@ export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
 
 all: setup build move
 
-TARBALL := pgdog-0.1.66.tar.gz
-VENDOR_TARBALL := pgdog-0.1.66-vendor.tar.gz
+TARBALL := pgdog-0.1.68.tar.gz
+VENDOR_TARBALL := pgdog-0.1.68-vendor.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 VENDOR_SOURCE_TARBALL ?= ../SOURCES/$(VENDOR_TARBALL)
-SOURCE_PATCH := patches/pgdog-0.1.66.patch
-RUST_TOOLCHAIN := 1.96.1
-GIT_HASH := 4453d6d
+SOURCE_PATCH := patches/pgdog-0.1.68.patch
+RUST_TOOLCHAIN := 1.100.1
+GIT_HASH := bb8343e
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
