@@ -29,6 +29,7 @@ override_dh_installdocs:
 override_dh_gencontrol:
 	set -e; for pg in $$(pg_buildext supported-versions); do \
 		case "$$pg" in \
+			19) minimum=19.0 ;; \
 			18) minimum=18.7 ;; \
 			17) minimum=17.12 ;; \
 			16) minimum=16.16 ;; \
