@@ -28,7 +28,6 @@ if [[ $action == prepare ]]; then
         unpack "${files[0]}" source
     fi
     case $component in
-        pgtde) unpack "${files[1]}" source/subprojects/libkmip 3 ;;
         babelfish)
             unpack "${files[1]}" kernel
             tsql=source/contrib/babelfishpg_tsql

@@ -113,6 +113,17 @@
     "origin": "percona-pg_tde19-2.3.0.tar.gz",
     "origin_sha256": "7b14219fa1b03c05a65de216bad7fb69c629198918c8dd3fe4946e7b7134b5ef"
   },
+  "mimus-19-pgtde": {
+    "inputs": {
+      "percona-pg_tde19-2.3.0.tar.gz": "7b14219fa1b03c05a65de216bad7fb69c629198918c8dd3fe4946e7b7134b5ef",
+      "mimus-19.0.1-r7-pg_tde.patch.gz": "a5050215cacc2f64d2b60739489eddd71e6562cb4c54504c9318bfbef2578f49"
+    },
+    "tree": "80c6eaeec31faeb9e66b0a8c0a316f394c81e1e7",
+    "origin": "mimus-19.0.1-r7-pg_tde.tgz",
+    "origin_sha256": "8c9e9304d69525f51e59e4dec8bc86329e73f55e0335604d91d40f19904ee04e",
+    "kmip": "mimus-19.0.1-r6-kmip.tgz",
+    "kmip_sha256": "088499240d79b219d75365d27679b53d68de1014c959e03ca1492c12857018db"
+  },
   "babelfish-17-extensions": {
     "inputs": {
       "babelfish-extensions-5.7.0-pg17.tar.gz": "9e0392195e1653130af5bf8e48170899179aa2d9f2a1bbbc38710c112e9df554"

@@ -9,7 +9,7 @@ case "$product/$part" in
         prefix=/usr/oriole-${product##*-}
         part=engine
         preload=orioledb ;;
-    pgtde-1[89]/|pgtde-1[89]/tde)
+    pgtde-1[89]/|pgtde-1[89]/tde|mimus-19/tde)
         part=tde
         preload=pg_tde ;;
     babelfish-1[789]/|babelfish-1[789]/babelfish)

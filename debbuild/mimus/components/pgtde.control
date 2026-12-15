@@ -2,7 +2,7 @@ Source: mimus-19-pgtde
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+Build-Depends: python3, git, debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
  gcc, make, clang, llvm-dev, pkgconf, meson, ninja-build, cmake, g++, libssl-dev, libcurl4-openssl-dev, zlib1g-dev, libzstd-dev, liblz4-dev
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
