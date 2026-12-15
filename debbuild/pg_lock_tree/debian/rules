@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+include /usr/share/postgresql-common/pgxs_debian_control.mk
+
+override_dh_auto_build override_dh_auto_clean override_dh_auto_test:
+
+override_dh_auto_install:
+	set -e; for v in $(shell cat debian/pgversions); do \
+		dir=debian/postgresql-$$v-pg-lock-tree/usr/share/postgresql/$$v/extension; \
+		install -d "$$dir"; \
+		install -m 0644 pg_lock_tree.control pg_lock_tree--*.sql "$$dir/"; \
+	done
+
+override_dh_installdocs:
+	dh_installdocs --all README.md INSTALL.md
+
+%:
+	dh $@

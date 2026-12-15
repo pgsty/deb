@@ -1,0 +1,17 @@
+Source: pg-lock-tree
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-all (>= 217~)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/apjapj/pg_lock_tree
+
+Package: postgresql-PGVERSION-pg-lock-tree
+Architecture: all
+Provides: postgresql-pg-lock-tree
+Depends: postgresql-PGVERSION, ${misc:Depends}
+Description: PostgreSQL lock wait trees and blocker history
+ pg_lock_tree displays lock waits and root blockers as trees. Its SQL
+ functions can also sample blocking history and generate alerts when called
+ by an external scheduler.
