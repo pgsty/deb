@@ -2,8 +2,8 @@ Source: mimus-19-babelfish
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
- gcc, make, clang, llvm-dev, pkgconf, g++, default-jdk-headless, cmake, bison, flex, perl, libantlr4-runtime413-dev (>= 4.13.2)
+Build-Depends: python3, git, debhelper-compat (= 13), mimus-19-dev (= @KERNEL_VERSION@),
+ gcc, make, clang, llvm-dev, pkgconf, g++, openjdk-21-jre-headless | default-jre-headless, cmake, bison, flex, perl, libantlr4-runtime413-dev (>= 4.13.2)
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://github.com/babelfish-for-postgresql/babelfish_extensions

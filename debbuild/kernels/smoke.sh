@@ -12,7 +12,7 @@ case "$product/$part" in
     pgtde-1[89]/|pgtde-1[89]/tde|mimus-19/tde)
         part=tde
         preload=pg_tde ;;
-    babelfish-1[789]/|babelfish-1[789]/babelfish)
+    babelfish-1[789]/|babelfish-1[789]/babelfish|mimus-19/babelfish)
         part=babelfish
         preload=babelfishpg_tds ;;
     *) echo "unsupported product/component: $product/$part" >&2; exit 2 ;;

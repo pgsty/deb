@@ -7,7 +7,7 @@ input=$(realpath "$3")
 jobs=${MIMUS_JOBS:-1}
 root=$PWD
 prefix=/usr/mimus-19
-export PG_CONFIG=$prefix/bin/pg_config PG_SRC=$root/kernel USE_PGXS=1
+export PG_CONFIG=$prefix/bin/pg_config PG_SRC=$prefix/lib/postgresql/pgxs USE_PGXS=1
 export PATH="$prefix/bin:$PATH"
 export cmake=/usr/bin/cmake
 unpack() {
@@ -29,10 +29,10 @@ if [[ $action == prepare ]]; then
     fi
     case $component in
         babelfish)
-            unpack "${files[1]}" kernel
+            test -s "$PG_SRC/src/backend/parser/gram.y"
             tsql=source/contrib/babelfishpg_tsql
             tests=source/contrib/babelfishpg_tds/src/backend/fault_injection
-            cp "$input/${files[2]}" "$tests/fault_injection_stub.c"
+            cp "$input/mimus-babelfish-fault-injection.c" "$tests/fault_injection_stub.c"
             mv "$tests/fault_injection_tests.c" "$tests/fault_injection_tests.c.disabled"
             sed -i 's|^OBJS += antlr/libantlr_tsql.a$|SHLIB_LINK += antlr/libantlr_tsql.a\nSHLIB_PREREQS += antlr/libantlr_tsql.a|' "$tsql/Makefile"
             sed -i 's|/usr/local/include/antlr4-runtime|/usr/include/antlr4-runtime|g' "$tsql/antlr/CMakeLists.txt" "$tsql/Makefile"

@@ -149,6 +149,15 @@
     "origin": "babelfish-19-19.0-7.0.0~alpha1.tar.gz",
     "origin_sha256": "a48a0ef9180115375a4ccc5026a9162a537ad772d327c173d9ae42e8aa04531f"
   },
+  "mimus-19-babelfish": {
+    "inputs": {
+      "babelfish-extensions-a6e79da1.tar.gz": "448002d2aad2c3a0487320a2a807d0f1dbf5839b134cf1083c30d44f52da7549",
+      "mimus-19.0.2-babelfish.patch.gz": "9e2af71dacee868ac6446679c6d09f1331353a546ab322e3de8dde743e474a01"
+    },
+    "tree": "a8c5d28bf3797ec51fc282d0c5ffa92d3307c227",
+    "origin": "mimus-19.0.2-babelfish.tgz",
+    "origin_sha256": "60edf75c3fdaff1214d731b5f16eee5cacd180b2fd35e86ac3bd7b90f849f007"
+  },
   "pgtde-19-postgis": {
     "inputs": {
       "postgis-3.7.0.tar.gz": "832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04",
