@@ -3,6 +3,9 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
+# Original upstream: https://github.com/appstonia/pg_qos
+# Matching source tree (archive root differs):
+# https://github.com/procyberian/pg_qos/archive/fd3462b7fa81f8bb8aed2113a1f75bcf0e5dfe00.tar.gz
 TARBALL := pg_qos-1.1.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
