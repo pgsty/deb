@@ -1,7 +1,7 @@
 all: check-src setup build move
 .NOTPARALLEL:
 
-TARBALL := gdal-3.13.3-fedora.tar.xz
+TARBALL := gdal-3.13.4-fedora.tar.xz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 BUILD_JOBS ?= 3

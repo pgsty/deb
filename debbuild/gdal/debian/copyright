@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: GDAL/OGR
 Upstream-Contact: GDAL Developers <gdal-dev@lists.osgeo.org>
 Source: https://github.com/OSGeo/gdal
- Repacked source: PGDG gdal-3.13.3-fedora.tar.xz, shared with PGSTY RPM.
+ Repacked source: PGDG gdal-3.13.4-fedora.tar.xz, shared with PGSTY RPM.
 Comment: Several data files with unclear rights are removed to create
  the +dfsg version.
  .
