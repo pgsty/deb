@@ -17,12 +17,12 @@ if [[ $component == kernel ]]; then
     package=mimus-19
     version=${kernel_version%-*}
     python3 stage.py kernel "$work/archives" "${inputs[@]}"
-    archive="$work/archives/mimus-19.0.1-r4-kernel.tgz"
-    cp "$archive" "$work/${package}_${version}.orig.tar.gz"
-    tar -xf "$archive" -C "$work"
     tree=$work/kernel
+    python3 "$work/archives/pg-source.py" mimus-19 "$work/archives" "$tree"
     sed -i 's|"PostgreSQL \$PG_VERSION on |"PostgreSQL $PG_VERSION (Mimus '"$version"') on |' "$tree/configure" "$tree/configure.ac"
     cp -a debian "$tree/"
+    cat "$tree/LICENSE" "$tree/COPYRIGHT" > "$tree/debian/copyright"
+    cp "$work/archives/split-sdk.sh" "$tree/debian/"
     sed -i "1s/^[^;]*;/$package ($kernel_binary) $suite;/" "$tree/debian/changelog"
 else
     read -r name version module < <(awk -v c="$component" '$1 == c {print;exit}' components/versions)
@@ -32,7 +32,6 @@ else
     mkdir -p "$tree/sources"
     python3 stage.py "$component" "$tree/sources" "${inputs[@]}"
     cp mimus-19.sources.lock "$tree/sources/"
-    tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$work" -cf - "$package-$version" | gzip -n > "$work/${package}_${version}.orig.tar.gz"
     mkdir -p "$tree/debian/source"
     cp debian/source/format "$tree/debian/source/"
     cp mimus-extension.sh "$tree/debian/"

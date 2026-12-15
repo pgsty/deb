@@ -21,7 +21,7 @@ if [[ -d $base/lib/pkgconfig ]]; then mv "$base/lib/pkgconfig" "$sdk/lib/"; fi
 # T-SQL generates its parser from these exact kernel inputs. Keep the
 # original paths under PGXS so extension builders never need the server tree.
 case "$prefix" in
-    /usr/babelfish-*)
+    /usr/babelfish-*|/usr/mimus-*)
         files=(src/backend/parser/{gram.y,scan.l} src/backend/utils/errcodes.txt
                src/backend/utils/mb/Unicode/*.map src/tools/{gen_keywordlist.pl,PerfectHash.pm})
         for optional in src/include/lib/qunique.h src/tools/fix-old-flex-code.pl; do

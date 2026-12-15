@@ -1,3 +1,48 @@
+mimus-19 (19.0.2-10PGSTY) unstable; urgency=medium
+
+  * Apply Mimus v19.0.2 for standalone Babelfish indexes and selective pg_dump.
+  * Fix guest membership handling when mapping logins in Babelfish.
+  * Rebuild all 17 components against the matching 19.0.2 SDK.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 14 Dec 2026 08:20:00 +0800
+
+mimus-19 (19.0.1-7PGSTY) unstable; urgency=medium
+
+  * Apply the official Mimus v19.0.1 patch to PostgreSQL 19.0.
+  * Use the pg_mysql 1.0 release tag (56b7dcb6) and rebuild all 17 components
+    against the matching SDK. Keep the verified TDE, Spock and Babelfish deltas.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 23:32:00 +0800
+
+mimus-19 (19.0.1-6PGSTY) unstable; urgency=medium
+
+  * Rebuild the r7 suite with the matching kernel and SDK.
+  * Replay the Spock worker and pg_tde upgrade fixes on shared sources.
+  * Pin pg_mysql to 350a4d84 and reuse the pg_cron 1.6.8 archive.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 22:15:00 +0800
+
+mimus-19 (19.0.1-5PGSTY) unstable; urgency=medium
+
+  * Ship the libbson and jsonsl notices in the DocumentDB package.
+  * Rebuild the r6 suite against the matching SDK.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 20:25:00 +0800
+
+mimus-19 (19.0.1-4PGSTY) unstable; urgency=medium
+
+  * Check backup source identity and fail safely on incomplete TDE rewinds.
+  * Rebuild all components against the r6 kernel and matching SDK.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 19:19:00 +0800
+
+mimus-19 (19.0.1-3PGSTY) unstable; urgency=medium
+
+  * Replay the frozen r4 delta against PostgreSQL 19.0.
+  * Share pg_tde and Babelfish sources and build against the matching SDK.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 19:00:00 +0800
+
 mimus-19 (19.0.1-2PGSTY) unstable; urgency=medium
 
   * Enable io_uring and align optional build features with PGDG PostgreSQL 19.

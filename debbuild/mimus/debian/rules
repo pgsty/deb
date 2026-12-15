@@ -13,12 +13,16 @@ override_dh_autoreconf:
 override_dh_auto_configure:
 
 override_dh_auto_build:
+ifeq ($(DEB_DISTRIBUTION),resolute)
+	# GCC 15 defaults to C23. PostgreSQL's [[noreturn]] must precede extern.
+	sed -i 's/^extern pg_noreturn void mimus_exec_tde(/pg_noreturn extern void mimus_exec_tde(/' src/include/fe_utils/mimus.h
+endif
 	bash debian/mimus-kernel.sh build $(jobs)
 
 override_dh_auto_test:
 
 override_dh_auto_install:
-	bash debian/mimus-kernel.sh install $(jobs)
+	bash debian/mimus-kernel.sh install $(jobs) debian/split-sdk.sh
 	mkdir -p debian/mimus-19 debian/mimus-19-dev debian/mimus-19-contrib
 	cp -a .mimus-install/runtime/. debian/mimus-19/
 	cp -a .mimus-install/sdk/. debian/mimus-19-dev/

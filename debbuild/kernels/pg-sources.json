@@ -1,4 +1,13 @@
 {
+  "mimus-19": {
+    "inputs": {
+      "postgresql-19.0.tar.gz": "763a0da85d78278db309b7fdc63dc7f980b256507a97384f074a6c78dd6d926a",
+      "mimus-19.0.2.patch.gz": "185120cd1f178d0a6435949d0550e42dc7fa151ce56fc6ebeb2e0dc2337df866"
+    },
+    "tree": "3d6f51aa6baf9349965d7595e754761f70adc645",
+    "origin": "mimus-19.0.2.tar.gz",
+    "origin_sha256": "ad74e6a8c60bff284257ec516db43e118fec89d829748bb22e18e6b0ed1bb5f2"
+  },
   "orioledb-18": {
     "inputs": {
       "postgresql-18.6.tar.gz": "983ee554ec53dbeb9b70797bef9fcf4e67e117e7e48ca1463cc80b3ff8e8ff3f",

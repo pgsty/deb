@@ -1,5 +1,6 @@
-# component  sha256  package-source  alternate-input
-kernel  b60407013e942d233cb6ac6ecccd656b2610920e7a9cd6ca86bb63c106de5461  mimus-19.0.1-r4-kernel.tgz  kernel.tgz
+# component  sha256  package-source  alternate-inputs...
+kernel  763a0da85d78278db309b7fdc63dc7f980b256507a97384f074a6c78dd6d926a  postgresql-19.0.tar.gz
+kernel  185120cd1f178d0a6435949d0550e42dc7fa151ce56fc6ebeb2e0dc2337df866  mimus-19.0.2.patch.gz
 pgtde  e965fc265fc96bb54884ab14cadd0e617c6f95ccc972d6eb36afb84858389726  mimus-19.0.1-r4-pg_tde.tgz  pg_tde.tgz
 pgtde  449b85230b0226834d156bc3d91f6bfbb1225925ca1f53674fb43df7defa9878  mimus-19.0.1-r4-kmip.tgz  kmip.tgz
 babelfish  43ba84efeb86a2a4180ceaec6aff9fc04dfd111f526d7d5a361a7814f5a42234  mimus-19.0.1-r4-babelfish.tgz  babelfish.tgz

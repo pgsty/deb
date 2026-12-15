@@ -20,7 +20,13 @@ if [[ $action == prepare ]]; then
     mapfile -t files < <(awk -v name="$component" '$1 == name {print $3}' "$input/mimus-19.sources.lock")
     test "${#files[@]}" -gt 0
     (cd "$input" && awk -v name="$component" '$1 == name {print $2 "  " $3}' mimus-19.sources.lock | sha256sum -c -)
-    unpack "${files[0]}" source
+    # Only the current component's lock entries select replay. RPM SOURCES
+    # may also contain helpers and patches staged for other components.
+    if [[ " ${files[*]} " == *".patch.gz "* ]]; then
+        python3 "$input/pg-source.py" "mimus-19-$component" "$input" source
+    else
+        unpack "${files[0]}" source
+    fi
     case $component in
         pgtde) unpack "${files[1]}" source/subprojects/libkmip 3 ;;
         babelfish)
@@ -50,7 +56,7 @@ test -f "$("$PG_CONFIG" --pgxs)"
 cd source
 # PGXS records the LLVM version chosen by the kernel. Debian installs tools in
 # a versioned bindir that is often absent from the ordinary build PATH.
-if command -v llvm-config >/dev/null; then export PATH="$(llvm-config --bindir):$PATH"; fi
+if command -v llvm-config >/dev/null; then PATH="$(llvm-config --bindir):$PATH"; fi
 if [[ $action == install ]]; then
     dest=$(realpath -m "${4:?missing DESTDIR}")
     mkdir -p "$dest"
