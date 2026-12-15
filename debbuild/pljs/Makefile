@@ -2,14 +2,12 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
-TARBALL := pljs-1.0.6.tar.gz
+TARBALL := pljs-1.0.7.tar.gz
 
 # prepare directory
 setup:
 	rm -rf build; mkdir -p build
 	tar -C build --strip-components=1 -xf ../SOURCES/$(TARBALL)
-	cd build && patch --fuzz=0 -p1 < patches/01-shared-lib-build
-	cd build && patch --fuzz=0 -p1 < patches/02-unicode-conflict
 	rm -rf build/debian; cp -r debian build/debian
 	OS_CODENAME=$(shell lsb_release -sc); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" build/debian/changelog
