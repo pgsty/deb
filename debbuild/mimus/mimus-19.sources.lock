@@ -13,7 +13,7 @@ documentdb  107de216b64c055b5a95916f3694608c3ca3d9b5a9f9f3ae91f3292d97b485c6  ex
 anon  bf37fa28e61a459d0dbfe1f7bfa15a949a3a80e07cbfc673d636e334cf55d3dd  postgresql_anonymizer-3.4.0.tar.gz
 anon  87b48eabe4a86fff5e3e1ac6314797b7ebb23f016b9eb7131f4d4cbf0daabbff  pg-anon-3.4.0-pgrx-0.20.1.patch
 anon  17d77b0e82fce4594b4dd4aecea80907d625df08eb47344a672550c01386c754  pg-anon-3.4.0-sql-order.patch
-mysql  e0dc0a2c956d4155b1fdeca5744cf7b6bd92437eacffa439d1f4419aba7214b9  mimus-19.0.1-r4-pg_mysql.tgz  pg_mysql.tgz
+mysql  be158855eb644af94130bf82657b727f5538de67e371fba87fd2858136ba363e  pg_mysql-1.0.tar.gz
 spock  e98b3e21586590c7760dd43ceb30195d80d8efbb4f58ee554cac10bf41c376bf  spock-5.0.15.tar.gz
 postgis  832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04  postgis-3.7.0.tar.gz
 vchord  38c3beb9b7577c9846b025ef715534ca5b6956b7ff87f6caee05724422bf700d  vchord-1.5.0.tar.gz
