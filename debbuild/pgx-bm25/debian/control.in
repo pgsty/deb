@@ -1,0 +1,16 @@
+Source: pgx-bm25
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-all (>= 217~)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pgexperts/pgx-bm25
+
+Package: postgresql-PGVERSION-pgx-bm25
+Architecture: any
+Provides: postgresql-pgx-bm25
+Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
+Description: Native BM25 full-text indexes for PostgreSQL
+ The bm25_native index access method ranks text with BM25 and BM25F.
+ It stores its index pages in PostgreSQL and requires no external engine.
