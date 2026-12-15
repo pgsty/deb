@@ -124,6 +124,15 @@
     "kmip": "mimus-19.0.1-r6-kmip.tgz",
     "kmip_sha256": "088499240d79b219d75365d27679b53d68de1014c959e03ca1492c12857018db"
   },
+  "mimus-19-spock": {
+    "inputs": {
+      "spock-5.0.15.tar.gz": "e98b3e21586590c7760dd43ceb30195d80d8efbb4f58ee554cac10bf41c376bf",
+      "mimus-19.0.1-r7-spock.patch.gz": "9eee91062c18c0464eb5b612696e1cefb3e11fbb6b838235833e0c84e68b5274"
+    },
+    "tree": "91a1e1a44400e054dbe3b9e99be7aa66b406bd6f",
+    "origin": "mimus-19.0.1-r7-spock.tgz",
+    "origin_sha256": "83387bc159173b768a731f7dbad32ca56638f28d88c2660ae6fae58d78ed75b6"
+  },
   "babelfish-17-extensions": {
     "inputs": {
       "babelfish-extensions-5.7.0-pg17.tar.gz": "9e0392195e1653130af5bf8e48170899179aa2d9f2a1bbbc38710c112e9df554"
