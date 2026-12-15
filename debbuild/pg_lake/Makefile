@@ -1,9 +1,11 @@
 all: move
 
-VERSION := 3.7.4
+VERSION := 3.7.5
 TARBALL := pg_lake-$(VERSION).tar.gz
 BUILD_DIR := build
 PG_VERSIONS := 16 17 18 19
+SPATIAL_ONLY := $(filter pkg.pg-lake.spatial-only,$(DEB_BUILD_PROFILES))
+PACKAGES := $(if $(SPATIAL_ONLY),,pg-lake) pg-lake-spatial
 export PG_SUPPORTED_VERSIONS ?= $(PG_VERSIONS)
 VCPKG_VERSION := 2025.10.17
 VCPKG_COMMIT := 74e6536215718009aae747d86d84b78376bf9e09
@@ -45,7 +47,9 @@ refresh-source:
 	@echo "candidate only; review it before promotion to the authoritative source store"
 
 setup: check-src
-	@set -e; for v in $(PG_VERSIONS); do rm -f postgresql-$$v-pg-lake_$(VERSION)-*.deb; done
+	@set -e; for v in $(PG_VERSIONS); do for suffix in $(PACKAGES); do \
+		rm -f postgresql-$$v-$${suffix}_$(VERSION)-*.deb postgresql-$$v-$$suffix-dbgsym_$(VERSION)-*.deb postgresql-$$v-$$suffix-dbgsym_$(VERSION)-*.ddeb; \
+	done; done
 	rm -f pg-lake_$(VERSION)-*.buildinfo pg-lake_$(VERSION)-*.changes
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	$(TAR_BIN) --no-same-owner -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
@@ -81,7 +85,7 @@ vcpkg: setup
 			--host-triplet "$(VCPKG_HOST_TRIPLET)" \
 			$(VCPKG_INSTALL_FLAGS)
 
-build: vcpkg
+build: $(if $(SPATIAL_ONLY),setup,vcpkg)
 	cd $(BUILD_DIR) && \
 		VCPKG_TOOLCHAIN_PATH="$(VCPKG_TOOLCHAIN_PATH)" \
 		VCPKG_DISABLE_METRICS=1 \
@@ -93,14 +97,15 @@ build: vcpkg
 
 move: build
 	@set -e; mkdir -p $(PKG_OUTPUT_DIR); \
-	for v in $(PG_VERSIONS); do \
-		set -- postgresql-$$v-pg-lake_$(VERSION)-*.deb; \
-		test "$$#" -eq 1 -a -f "$$1" || (echo "expected exactly one PG $$v package"; exit 1); \
+	for v in $(PG_VERSIONS); do for suffix in $(PACKAGES); do \
+		pkg=postgresql-$$v-$$suffix; \
+		set -- $${pkg}_$(VERSION)-*.deb; \
+		test "$$#" -eq 1 -a -f "$$1" || (echo "expected one $$pkg package"; exit 1); \
 		cp "$$1" $(PKG_OUTPUT_DIR)/; \
-		dbg=$$(find . -maxdepth 1 -type f \( -name "postgresql-$$v-pg-lake-dbgsym_$(VERSION)-*.deb" -o -name "postgresql-$$v-pg-lake-dbgsym_$(VERSION)-*.ddeb" \) -print); \
-		test "$$(printf '%s\n' "$$dbg" | sed '/^$$/d' | wc -l)" -eq 1 || (echo "expected exactly one PG $$v dbgsym package"; exit 1); \
+		dbg=$$(find . -maxdepth 1 -type f \( -name "$$pkg-dbgsym_$(VERSION)-*.deb" -o -name "$$pkg-dbgsym_$(VERSION)-*.ddeb" \) -print); \
+		test "$$(printf '%s\n' "$$dbg" | sed '/^$$/d' | wc -l)" -eq 1 || (echo "expected one $$pkg dbgsym package"; exit 1); \
 		cp "$$dbg" $(PKG_OUTPUT_DIR)/; \
-	done
+	done; done
 
 clean:
 	rm -rf $(BUILD_DIR) *.buildinfo *.changes *.ddeb *.deb

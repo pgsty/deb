@@ -1,15 +1,22 @@
-# pg_lake 3.7.4
+# pg_lake 3.7.5
 
-This recipe builds the upstream `pg_lake` 3.7.4 bundle for PostgreSQL 16,
-17, 18 and 19. The single DEB source produces the eight extensions
+This recipe builds the upstream `pg_lake` 3.7.5 bundle for PostgreSQL 16,
+17, 18 and 19. The main binary package contains the eight extensions
 `pg_extension_updater`, `pg_lake`, `pg_extension_base`, `pg_lake_iceberg`,
 `pg_lake_engine`, `pg_map`, `pg_lake_table` and `pg_lake_copy`.
 
+The same source builds `postgresql-N-pg-lake-spatial` separately. Only this
+optional package depends on PostGIS. It contains the PostgreSQL module and
+SQL scripts, not the DuckDB spatial plugin. On a host with the same upstream
+pg_lake version, build only this add-on with
+`DEB_BUILD_PROFILES=pkg.pg-lake.spatial-only make PG_VERSIONS=18`.
+The normal build produces both packages and both dbgsym packages per major.
+
 - Upstream: <https://github.com/Snowflake-Labs/pg_lake>
-- Release: <https://github.com/Snowflake-Labs/pg_lake/releases/tag/v3.7.4>
-- Source: `pg_lake-3.7.4.tar.gz`
-- Source SHA-256: `1c3590a9d598ef9abc05f5b47e9b71dfa50896103bddfd3e97c062da8e54cb61`
-- Upstream commit: `479020f1535efeca9d7848cbf98d45afdaf49645`
+- Release: <https://github.com/Snowflake-Labs/pg_lake/releases/tag/v3.7.5>
+- Source: `pg_lake-3.7.5.tar.gz`
+- Source SHA-256: `466c307d0df2426864cca944fbae7504ca8de4bcf0301fe93d00aef9c99556ad`
+- Upstream commit: `561a0fedbbca8567b8923eb56d933790e8642019`
 - Packaging patch: `patches/pg_lake-3.7.0-packaging.patch`
 - Patch SHA-256: `73ee6bf08f316a075e926992bc74152da8a4cf258caacf5ceeb30d804b5f1df9`
 
@@ -43,8 +50,8 @@ select those directories when present; otherwise CMake uses the upstream
 pinned repositories. Verify each checkout's commit before building. License
 installation covers both FetchContent's build directories and these overrides.
 
-Upstream 3.7.4 includes the Brotli block-switch fix and its regression test.
-The packaging patch preserves upstream 3.7.4's fail-fast extension-patch staging.
+Upstream 3.7.5 includes the Brotli block-switch fix and its regression test.
+The packaging patch preserves upstream 3.7.5's fail-fast extension-patch staging.
 A checksum stamp prevents overlapping patches from being reapplied on install;
 changed patch inputs require a fresh source extraction.
 
@@ -53,7 +60,7 @@ distinct type name. The pinned httpfs defines a different `S3DeleteBatch`
 layout in the same namespace, which otherwise produces an LTO ODR warning.
 The patch changes no deletion behavior or external API.
 
-Upstream 3.7.4 supports PostgreSQL 16–19 and rejects PG15 in
+Upstream 3.7.5 supports PostgreSQL 16–19 and rejects PG15 in
 `pg_extension_base`. Its CI explicitly covers 16, 17, 18 and 19; the PG19
 `<limits.h>` compatibility fix is already upstream. No local PostgreSQL API
 patch is needed. The recipe defaults to that same 16–19 subset.

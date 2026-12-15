@@ -11,7 +11,7 @@ export CCACHE_MAXSIZE ?= 6G
 include /usr/share/dpkg/buildflags.mk
 
 VERSIONS := $(shell cat debian/pgversions)
-PG_LAKE_GIT_VERSION ?= v3.7.4
+PG_LAKE_GIT_VERSION ?= v3.7.5
 PG_LAKE_DELTA_SUPPORT ?= 0
 PGCOMPAT_BUILD_CONFIG ?= Release
 PG_LAKE_CLEAN ?= 1
@@ -58,6 +58,34 @@ override_dh_auto_test:
 	# The upstream suite requires PostgreSQL, pgduck_server, and object storage.
 	# Package-level smoke tests are run after installing the resulting DEB.
 
+override_dh_auto_install: install-spatial
+.PHONY: install-spatial
+install-spatial:
+	set -eu; \
+	for v in $(VERSIONS); do \
+		pkg=postgresql-$$v-pg-lake-spatial; \
+		pg_config=/usr/lib/postgresql/$$v/bin/pg_config; \
+		$(MAKE) -C pg_lake_spatial PG_CONFIG="$$pg_config" clean; \
+		$(MAKE) -C pg_lake_spatial PG_CONFIG="$$pg_config" DESTDIR="$(CURDIR)/debian/$$pkg" install; \
+		printf 'postgresql:Depends=postgresql-%s\n' "$$v" > "debian/$$pkg.substvars"; \
+	done
+
+# The spatial module can have no DT_NEEDED entries on some architectures.
+execute_after_dh_shlibdeps:
+	set -e; for v in $(VERSIONS); do \
+		vars=debian/postgresql-$$v-pg-lake-spatial.substvars; \
+		grep -q '^shlibs:Depends=' "$$vars" || echo 'shlibs:Depends=' >> "$$vars"; \
+	done
+
+override_dh_installdocs: spatial-docs
+.PHONY: spatial-docs
+spatial-docs:
+	dh_installdocs $(foreach v,$(VERSIONS),-ppostgresql-$(v)-pg-lake-spatial) --all docs/spatial.md
+
+ifneq ($(filter pkg.pg-lake.spatial-only,$(DEB_BUILD_PROFILES)),)
+override_dh_auto_clean:
+	$(MAKE) -C pg_lake_spatial clean PG_CONFIG=/usr/lib/postgresql/$(firstword $(VERSIONS))/bin/pg_config
+else
 override_dh_auto_clean:
 	# Use one installed PGXS version to restore the shared source tree.  The
 	# per-major install loop below also cleans between ABI-specific builds.
@@ -116,7 +144,7 @@ override_dh_compress:
 override_dh_makeshlibs:
 	set -e; \
 	for v in $(VERSIONS); do \
-		dh_makeshlibs -p postgresql-$$v-pg-lake -n -Xlibavro -Xlibduckdb; \
+		dh_makeshlibs -p postgresql-$$v-pg-lake -p postgresql-$$v-pg-lake-spatial -n -Xlibavro -Xlibduckdb; \
 	done
 
 override_dh_shlibdeps:
@@ -124,11 +152,11 @@ override_dh_shlibdeps:
 	for v in $(VERSIONS); do \
 		pkg=postgresql-$$v-pg-lake; \
 		libdir=$(CURDIR)/debian/$$pkg/usr/lib/postgresql/$$v/lib; \
-		dh_shlibdeps -p $$pkg -l$$libdir:$$libdir/pg_lake -- -x$$pkg; \
+		dh_shlibdeps -p $$pkg -p $$pkg-spatial -l$$libdir:$$libdir/pg_lake -- -x$$pkg; \
 	done
 
 override_dh_installdocs:
-	dh_installdocs --all README.md SOURCE_MANIFEST docs/
+	dh_installdocs $(foreach v,$(VERSIONS),-ppostgresql-$(v)-pg-lake) --all README.md SOURCE_MANIFEST docs/
 	set -eu; \
 	for v in $(VERSIONS); do \
 		pkg=postgresql-$$v-pg-lake; \
@@ -170,6 +198,8 @@ override_dh_installdocs:
 			install -D -m 0644 "$$license" "$$docdir/vcpkg/$$component-copyright"; \
 		done; \
 	done
+
+endif
 
 %:
 	dh $@

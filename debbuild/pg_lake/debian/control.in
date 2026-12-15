@@ -5,52 +5,52 @@ Maintainer: Ruohang Feng <rh@vonng.com>
 Build-Depends: debhelper-compat (= 13),
                postgresql-all (>= 217~),
                build-essential,
-               autoconf,
-               automake,
-               bison,
-               ca-certificates,
-               ccache,
-               cmake,
-               curl,
-               diffutils,
-               file,
-               flex,
-               g++,
-               git,
-               libcurl4-openssl-dev,
-               libgdal-dev,
-               libgeos-dev,
-               libicu-dev,
-               libipc-run-perl,
-               libjansson-dev,
-               libjson-c-dev,
-               libkrb5-dev,
-               liblz4-dev,
-               liblzma-dev,
-               libnuma-dev,
-               libossp-uuid-dev,
-               libpam0g-dev,
-               libproj-dev,
-               libprotobuf-c-dev,
-               libreadline-dev,
-               libselinux1-dev,
-               libsnappy-dev,
-               libssl-dev,
-               libtool,
-               libxml2-dev,
-               libxslt1-dev,
-               libzstd-dev,
-               ninja-build,
+               autoconf <!pkg.pg-lake.spatial-only>,
+               automake <!pkg.pg-lake.spatial-only>,
+               bison <!pkg.pg-lake.spatial-only>,
+               ca-certificates <!pkg.pg-lake.spatial-only>,
+               ccache <!pkg.pg-lake.spatial-only>,
+               cmake <!pkg.pg-lake.spatial-only>,
+               curl <!pkg.pg-lake.spatial-only>,
+               diffutils <!pkg.pg-lake.spatial-only>,
+               file <!pkg.pg-lake.spatial-only>,
+               flex <!pkg.pg-lake.spatial-only>,
+               g++ <!pkg.pg-lake.spatial-only>,
+               git <!pkg.pg-lake.spatial-only>,
+               libcurl4-openssl-dev <!pkg.pg-lake.spatial-only>,
+               libgdal-dev <!pkg.pg-lake.spatial-only>,
+               libgeos-dev <!pkg.pg-lake.spatial-only>,
+               libicu-dev <!pkg.pg-lake.spatial-only>,
+               libipc-run-perl <!pkg.pg-lake.spatial-only>,
+               libjansson-dev <!pkg.pg-lake.spatial-only>,
+               libjson-c-dev <!pkg.pg-lake.spatial-only>,
+               libkrb5-dev <!pkg.pg-lake.spatial-only>,
+               liblz4-dev <!pkg.pg-lake.spatial-only>,
+               liblzma-dev <!pkg.pg-lake.spatial-only>,
+               libnuma-dev <!pkg.pg-lake.spatial-only>,
+               libossp-uuid-dev <!pkg.pg-lake.spatial-only>,
+               libpam0g-dev <!pkg.pg-lake.spatial-only>,
+               libproj-dev <!pkg.pg-lake.spatial-only>,
+               libprotobuf-c-dev <!pkg.pg-lake.spatial-only>,
+               libreadline-dev <!pkg.pg-lake.spatial-only>,
+               libselinux1-dev <!pkg.pg-lake.spatial-only>,
+               libsnappy-dev <!pkg.pg-lake.spatial-only>,
+               libssl-dev <!pkg.pg-lake.spatial-only>,
+               libtool <!pkg.pg-lake.spatial-only>,
+               libxml2-dev <!pkg.pg-lake.spatial-only>,
+               libxslt1-dev <!pkg.pg-lake.spatial-only>,
+               libzstd-dev <!pkg.pg-lake.spatial-only>,
+               ninja-build <!pkg.pg-lake.spatial-only>,
                patch,
                perl,
-               pkg-config,
-               protobuf-c-compiler,
-               python3-dev,
-               jq,
-               unzip,
-               uuid-dev,
-               zip,
-               zlib1g-dev
+               pkg-config <!pkg.pg-lake.spatial-only>,
+               protobuf-c-compiler <!pkg.pg-lake.spatial-only>,
+               python3-dev <!pkg.pg-lake.spatial-only>,
+               jq <!pkg.pg-lake.spatial-only>,
+               unzip <!pkg.pg-lake.spatial-only>,
+               uuid-dev <!pkg.pg-lake.spatial-only>,
+               zip <!pkg.pg-lake.spatial-only>,
+               zlib1g-dev <!pkg.pg-lake.spatial-only>
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/Snowflake-Labs/pg_lake
@@ -59,6 +59,7 @@ Vcs-Git: https://github.com/pgsty/deb.git
 
 Package: postgresql-PGVERSION-pg-lake
 Architecture: any
+Build-Profiles: <!pkg.pg-lake.spatial-only>
 Provides: postgresql-pg-lake
 Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
 Suggests: awscli
@@ -71,3 +72,13 @@ Description: PostgreSQL lakehouse extensions for PostgreSQL PGVERSION
  extensions, pgduck_server, and the private Avro and DuckDB runtime libraries.
  Before use, add pg_extension_base to shared_preload_libraries and run the
  versioned pgduck_server binary. Its first start may download DuckDB spatial.
+
+Package: postgresql-PGVERSION-pg-lake-spatial
+Architecture: any
+Depends: postgresql-PGVERSION-pg-lake (>= ${source:Upstream-Version}),
+         postgresql-PGVERSION-pg-lake (<< ${source:Upstream-Version}+),
+         postgresql-PGVERSION-postgis-3,
+         ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
+Description: Geospatial file access for pg_lake and PostgreSQL PGVERSION
+ Use PostGIS geometry types and push spatial queries down to pgduck_server.
+ The server must have its matching DuckDB spatial extension available.
