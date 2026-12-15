@@ -1,5 +1,5 @@
 export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
-TARBALL := pgq_node-3.5.tar.gz
+TARBALL := pgq_node-3.5.1.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 
