@@ -1,9 +1,22 @@
-# pg_duckdb 1.2.2
+# pg_duckdb 1.2.3
 
-当前配方为 PostgreSQL 15–19 构建 pg_duckdb 1.2.2，使用上游固定的 DuckDB 2.0.1。
-源码归档为 `pg_duckdb-1.2.2.tar.gz`，SHA-256 为
-`87ca6f9e2b2775731319f2ba95c7f4748b9a08cc2fd2c123020b445985d13abb`。
+当前配方为 PostgreSQL 15–19 构建 pg_duckdb 1.2.3，使用上游固定的 DuckDB 2.0.1。
+上游标签 `v1.2.3` 对应 `b4ef0b46f024fddbf537d744bff7ebc73a497047`。
+DuckDB 子模块固定为 `8d78114e90a53823803660bf821f6073ac87da8c`，
+httpfs 仍由 CMake 获取 `f71cfdb4bff85b9e15b1f3b842d9aa395aff0167`。
+源码归档为 `pg_duckdb-1.2.3.tar.gz`，SHA-256 为
+`e95c891d737716f0e631fbfc73f45b8232ea15fbbd95d8a54667904d3bd3a77f`。
 同一平台的五个 PG 主版本可以复用编译好的 DuckDB 共享库。PGXS 模块和 LLVM bitcode 按 PG 主版本构建。
+
+上游随包提供 `pg_duckdb--1.2.2--1.2.3.sql`。它将 `duckdb.json` 改名为
+`duckdb.any_json`，避免 PG19 断言版 pg_dump 遇到同名类型转换时失败。
+脚本还创建外部服务器 `duckdb`，并向 `PUBLIC` 授予该服务器的 `USAGE` 权限。
+
+2026-12-14 在 Debian 12、13 和 Ubuntu 22.04、24.04、26.04 的 amd64、arm64 上
+完成 PG15–19 构建，50 个主包和 50 个 dbgsym 均通过检查。逐组合验证了预加载、
+DuckDB 强制执行、CSV 外部表和 PostgreSQL JIT。Ubuntu 24.04 arm64 的 PG19
+从 1.2.2 升级后，发行版和开启断言的 pg_dump / pg_restore 均成功备份和恢复。
+保留 pg_mooncake 0.3.4，重启后等复制槽活跃，原有镜像可以继续读取并同步新写入。
 
 1.2.2 修复了普通数据库角色通过 httpfs 读取 HTTPS 文件时加载系统 CA 证书的问题。
 在 Ubuntu 24.04 amd64 的 PG18 上，实测普通角色通过签名的 httpfs 读取了启用证书校验的 HTTPS CSV。

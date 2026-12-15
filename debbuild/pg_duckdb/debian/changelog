@@ -1,3 +1,10 @@
+pg-duckdb (1.2.3-1PGSTY) unstable; urgency=medium
+
+  * Package upstream 1.2.3 with DuckDB 2.0.1.
+  * Install the upstream SQL update for foreign tables and duckdb.any_json.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 14 Dec 2026 14:00:00 +0800
+
 pg-duckdb (1.2.2-1PGSTY) unstable; urgency=medium
 
   * Package upstream 1.2.2 with DuckDB 2.0.1.
