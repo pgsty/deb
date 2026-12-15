@@ -1,0 +1,21 @@
+Source: pg-pinecone
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev, postgresql-server-dev-PGVERSIONS,
+ build-essential, cmake, patch, pkg-config, libicu-dev,
+ clang | clang-15 | clang-19 | clang-21
+# Rust and Cargo come from the builder's rustup toolchain. The outer Makefile
+# selects Rust 1.100.1 and verifies cargo-pgrx 0.20.1 before compiling.
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pinecone-io/pg_pinecone
+
+Package: postgresql-PGVERSION-pg-pinecone
+Architecture: any
+Provides: postgresql-pg-pinecone
+Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}, postgresql-PGVERSION-pgvector
+Description: Pinecone vector and full-text search for PostgreSQL PGVERSION
+ pg_pinecone provides a native vector index, pgvector integration and a
+ remote Pinecone engine. Create the vector extension first. The remote
+ worker requires pg_pinecone in shared_preload_libraries and a restart.

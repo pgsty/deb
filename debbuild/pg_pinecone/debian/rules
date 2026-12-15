@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+
+PG_VERSIONS := $(shell cat debian/pgversions)
+
+%:
+	dh $@ --buildsystem=none
+
+override_dh_auto_install:
+	set -eu; for v in $(PG_VERSIONS); do \
+		pkg=postgresql-$$v-pg-pinecone; \
+		lib=usr/lib/postgresql/$$v/lib; \
+		ext=usr/share/postgresql/$$v/extension; \
+		src=package-$$v; \
+		test -s "$$src/$$ext/pg_pinecone--0.15.0.sql"; \
+		for file in pg_pinecone/sql/pg_pinecone--*--*.sql; do \
+			cmp "$$file" "$$src/$$ext/$${file##*/}"; \
+		done; \
+		install -Dm755 "$$src/$$lib/pg_pinecone.so" "debian/$$pkg/$$lib/pg_pinecone.so"; \
+		install -d "debian/$$pkg/$$ext"; \
+		install -m644 "$$src/$$ext/pg_pinecone.control" "$$src/$$ext"/pg_pinecone--*.sql "debian/$$pkg/$$ext/"; \
+		printf 'postgresql:Depends=postgresql-%s\n' "$$v" >> "debian/$$pkg.substvars"; \
+	done
+
+override_dh_installdocs:
+	dh_installdocs --all README.md CHANGELOG.md
+
+# Keep Rust DWARF intact for dh_strip and automatic dbgsym generation.
+override_dh_dwz:

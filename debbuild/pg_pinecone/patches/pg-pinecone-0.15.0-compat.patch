@@ -1,0 +1,700 @@
+--- a/pg_pinecone/src/am.rs
++++ b/pg_pinecone/src/am.rs
+@@ -733,11 +733,7 @@
+     if offset == pg_sys::InvalidOffsetNumber || offset > pg_sys::MaxOffsetNumber {
+         return Err(format!("malformed remote id '{id}' — bad offset"));
+     }
+-    let mut tid = pg_sys::ItemPointerData {
+-        ip_blkid: pg_sys::BlockIdData { bi_hi: 0, bi_lo: 0 },
+-        ip_posid: 0,
+-    };
+-    pgrx::itemptr::item_pointer_set_all(&mut tid, block, offset);
++    let tid = crate::local::scan::tid_of((block, offset));
+     Ok(tid)
+ }
+
+@@ -824,7 +820,7 @@
+     unsafe {
+         let relam = (*(*index).rd_rel).relam;
+         let am_tup = pg_sys::SearchSysCache1(
+-            pg_sys::SysCacheIdentifier::AMOID as i32,
++            pg_sys::SysCacheIdentifier::AMOID as _,
+             relam.into_datum().expect("pg_sys::Oid is never SQL NULL"),
+         );
+         if am_tup.is_null() {
+@@ -834,8 +830,10 @@
+                  from inside that access method's own aminsert"
+             );
+         }
+-        let amhandler =
+-            (*pg_sys::heap_tuple_get_struct::<pg_sys::FormData_pg_am>(am_tup)).amhandler;
++        let amhandler = (*pg_sys::GETSTRUCT!(am_tup)
++            .get()
++            .cast::<pg_sys::FormData_pg_am>())
++        .amhandler;
+         pg_sys::ReleaseSysCache(am_tup);
+
+         PgProc::new(amhandler)
+@@ -1892,9 +1890,9 @@
+ unsafe fn tupdesc_attrs<'a>(tupdesc: pg_sys::TupleDesc) -> &'a [pg_sys::FormData_pg_attribute] {
+     unsafe {
+         let natts = (*tupdesc).natts as usize;
+-        #[cfg(not(feature = "pg18"))]
++        #[cfg(feature = "pg17")]
+         let attrs = (*tupdesc).attrs.as_slice(natts);
+-        #[cfg(feature = "pg18")]
++        #[cfg(any(feature = "pg18", feature = "pg19"))]
+         let attrs =
+             std::slice::from_raw_parts((*tupdesc).compact_attrs.as_ptr().add(natts).cast(), natts);
+         attrs
+@@ -2317,7 +2315,7 @@
+             *total = pg_sys::disable_cost;
+             // PG18 no longer adds `disable_cost` for `enable_* = off`: it counts disabled nodes
+             // ahead of cost, so only this keeps the path behind a disabled seqscan.
+-            #[cfg(feature = "pg18")]
++            #[cfg(any(feature = "pg18", feature = "pg19"))]
+             {
+                 (*path).path.disabled_nodes += 1;
+             }
+@@ -2421,21 +2419,21 @@
+ unsafe fn planned_key_value(path: *mut pg_sys::IndexPath) -> Option<i64> {
+     use crate::local::metapage::FilterKind;
+     use pg_sys::NodeTag::{T_Const, T_OpExpr, T_RelabelType};
+-    use pgrx::{PgList, is_a};
++    use pgrx::{PgList, pg_sys::PgNode};
+     unsafe {
+         let mut value = None;
+         for clause in PgList::<pg_sys::IndexClause>::from_pg((*path).indexclauses).iter_ptr() {
+             for rinfo in PgList::<pg_sys::RestrictInfo>::from_pg((*clause).indexquals).iter_ptr() {
+                 let expr = (*rinfo).clause.cast::<pg_sys::Node>();
+-                if !is_a(expr, T_OpExpr) {
++                if !pg_sys::Node::is_a_ptr(expr, T_OpExpr) {
+                     return None;
+                 }
+                 let args = PgList::<pg_sys::Node>::from_pg((*expr.cast::<pg_sys::OpExpr>()).args);
+                 let konst = args.iter_ptr().find_map(|mut arg| {
+-                    while is_a(arg, T_RelabelType) {
++                    while pg_sys::Node::is_a_ptr(arg, T_RelabelType) {
+                         arg = (*arg.cast::<pg_sys::RelabelType>()).arg.cast();
+                     }
+-                    is_a(arg, T_Const).then(|| arg.cast::<pg_sys::Const>())
++                    pg_sys::Node::is_a_ptr(arg, T_Const).then(|| arg.cast::<pg_sys::Const>())
+                 })?;
+                 if (*konst).constisnull {
+                     return None;
+--- a/pg_pinecone/src/backend.rs
++++ b/pg_pinecone/src/backend.rs
+@@ -450,7 +450,7 @@
+         let chunk = remaining.min(SLEEP_CHUNK);
+         std::thread::sleep(chunk);
+         remaining -= chunk;
+-        pgrx::check_for_interrupts!();
++        pgrx::check_for_interrupts();
+     }
+ }
+
+--- a/pg_pinecone/src/docs_local.rs
++++ b/pg_pinecone/src/docs_local.rs
+@@ -334,7 +334,7 @@
+ fn headline_config(tbl: &PgRelation, column: &str) -> &'static str {
+     let relid = tbl.oid();
+     // Reading the declaration is a reader's right: SELECT on the table, nothing on the registry.
+-    docs_outbox::require_select(relid, tbl.name());
++    docs_outbox::require_select(relid, &tbl.name());
+     if let Some(row) = docs_registry::as_owner(|| docs_registry::lookup(relid)) {
+         let columns = declared(&row)
+             .unwrap_or_else(|message| headline_error(Code::ERRCODE_DATA_CORRUPTED, message));
+--- a/pg_pinecone/src/docs_registry.rs
++++ b/pg_pinecone/src/docs_registry.rs
+@@ -64,14 +64,17 @@
+         let schema = pg_sys::get_namespace_oid(c"pinecone".as_ptr(), false);
+         let relid = pg_sys::get_relname_relid(c"doc_tables".as_ptr(), schema);
+         let tuple = pg_sys::SearchSysCache1(
+-            pg_sys::SysCacheIdentifier::RELOID as i32,
++            pg_sys::SysCacheIdentifier::RELOID as _,
+             relid.into_datum().expect("pg_sys::Oid is never SQL NULL"),
+         );
+         if tuple.is_null() {
+             // internal
+             error!("pg_pinecone: the document registry pinecone.doc_tables is missing");
+         }
+-        let owner = (*pg_sys::heap_tuple_get_struct::<pg_sys::FormData_pg_class>(tuple)).relowner;
++        let owner = (*pg_sys::GETSTRUCT!(tuple)
++            .get()
++            .cast::<pg_sys::FormData_pg_class>())
++        .relowner;
+         pg_sys::ReleaseSysCache(tuple);
+         owner
+     }
+--- a/pg_pinecone/src/docs_search.rs
++++ b/pg_pinecone/src/docs_search.rs
+@@ -870,7 +870,7 @@
+     };
+     // The caller's right comes first: it decides whether the registry is read for them at all,
+     // so an untracked table and a tracked one look the same to a role without SELECT.
+-    docs_outbox::require_select(relid, tbl.name());
++    docs_outbox::require_select(relid, &tbl.name());
+     let row = docs_registry::as_owner(|| docs_registry::lookup(relid));
+     if engine == Engine::Local {
+         return search_local(&tbl, row.as_ref(), &args, k, partition.as_ref());
+--- a/pg_pinecone/src/docs_track.rs
++++ b/pg_pinecone/src/docs_track.rs
+@@ -803,7 +803,7 @@
+     }
+     docs_registry::as_owner(|| {
+         docs_registry::delete(relid);
+-        docs_sync::drop_triggers(tbl.namespace(), tbl.name());
++        docs_sync::drop_triggers(&tbl.namespace(), &tbl.name());
+         docs_outbox::clear_relid(relid);
+     });
+     partition_registry::forget_partitions(relid, Lane::Docs);
+--- a/pg_pinecone/src/lib.rs
++++ b/pg_pinecone/src/lib.rs
+@@ -988,7 +988,7 @@
+         docs_outbox::flush(
+             tbl.oid(),
+             &catalog::display_name(&tbl),
+-            tbl.name(),
++            &tbl.name(),
+             timeout_ms,
+         )
+     }
+@@ -1031,7 +1031,7 @@
+             name!(failed_at, TimestampWithTimeZone),
+         ),
+     > {
+-        let rows = docs_outbox::failed_docs(tbl.oid(), &catalog::display_name(&tbl), tbl.name());
++        let rows = docs_outbox::failed_docs(tbl.oid(), &catalog::display_name(&tbl), &tbl.name());
+         TableIterator::new(rows.into_iter().map(|d| (d.id, d.error, d.failed_at)))
+     }
+
+@@ -3320,7 +3320,7 @@
+     }
+
+     #[pg_test]
+-    fn topk_filter_backslash_value_is_safe_when_scs_is_off() {
++    fn topk_filter_backslash_value_is_safe() {
+         create_extension_vector();
+         setup_filter_fixture("topk_bs_scs_off");
+
+@@ -3335,8 +3335,14 @@
+         )
+         .expect("insert adversarial row");
+
++        // PostgreSQL 19 rejects non-standard strings. Keep the same filter
++        // and result checks on all majors, using off wherever supported.
++        #[cfg(not(feature = "pg19"))]
+         Spi::run("SET standard_conforming_strings = off")
+             .expect("SET standard_conforming_strings = off");
++        #[cfg(feature = "pg19")]
++        Spi::run("SET standard_conforming_strings = on")
++            .expect("SET standard_conforming_strings = on");
+
+         let filter = r#"{"category": {"$eq": "adversarial\\"}}"#;
+         let got = topk_call("topk_bs_scs_off", vec![0.3, -0.2, 4.0], 25, Some(filter));
+@@ -19777,6 +19783,8 @@
+                 index: idx.as_ptr(),
+                 heaprel: heap.as_ptr(),
+                 analyze_only: false,
++                #[cfg(feature = "pg19")]
++                is_autovacuum: false,
+                 report_progress: false,
+                 estimated_count: false,
+                 message_level: pg_sys::DEBUG2 as i32,
+@@ -27496,11 +27504,7 @@
+             .split_once(':')
+             .map(|(b, o)| (b.parse::<u32>().unwrap(), o.parse::<u16>().unwrap()))
+             .expect("block:offset");
+-        let mut tid = pg_sys::ItemPointerData {
+-            ip_blkid: pg_sys::BlockIdData { bi_hi: 0, bi_lo: 0 },
+-            ip_posid: 0,
+-        };
+-        pgrx::itemptr::item_pointer_set_all(&mut tid, block, offset);
++        let tid = crate::local::scan::tid_of((block, offset));
+         let index_oid =
+             Spi::get_one::<pg_sys::Oid>(&format!("SELECT '{table}_idx'::regclass::oid"))
+                 .expect("index oid query")
+@@ -48796,7 +48800,7 @@
+                     pg_sys::ReadBufferMode::RBM_NORMAL,
+                     std::ptr::null_mut(),
+                 );
+-                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+                 let contents = pg_sys::PageGetContents(pg_sys::BufferGetPage(buffer)) as *const u8;
+                 let buf = std::slice::from_raw_parts(
+                     contents,
+@@ -52373,7 +52377,7 @@
+             "full_page_writes = off",
+         ];
+         // PG17 does not know `io_method` and would not start.
+-        #[cfg(feature = "pg18")]
++        #[cfg(any(feature = "pg18", feature = "pg19"))]
+         opts.push("io_method = 'sync'");
+         // `scripts/smoke.sh` runs `live_worker_drain` as its own isolated
+         // `cargo pgrx test` invocation (a fresh cluster, one test), so it's
+--- a/pg_pinecone/src/local/build.rs
++++ b/pg_pinecone/src/local/build.rs
+@@ -878,7 +878,7 @@
+             ));
+             self.pass.feed(rows);
+         });
+-        pg_sys::check_for_interrupts!();
++        pgrx::check_for_interrupts();
+     }
+ }
+
+@@ -989,7 +989,7 @@
+                 std::ptr::null_mut(),
+             );
+             state.end_block(keep);
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+         }
+     }
+     state
+@@ -1273,7 +1273,7 @@
+         workers: parallelism,
+     };
+     let interrupt = || {
+-        pg_sys::check_for_interrupts!();
++        pgrx::check_for_interrupts();
+     };
+     let outcome = run(&built, &settings, &interrupt)?;
+     let seconds = started.elapsed().as_secs_f64();
+@@ -1542,7 +1542,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(
+@@ -1596,7 +1596,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+--- a/pg_pinecone/src/local/insert.rs
++++ b/pg_pinecone/src/local/insert.rs
+@@ -279,7 +279,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let new_count = metapage::bump_inserted_on_page(page);
+@@ -335,7 +335,7 @@
+             // `scan::scan_list`'s identical guard — a corrupt/cyclic chain
+             // must ERROR here, not hold this record's exclusive page locks
+             // in an uninterruptible spin.
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             hops += 1;
+             if hops > max_hops {
+                 crate::backend::corrupt!(
+@@ -351,7 +351,7 @@
+                 pg_sys::ReadBufferMode::RBM_NORMAL,
+                 std::ptr::null_mut(),
+             );
+-            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+             let page = pg_sys::BufferGetPage(buffer);
+             let contents = pg_sys::PageGetContents(page) as *const u8;
+             let buf = std::slice::from_raw_parts(contents, metapage::usable_page_bytes());
+--- a/pg_pinecone/src/local/metapage.rs
++++ b/pg_pinecone/src/local/metapage.rs
+@@ -787,7 +787,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+         let page = pg_sys::BufferGetPage(buffer);
+         let contents = pg_sys::PageGetContents(page);
+         // `read_unaligned` throughout (matching `write`'s `write_unaligned`)
+@@ -1206,7 +1206,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+         let contents = pg_sys::PageGetContents(pg_sys::BufferGetPage(buffer));
+         let tag = std::ptr::read_unaligned(contents as *const u32);
+         let peeked = stored_of(contents as *const u8, tag).map(|stored| {
+@@ -1360,7 +1360,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(
+@@ -1417,7 +1417,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+
+         let state = pg_sys::GenericXLogStart(index);
+         // Flag `0` (delta mode), matching `bump_inserted_on_page`: only the
+@@ -1597,7 +1597,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+@@ -1622,7 +1622,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+@@ -1693,7 +1693,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+         let contents = pg_sys::PageGetContents(pg_sys::BufferGetPage(buffer));
+         let version = std::ptr::read_unaligned(contents as *const u32);
+         let count = match version {
+--- a/pg_pinecone/src/local/scan.rs
++++ b/pg_pinecone/src/local/scan.rs
+@@ -841,7 +841,7 @@
+             state.cont = None;
+             return None;
+         }
+-        pg_sys::check_for_interrupts!();
++        pgrx::check_for_interrupts();
+         let step = cont.nprobe.max(1);
+         let (index, heap, snapshot) = (
+             (*scan).indexRelation,
+@@ -1000,6 +1000,9 @@
+         if matches!(filter, FilterState::MatchNothing) {
+             return Vec::new();
+         }
++        #[cfg(feature = "pg19")]
++        let sscan = pg_sys::table_beginscan(heap, snapshot, 0, std::ptr::null_mut(), 0);
++        #[cfg(not(feature = "pg19"))]
+         let sscan = pg_sys::table_beginscan(heap, snapshot, 0, std::ptr::null_mut());
+         let slot = pg_sys::table_slot_create(heap, std::ptr::null_mut());
+
+@@ -1173,7 +1176,7 @@
+         let mut hops = 0u64;
+         let mut block = meta.centroid_dir_start;
+         while block != INVALID_BLOCK {
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             hops += 1;
+             if hops > max_hops {
+                 crate::backend::corrupt!(
+@@ -1189,7 +1192,7 @@
+                 pg_sys::ReadBufferMode::RBM_NORMAL,
+                 std::ptr::null_mut(),
+             );
+-            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+             let page = pg_sys::BufferGetPage(buffer);
+             let contents = pg_sys::PageGetContents(page) as *const u8;
+             let buf = std::slice::from_raw_parts(contents, metapage::usable_page_bytes());
+@@ -1409,7 +1412,7 @@
+             // possibly slow against a huge index) walk cancellable, and the
+             // hop count itself is the hard backstop for an actually-cyclic
+             // chain.
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             hops += 1;
+             if hops > max_hops {
+                 crate::backend::corrupt!(
+@@ -1425,7 +1428,7 @@
+                 pg_sys::ReadBufferMode::RBM_NORMAL,
+                 std::ptr::null_mut(),
+             );
+-            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+             let page = pg_sys::BufferGetPage(buffer);
+             let contents = pg_sys::PageGetContents(page) as *const u8;
+             let bytes = std::slice::from_raw_parts(contents, metapage::usable_page_bytes());
+@@ -1449,13 +1452,14 @@
+ }
+
+ /// A stored `(block, offset)` as the executor's TID.
+-fn tid_of((block, offset): (u32, u16)) -> pg_sys::ItemPointerData {
+-    let mut tid = pg_sys::ItemPointerData {
+-        ip_blkid: pg_sys::BlockIdData { bi_hi: 0, bi_lo: 0 },
+-        ip_posid: 0,
+-    };
+-    pgrx::itemptr::item_pointer_set_all(&mut tid, block, offset);
+-    tid
++pub(crate) fn tid_of((block, offset): (u32, u16)) -> pg_sys::ItemPointerData {
++    pg_sys::ItemPointerData {
++        ip_blkid: pg_sys::BlockIdData {
++            bi_hi: (block >> 16) as u16,
++            bi_lo: block as u16,
++        },
++        ip_posid: offset,
++    }
+ }
+
+ /// Fetches the indexed vector column of the heap tuple at `tid` (its
+@@ -1535,6 +1539,9 @@
+     tids: impl Iterator<Item = pg_sys::ItemPointerData>,
+ ) -> Vec<(pg_sys::ItemPointerData, f32)> {
+     unsafe {
++        #[cfg(feature = "pg19")]
++        let fetch = pg_sys::table_index_fetch_begin(heap, 0);
++        #[cfg(not(feature = "pg19"))]
+         let fetch = pg_sys::table_index_fetch_begin(heap);
+         let slot = pg_sys::table_slot_create(heap, std::ptr::null_mut());
+         // One scratch for the whole rescore (see `fetch_vector_into`).
+@@ -1543,7 +1550,7 @@
+         for tid in tids {
+             // A batch is up to a pool of heap fetches, and an iterative scan
+             // runs several per `amgettuple`: stay cancellable.
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             if fetch_vector_into(fetch, slot, snapshot, tid, meta.heap_attnum, &mut scratch) {
+                 let dist = exact_distance(meta.metric, query, &scratch);
+                 rescored.push((tid, dist));
+@@ -1574,6 +1581,9 @@
+     prune: bool,
+ ) -> (blockscan::Outcome, Vec<(pg_sys::ItemPointerData, f32)>) {
+     unsafe {
++        #[cfg(feature = "pg19")]
++        let fetch = pg_sys::table_index_fetch_begin(heap, 0);
++        #[cfg(not(feature = "pg19"))]
+         let fetch = pg_sys::table_index_fetch_begin(heap);
+         let slot = pg_sys::table_slot_create(heap, std::ptr::null_mut());
+         // One scratch for the whole rescore (see `fetch_vector_into`).
+@@ -1581,7 +1591,7 @@
+         let outcome = blockscan::rescore_progressive(cands, plan, prune, &mut |c| {
+             // A batch is up to a pool of heap fetches, and an iterative scan runs several per
+             // `amgettuple`: stay cancellable.
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             fetch_vector_into(
+                 fetch,
+                 slot,
+@@ -1999,7 +2009,7 @@
+             let mut hops = 0u64;
+             while block != INVALID_BLOCK {
+                 // See `scan_list`'s identical guard for the rationale.
+-                pg_sys::check_for_interrupts!();
++                pgrx::check_for_interrupts();
+                 hops += 1;
+                 if hops > max_hops {
+                     crate::backend::corrupt!(
+@@ -2015,7 +2025,7 @@
+                     pg_sys::ReadBufferMode::RBM_NORMAL,
+                     std::ptr::null_mut(),
+                 );
+-                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+                 let page = pg_sys::BufferGetPage(buffer);
+                 let contents = pg_sys::PageGetContents(page) as *const u8;
+                 let buf = std::slice::from_raw_parts(contents, metapage::usable_page_bytes());
+@@ -2068,7 +2078,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+--- a/pg_pinecone/src/local/stats.rs
++++ b/pg_pinecone/src/local/stats.rs
+@@ -223,7 +223,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+         let page = pg_sys::BufferGetPage(buffer);
+         let contents = pg_sys::PageGetContents(page) as *const u8;
+         let buf = std::slice::from_raw_parts(contents, metapage::usable_page_bytes());
+@@ -259,7 +259,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+--- a/pg_pinecone/src/local/vacuum.rs
++++ b/pg_pinecone/src/local/vacuum.rs
+@@ -126,7 +126,7 @@
+             while block != INVALID_BLOCK {
+                 // Same rationale as
+                 // `scan::scan_list`'s identical guard.
+-                pg_sys::check_for_interrupts!();
++                pgrx::check_for_interrupts();
+                 // Between pages, with no buffer held: honour vacuum_cost_delay like core's index AMs.
+                 vacuum_delay();
+                 hops += 1;
+@@ -156,9 +156,9 @@
+ /// and dirtied so far reaches `vacuum_cost_limit` (a no-op outside VACUUM).
+ fn vacuum_delay() {
+     unsafe {
+-        #[cfg(not(feature = "pg18"))]
++        #[cfg(feature = "pg17")]
+         pg_sys::vacuum_delay_point();
+-        #[cfg(feature = "pg18")]
++        #[cfg(any(feature = "pg18", feature = "pg19"))]
+         pg_sys::vacuum_delay_point(false);
+     }
+ }
+@@ -182,7 +182,7 @@
+             // Same rationale as
+             // `scan::scan_list`'s identical guard — this walks the SAME
+             // centroid-directory page chain `scan::cached_directory` does.
+-            pg_sys::check_for_interrupts!();
++            pgrx::check_for_interrupts();
+             hops += 1;
+             if hops > max_hops {
+                 crate::backend::corrupt!(
+@@ -198,7 +198,7 @@
+                 pg_sys::ReadBufferMode::RBM_NORMAL,
+                 std::ptr::null_mut(),
+             );
+-            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++            pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+             let page = pg_sys::BufferGetPage(buffer);
+             let contents = pg_sys::PageGetContents(page) as *const u8;
+             let buf = std::slice::from_raw_parts(contents, usable_page_bytes());
+@@ -274,7 +274,7 @@
+         // record appended behind the sweep's position is by definition a
+         // freshly-inserted, live tuple — missed by THIS sweep, collected by
+         // the next, exactly like any AM whose inserts race a VACUUM.
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let page = pg_sys::BufferGetPage(buffer);
+         let contents = pg_sys::PageGetContents(page) as *const u8;
+         let buf = std::slice::from_raw_parts(contents, usable_page_bytes());
+@@ -296,11 +296,7 @@
+         let mut dropped = 0usize;
+         for i in 0..n_in_page {
+             let (tid_block, tid_offset) = list_page.tid(i);
+-            let mut tid = pg_sys::ItemPointerData {
+-                ip_blkid: pg_sys::BlockIdData { bi_hi: 0, bi_lo: 0 },
+-                ip_posid: 0,
+-            };
+-            pgrx::itemptr::item_pointer_set_all(&mut tid, tid_block, tid_offset);
++            let tid = crate::local::scan::tid_of((tid_block, tid_offset));
+
+             if is_dead(tid) {
+                 dropped += 1;
+@@ -389,7 +385,7 @@
+                 // bounded by the relation's own block count, not the much
+                 // looser `u64::from(INVALID_BLOCK)` this used to use, and
+                 // cancellable via `check_for_interrupts!` besides.
+-                pg_sys::check_for_interrupts!();
++                pgrx::check_for_interrupts();
+                 hops += 1;
+                 if hops > max_hops {
+                     crate::backend::corrupt!(
+@@ -405,7 +401,7 @@
+                     pg_sys::ReadBufferMode::RBM_NORMAL,
+                     std::ptr::null_mut(),
+                 );
+-                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+                 let page = pg_sys::BufferGetPage(buffer);
+                 let contents = pg_sys::PageGetContents(page) as *const u8;
+                 let buf = std::slice::from_raw_parts(contents, usable_page_bytes());
+@@ -470,7 +466,7 @@
+             pg_sys::ReadBufferMode::RBM_NORMAL,
+             std::ptr::null_mut(),
+         );
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+         let state = pg_sys::GenericXLogStart(index);
+         let page = pg_sys::GenericXLogRegisterBuffer(state, buffer, 0);
+         let contents = pg_sys::PageGetContents(page).cast::<u8>();
+@@ -508,7 +504,7 @@
+                     pg_sys::ReadBufferMode::RBM_NORMAL,
+                     std::ptr::null_mut(),
+                 );
+-                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as i32);
++                pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_EXCLUSIVE as _);
+                 let page = pg_sys::BufferGetPage(buffer);
+                 let contents = pg_sys::PageGetContents(page) as *const u8;
+                 let buf = std::slice::from_raw_parts(contents, usable_page_bytes());
+--- a/pg_pinecone/src/outbox.rs
++++ b/pg_pinecone/src/outbox.rs
+@@ -1468,7 +1468,7 @@
+     loop {
+         match dispatch_backfill(relid, job_id, payload.take(), client, gate, scoped) {
+             DispatchOutcome::InProgress if !clock.spent() => {
+-                pgrx::check_for_interrupts!();
++                pgrx::check_for_interrupts();
+                 payload = job_payload(job_id);
+             }
+             outcome => return outcome,
+--- a/pg_pinecone/src/partition_registry.rs
++++ b/pg_pinecone/src/partition_registry.rs
+@@ -331,7 +331,7 @@
+ ) -> Result<usize, ClientError> {
+     let partitions = partitions_of(relid, lane);
+     for (_, namespace) in &partitions {
+-        pgrx::check_for_interrupts!();
++        pgrx::check_for_interrupts();
+         match lane {
+             Lane::Vector => client.delete_namespace(index, namespace),
+             Lane::Docs => client.delete_docs(&DeleteDocsRequest {
+--- a/pg_pinecone/src/promote.rs
++++ b/pg_pinecone/src/promote.rs
+@@ -100,7 +100,7 @@
+     let index_name = index_name
+         .map(str::to_string)
+         .or_else(|| row.index_name.clone())
+-        .unwrap_or_else(|| default_index_name(tbl.namespace(), tbl.name()));
++        .unwrap_or_else(|| default_index_name(&tbl.namespace(), &tbl.name()));
+     let namespace = namespace
+         .map(str::to_string)
+         .or_else(|| row.namespace.clone())
+@@ -1617,7 +1617,7 @@
+     // closure-scoped-cleanup shape used throughout this module.
+     unsafe {
+         let buffer = pg_sys::ReadBuffer(heap, block);
+-        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as i32);
++        pg_sys::LockBuffer(buffer, pg_sys::BUFFER_LOCK_SHARE as _);
+         let result = scan_locked_page(
+             buffer,
+             relid,
+@@ -1662,8 +1662,7 @@
+                 offnum += 1;
+                 continue; // unused, dead, or a redirect — no tuple data to read.
+             }
+-            let mut tid = pg_sys::ItemPointerData::default();
+-            pgrx::itemptr::item_pointer_set_all(&mut tid, block, offnum);
++            let tid = crate::local::scan::tid_of((block, offnum));
+             let mut tuple = pg_sys::HeapTupleData {
+                 t_len: (*lp).lp_len(),
+                 t_self: tid,
+@@ -1712,8 +1711,7 @@
+                 offnum += 1;
+                 continue;
+             }
+-            let mut root_tid = pg_sys::ItemPointerData::default();
+-            pgrx::itemptr::item_pointer_set_all(&mut root_tid, block, root_offnum);
++            let root_tid = crate::local::scan::tid_of((block, root_offnum));
+             out.push(Vector {
+                 id: crate::am::tid_to_id(root_tid),
+                 values: crate::am::parse_vector(datum),

@@ -1,0 +1,6 @@
+pg-pinecone (0.15.0-1PGSTY) unstable; urgency=medium
+
+  * Package pg_pinecone 0.15.0 for PostgreSQL 17 through 19.
+  * Share the pgrx 0.20.1 and PostgreSQL 19 compatibility patches with RPM.
+
+ -- Ruohang Feng <rh@vonng.com>  Wed, 16 Dec 2026 06:43:00 +0800
