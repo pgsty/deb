@@ -1,0 +1,5 @@
+aiven-extras (1.1.22-1PGSTY) unstable; urgency=medium
+
+  * Package aiven_extras for PostgreSQL 15 through 18.
+
+ -- Ruohang Feng <rh@vonng.com>  Sat, 12 Dec 2026 12:00:00 +0800
