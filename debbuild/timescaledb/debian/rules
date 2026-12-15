@@ -33,6 +33,7 @@ override_dh_gencontrol:
 			18) minimum=18.7 ;; \
 			17) minimum=17.12 ;; \
 			16) minimum=16.16 ;; \
+			15) minimum=15.20 ;; \
 			*) echo "unsupported PostgreSQL major: $$pg" >&2; exit 1 ;; \
 		esac; \
 		built=$$(/usr/lib/postgresql/$$pg/bin/pg_config --version); \
