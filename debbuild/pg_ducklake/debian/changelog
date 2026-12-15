@@ -1,3 +1,10 @@
+pg-ducklake (1.1.0-1PGSTY) unstable; urgency=medium
+
+  * Update to 1.1.0 with DuckDB 2.0.1 and PostgreSQL 19 support.
+  * Use CRoaring 4.7.2 and isolate the scanner with private libpq 18.7.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 15 Dec 2026 16:00:00 +0800
+
 pg-ducklake (1.0.3-2PGSTY) unstable; urgency=medium
 
   * Repair and document the packaged-source build patch; verify source checksums.

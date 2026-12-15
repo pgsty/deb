@@ -1,12 +1,12 @@
 all: build move
 
-VERSION := 1.0.3
+VERSION := 1.1.0
 TARBALL := pg_ducklake-$(VERSION).tar.gz
-ROARING_VERSION := 4.7.1
-# Upstream v1.0.3 CI pins vcpkg 84bab45d, whose roaring port is 4.5.0.
-# Keep Pigsty's already-validated 4.7.1; CRoaring 5 is a separate major upgrade.
+ROARING_VERSION := 4.7.2
+# Use CRoaring 4.7.2 from the upstream vcpkg baseline 9e593bb1.
 ROARING_TARBALL := CRoaring-$(ROARING_VERSION)-amalgamation.tar.gz
 PATCH := patches/pg_ducklake-$(VERSION)-packaged-build.patch
+GCC_COMPAT_PATCH := patches/pg_ducklake-$(VERSION)-gcc11.patch
 
 SOURCE_TARBALL ?= $(firstword $(wildcard \
 	$(HOME)/ext/src/$(TARBALL) \
@@ -21,7 +21,7 @@ ROARING_SOURCE_TARBALL ?= $(firstword $(wildcard \
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
 SOURCE_CANDIDATE_DIR ?= $(HOME)/pgsty/artifacts/pg_ducklake-source/candidate
 BUILD_DIR := build
-PG_VERSIONS := 18 17 16 15
+PG_VERSIONS := 19 18 17 16 15
 TAR_BIN := $(shell command -v gtar 2>/dev/null || command -v tar)
 
 build:
@@ -38,13 +38,15 @@ check-src:
 	@test -n "$(ROARING_SOURCE_TARBALL)" -a -f "$(ROARING_SOURCE_TARBALL)" || (echo "missing $(ROARING_TARBALL); copy only this tarball into ../SOURCES"; exit 1)
 
 check-sha: check-src
-	@echo "bfa39e08ea772ba5aa44ceea81a081578a03238c659ca3ba2ebfa6b466f1d635  $(SOURCE_TARBALL)" | sha256sum -c -
-	@echo "6338062be71b5ce50cbfcbab429d4ea45b8803dae79d012fbd3e472494c6d9fd  $(ROARING_SOURCE_TARBALL)" | sha256sum -c -
+	@echo "7ccc652e50554fb75b36beacc5c150850b36b5e89b594750f4be5f6e756960e1  $(SOURCE_TARBALL)" | sha256sum -c -
+	@echo "8ec789b599d367c6a31108b68821a759a3d2227ec3797f0200b4690e745db915  $(ROARING_SOURCE_TARBALL)" | sha256sum -c -
 
-build18 build17 build16 build15: check-sha
+build19 build18 build17 build16 build15: check-sha
 	rm -rf $(BUILD_DIR); mkdir -p $(BUILD_DIR)
 	$(TAR_BIN) --no-same-owner -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
 	patch -d $(BUILD_DIR) -p1 --fuzz=0 < $(PATCH)
+	# GCC 11 and 12 need an explicit move when converting a returned DuckDB unique_ptr.
+	case "$$($(CXX) -dumpversion)" in 11|12) patch -d $(BUILD_DIR) -p1 --fuzz=0 < $(GCC_COMPAT_PATCH) ;; esac
 	$(TAR_BIN) --no-same-owner -C $(BUILD_DIR) -xzf "$(ROARING_SOURCE_TARBALL)"
 	rm -rf $(BUILD_DIR)/debian; cp -r debian $(BUILD_DIR)/debian
 	OS_CODENAME=$$( (lsb_release -sc 2>/dev/null) || (. /etc/os-release 2>/dev/null; echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) ); \
@@ -60,4 +62,4 @@ move:
 clean:
 	rm -rf $(BUILD_DIR) *.buildinfo *.changes *.ddeb *.deb
 
-.PHONY: all build source refresh-source check-src check-sha build18 build17 build16 build15 move clean
+.PHONY: all build source refresh-source check-src check-sha build19 build18 build17 build16 build15 move clean
