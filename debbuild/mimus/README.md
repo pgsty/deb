@@ -1,11 +1,13 @@
 # Mimus 19 Debian 包
 
+[共享源码、构建顺序和实包测试](../kernels/README.md)
+
 在 PGSTY 的 Debian/Ubuntu builder 进入 `debbuild/`。`mimus/debian/` 是内核配方，一次生成 `mimus-19`、`mimus-19-dev` 和上游 `mimus-19-contrib`。每种外部扩展使用 `mimus/components/<组件>.control` 和共享的 `components/rules`，生成独立 Debian 源码树并调用 `dpkg-buildpackage`。
 
 ```sh
 export PKG_OUTPUT_DIR="$HOME/ext/pkg"
-make mimus-19
-apt-get install "$PKG_OUTPUT_DIR"/mimus-19_*.deb "$PKG_OUTPUT_DIR"/mimus-19-dev_*.deb
+make mimus-19-core
+make mimus-19-install-sdk
 make mimus-19-vector
 ```
 
@@ -28,8 +30,38 @@ Mimus PostGIS 跟随同发行版的 PGDG PostGIS 构建。Debian 12/13 和 Ubunt
 
 主包安装到 `/usr/mimus-19`。由部署方准备非 root 运行账户和 PGDATA。扩展保留上游版本，包管理器精确匹配它们构建时使用的内核包版本。安装后由实例管理员按需配置预加载并创建 SQL 扩展。MySQL、TDS 和 DocumentDB 各用独立实例。
 
-来源清单记录 r4 原件或共享源码镜像文件及 SHA-256。Spock 使用与 r4 同树的 `spock-5.0.15.tar.gz`。anon 和 vchord 使用共享镜像的 3.4.0 和 1.5.0 源码，19.0.1-2 批次使用 Rust 1.100.1。anon 还需 cargo-pgrx 0.20.1。两个 Rust 配方沿用 Cargo.lock，可预填 Cargo 缓存后离线构建。
+## 19.0.2 正式版取源和包修订
+
+主源码为社区 PostgreSQL 19.0。直接应用 [Mimus v19.0.2 发布的压缩补丁](https://github.com/pgsty/mimus/releases/download/v19.0.2/mimus-19.0.2.patch.gz)，重放后必须匹配签名标签的源码树。上游 [BUILD_DIGESTS.json](https://github.com/pgsty/mimus/releases/download/v19.0.2/BUILD_DIGESTS.json) 记录内核提交 `2b12cab18309`、PostgreSQL 基线、测试用扩展和校验值。内核的完整导出归档只用于核对。
+
+Ubuntu 26.04 默认使用 GCC 15 和 C23，PostgreSQL 会把 `pg_noreturn` 展开为 `[[noreturn]]`。通过源码树校验后，[内核构建规则](debian/rules) 仅在 `resolute` 上调整 `mimus_exec_tde` 的声明，把该属性放在 `extern` 之前。上游补丁和重放锁保持不变。
+
+正式配方统一使用 `10PGSTY`。内核合入 Babelfish 索引和选择性 pg_dump 修复。Babelfish 汇总补丁增加登录映射修复。pg_tde 和 Spock 沿用已核验的 r7 差异。所有扩展保持各自版本，并依赖当批内核和 SDK。
+
+| 构建单元 | 共享源码 | Mimus 增量 | 编译前校验的 Git 树 |
+| --- | --- | --- | --- |
+| 内核、SDK、contrib | `postgresql-19.0.tar.gz` | `mimus-19.0.2.patch.gz` | `3d6f51aa6baf` |
+| pg_tde | `percona-pg_tde19-2.3.0.tar.gz` | `mimus-19.0.1-r7-pg_tde.patch.gz` | `80c6eaeec31f` |
+| Spock | `spock-5.0.15.tar.gz` | `mimus-19.0.1-r7-spock.patch.gz` | `91a1e1a44400` |
+| Babelfish | `babelfish-extensions-a6e79da1.tar.gz` | `mimus-19.0.2-babelfish.patch.gz` | `a8c5d28bf379` |
+
+[组件来源锁](mimus-19.sources.lock) 每组第一项是原包，后续 `.patch.gz` 按顺序重放。[重放锁](../kernels/pg-sources.json) 记录基线和增量的 SHA-256，以及应用打包适配前的完整结果树。pg_tde 的维护树 `291eb6f096ac` 包含 libkmip 提交引用 `1bf36d7ecdb8`，上表记录展开子模块后的树。标准工具归主包，`pg_tde_*` 专用工具归扩展包。
+
+[pg_mysql 1.0](https://github.com/pgsty/pg_mysql/tree/1.0) 独立取源，使用 `pg_mysql-1.0.tar.gz`，提交 `56b7dcb6`，源码树 `ff5755dab978`。内核联测记录中的 `350a4d84` 缺少单表 UPDATE 的赋值顺序和行数修复，不能作为此归档的别名。pg_cron 仍允许使用校验值相同的旧文件名。
+
+DocumentDB 保留备份补丁、libbson 和 jsonsl 声明。anon 3.4.0 和 vchord 1.5.0 使用各自的 Cargo.lock，可预填 Rust 1.100.1 的 Cargo 缓存后离线构建。anon 还需 cargo-pgrx 0.20.1。
+
+只编 Spock 时，在已装配套 SDK 的 builder 上执行以下命令。按输出逐个运行 `pig build get -m <文件名>`，缺失项从本地权威目录补齐。将目标换成 `mimus-19-bundle` 可列出整套去重输入。
+
+```sh
+make -s kernel-inputs TARGETS=mimus-19-spock
+make mimus-19-spock
+```
+
+[components/versions](components/versions) 保留组件、上游版本、模块名三列。[components/revisions](components/revisions) 单独登记包修订，构建时追加发行版代号。只修扩展时可单独递增该扩展修订。`debian/changelog` 决定内核与 SDK 的精确依赖，更换内核修订时须重建全部绑定组件。整批候选按各自的发行约定统一修订。
+
+`dpkg-buildpackage -b` 直接使用临时构建树，省去重复生成内核和扩展的 `.orig.tar.gz`。候选导出和双仓核对见[来源与小版本升级](../kernels/README.md#来源与小版本升级)。
 
 vchord 构建需要 Clang 16 或更高版本。构建机同时安装多个 LLVM 版本时，配方按编译器主版本加载 libclang。Debian 12 和 Ubuntu 22.04 的默认 Clang 为 14，配方会调用 `clang-19`。Debian 12 可从发行版仓库安装，Ubuntu 22.04 的构建机需启用 LLVM 的签名仓库并安装 `clang-19` 和 `libclang-19-dev`。[Ubuntu 22.04 工具链配置](../../docs/vchord-suite.md)
 
-接入新的 PGXS 扩展时，登记源码摘要，在 `components/versions` 写组件版本和模块名，添加对应的 `.control` 并注册 Makefile 目标。常规组件沿用同一份 Debian rules。
+接入新的 PGXS 扩展时，登记源码摘要，在 `components/versions` 写组件版本和模块名，在 `components/revisions` 写包修订，添加对应的 `.control` 并注册 Makefile 目标。常规组件沿用同一份 Debian rules。

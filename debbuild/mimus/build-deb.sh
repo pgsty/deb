@@ -9,7 +9,6 @@ out=$(realpath "$out")
 work=$(mktemp -d "${TMPDIR:-/tmp}/mimus-deb.XXXXXXXX")
 echo "Building $component in $work"
 kernel_version=$(dpkg-parsechangelog -l"$here/debian/changelog" -S Version)
-revision=${kernel_version##*-}
 kernel_binary="$kernel_version~$suite"
 inputs=("${MIMUS_INPUT:-$here/../SOURCES}" "$here/../SOURCES" "$here/../../src"
         "$here/../pg_anon/patches" "$here/../babelfish/extensions")
@@ -27,6 +26,12 @@ if [[ $component == kernel ]]; then
 else
     read -r name version module < <(awk -v c="$component" '$1 == c {print;exit}' components/versions)
     [[ $name == "$component" ]]
+    # Keep the component revision separate from the exact SDK dependency.
+    revision=$(awk -v c="$component" '$1 == c {print $2}' components/revisions)
+    if [[ ! $revision =~ ^[1-9][0-9]*PGSTY$ ]]; then
+        echo "Missing, duplicate or invalid package revision for $component" >&2
+        exit 1
+    fi
     package=mimus-19-$component
     tree=$work/$package-$version
     mkdir -p "$tree/sources"
