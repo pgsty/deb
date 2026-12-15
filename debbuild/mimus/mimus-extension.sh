@@ -185,6 +185,9 @@ if [[ $action == install ]]; then
             cp -a licenses "$licenses/"
             copy_licenses "$root/decimal" "$licenses/decimal"
             copy_licenses "$root/bson" "$licenses/bson"
+            for notice in src/libbson/THIRD_PARTY_NOTICES src/libbson/src/jsonsl/LICENSE; do
+                install -D -m 0644 "$root/bson/$notice" "$licenses/bson/$notice"
+            done
             ;;
     esac
 fi
