@@ -1,3 +1,11 @@
+multicorn (3.2-2PGSTY) unstable; urgency=medium
+
+  * Skip registering plpy after PL/Python has initialized the interpreter
+    to prevent a backend abort on PostgreSQL 19.
+  * Point to the matching source tree after the original repository disappeared.
+
+ -- Ruohang Feng <rh@vonng.com>  Tue, 15 Dec 2026 16:39:00 +0800
+
 multicorn (3.2-1PGSTY) unstable; urgency=medium
 
   * https://github.com/pgsql-io/multicorn2/releases/tag/v3.2

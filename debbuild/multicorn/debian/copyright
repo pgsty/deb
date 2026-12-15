@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: multicorn2
-Source: https://github.com/pgsql-io/multicorn2
+Source: https://github.com/ShaheedHaque/multicorn2/tree/91d26f01a3ab6da47770fe1a530d184e7ebe11ee
 
 Files: *
 Copyright: 2021-2025 Lussier

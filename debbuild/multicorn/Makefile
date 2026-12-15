@@ -3,6 +3,9 @@ export PG_SUPPORTED_VERSIONS ?= $(shell cat debian/pgversions)
 
 all: setup build move
 
+# Original upstream: https://github.com/pgsql-io/multicorn2
+# Matching source tree (archive root differs):
+# https://github.com/ShaheedHaque/multicorn2/archive/91d26f01a3ab6da47770fe1a530d184e7ebe11ee.tar.gz
 TARBALL := multicorn2-3.2.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 SOURCE_PATCH := patches/multicorn2-3.2-debian-build.patch

@@ -51,3 +51,11 @@
  	}
  	Py_INCREF(Py_None);
  	return Py_None;
+--- a/src/multicorn.c
++++ b/src/multicorn.c
+@@ -152,2 +152,3 @@
+-	PyImport_AppendInittab("plpy", PyInit_plpy);
+-	need_import_plpy = true;
++	/* Loading plpython3 initializes Python from _PG_init on PG19. */
++	if (!Py_IsInitialized() && PyImport_AppendInittab("plpy", PyInit_plpy) == 0)
++		need_import_plpy = true;
