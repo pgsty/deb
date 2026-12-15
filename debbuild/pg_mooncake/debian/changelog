@@ -1,3 +1,14 @@
+pg-mooncake (0.3.5-1PGSTY) unstable; urgency=medium
+
+  * Require pg_duckdb 1.2.3 for PG19 dump compatibility. Ship direct
+    updates from 0.3.0 through 0.3.4 and support COPY TO on mirrors.
+  * Ship scanner v0.0.6 and Moonlink v0.3.0-pgsty.3 to unblock concurrent
+    index creation on active sources.
+  * Defer cleanup writes and reject unvalidated domain constraints.
+  * Use upstream pgrx 0.20.1 and verify the unmodified Cargo.lock.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 14 Dec 2026 20:00:00 +0800
+
 pg-mooncake (0.3.4-1PGSTY) unstable; urgency=medium
 
   * Require pg_duckdb 1.2.1 or newer. Ship the direct SQL upgrades from

@@ -1,4 +1,4 @@
-export RUSTUP_TOOLCHAIN ?= 1.100.0
+export RUSTUP_TOOLCHAIN ?= 1.100.1
 CARGO_PROFILE_RELEASE_DEBUG := 2
 CARGO_PROFILE_RELEASE_STRIP := none
 export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
@@ -8,7 +8,7 @@ include /usr/share/dpkg/buildflags.mk
 .NOTPARALLEL:
 all: setup build move
 
-TARBALL := pg_mooncake-0.3.4-source.tar.gz
+TARBALL := pg_mooncake-0.3.5-source.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -18,6 +18,7 @@ export PGRX_HOME ?= $(abspath $(BUILD_DIR)/.pgrx)
 JOBS ?= 4
 export CARGO_BUILD_JOBS = $(JOBS)
 export CARGO_NET_GIT_FETCH_WITH_CLI = true
+PG_DEV_DEPS := $(foreach v,$(PG_VERSIONS),postgresql-server-dev-$(v),)
 PGRX_INIT_ARGS := $(foreach v,$(PG_VERSIONS),--pg$(v)=/usr/lib/postgresql/$(v)/bin/pg_config)
 CMAKE_MIN_VERSION := 3.24
 PRIVATE_CMAKE_PREFIX ?= $(HOME)/.cache/pgsty/cmake-3.31.12
@@ -38,10 +39,11 @@ setup: check-src
 	rm -rf $(BUILD_DIR)
 	mkdir -p $(BUILD_DIR)
 	tar -C $(BUILD_DIR) --strip-components=1 -xf "$(SOURCE_TARBALL)"
-	patch --batch --fuzz=0 -p1 -d $(BUILD_DIR) < patches/pg_mooncake-0.3.4-pgrx-0.20.1.patch
-	cd $(BUILD_DIR) && echo 'fdf880384b0133105be85cf14527809cb1a1b8a4ab4f7cb9d22464046a22cf23  Cargo.lock' | sha256sum -c -
+	cd $(BUILD_DIR) && echo '68cd4c73cec3a2efbbc12fdc1fce45ab376a35751cfaa5f17592c8785167a9a0  Cargo.lock' | sha256sum -c -
 	cp -r debian $(BUILD_DIR)/debian
 	printf '%s\n' $(PG_VERSIONS) > $(BUILD_DIR)/debian/pgversions
+	# pg_buildext substitutes just one PGVERSION in the source stanza.
+	sed -i 's/postgresql-server-dev-PGVERSION,/$(PG_DEV_DEPS)/' $(BUILD_DIR)/debian/control.in
 	OS_CODENAME=$$(lsb_release -sc); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" $(BUILD_DIR)/debian/changelog
 
@@ -59,7 +61,7 @@ else
 	@../kitware-cmake "$(PRIVATE_CMAKE_PREFIX)" >/dev/null
 	@test "$$("$(CMAKE)" --version | awk 'NR == 1 { print $$3 }')" = "3.31.12"
 	# Only CMake is supplied outside dpkg; check every other Build-Depends.
-	cd $(BUILD_DIR) && dpkg-checkbuilddeps -d 'debhelper-compat (= 13), postgresql-all (>= 217~), build-essential, ninja-build, pkg-config, git, python3, libclang-dev, libicu-dev, libssl-dev, libcurl4-openssl-dev, liblz4-dev, protobuf-compiler'
+	cd $(BUILD_DIR) && dpkg-checkbuilddeps -d 'debhelper-compat (= 13), postgresql-common-dev, $(PG_DEV_DEPS) build-essential, ninja-build, pkg-config, git, python3, libclang-dev, libicu-dev, libssl-dev, libcurl4-openssl-dev, liblz4-dev, protobuf-compiler'
 endif
 
 build: check-pgrx building packaging
