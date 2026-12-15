@@ -1,3 +1,9 @@
+pg-fts (1.18.7-1PGSTY) unstable; urgency=medium
+
+  * Update to 1.18.7 with bundled sparsemap 5.10.0.
+
+ -- Ruohang Feng <rh@vonng.com>  Mon, 14 Dec 2026 14:00:00 +0800
+
 pg-fts (1.18.6-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 1.18.6.
