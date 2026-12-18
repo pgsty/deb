@@ -1,8 +1,8 @@
 all: move
 
-# https://github.com/apjapj/pg_lock_tree/archive/refs/tags/v1.5.2.tar.gz
-# SHA256: 1dddac6401634c1e273a0e7e6cf0f54eaa6bda4103d66a7ddf9f58db823faf86
-TARBALL := pg_lock_tree-1.5.2.tar.gz
+# https://github.com/apjapj/pg_lock_tree/archive/refs/tags/v1.5.3.tar.gz
+# SHA256: 40e5bbb75c24c560e24e65ac1acf313850b83361a24fba28217ecf2d7201e62e
+TARBALL := pg_lock_tree-1.5.3.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 PG_VERSIONS := 15 16 17 18 19
 export PG_SUPPORTED_VERSIONS ?= $(PG_VERSIONS)
@@ -28,7 +28,7 @@ build: setup
 move: build
 	mkdir -p "$(PKG_OUTPUT_DIR)"
 	set -e; for v in $(PG_VERSIONS); do \
-		cp postgresql-$$v-pg-lock-tree_1.5.2-*.deb "$(PKG_OUTPUT_DIR)/"; \
+		cp postgresql-$$v-pg-lock-tree_1.5.3-*.deb "$(PKG_OUTPUT_DIR)/"; \
 	done
 
 clean:

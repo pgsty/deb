@@ -1,3 +1,9 @@
+pg-lock-tree (1.5.3-1PGSTY) unstable; urgency=medium
+
+  * Update to 1.5.3 with prepared transaction lock tree fixes.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 19:00:00 +0800
+
 pg-lock-tree (1.5.2-1PGSTY) unstable; urgency=medium
 
   * Package pg_lock_tree for PostgreSQL 15 through 19.
