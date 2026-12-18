@@ -1,4 +1,4 @@
-export RUSTUP_TOOLCHAIN ?= 1.100.0
+export RUSTUP_TOOLCHAIN ?= 1.100.1
 CARGO_PROFILE_RELEASE_DEBUG ?= 2
 CARGO_PROFILE_RELEASE_STRIP ?= none
 export CARGO_PROFILE_RELEASE_DEBUG CARGO_PROFILE_RELEASE_STRIP
@@ -7,7 +7,7 @@ all: setup build move
 
 .NOTPARALLEL:
 
-TARBALL := pg_pinyin-0.0.10.tar.gz
+TARBALL := pg_pinyin-0.0.11.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg
@@ -59,8 +59,8 @@ check-pgrx:
 
 packaging:
 	cd $(BUILD_DIR) && PG_SUPPORTED_VERSIONS="$(PG_VERSIONS)" pg_buildext updatecontrol
-	# Builder images provide Rust/Clang toolchains outside dpkg, so skip strict Build-Depends checks here.
-	cd $(BUILD_DIR) && PG_SUPPORTED_VERSIONS="$(PG_VERSIONS)" PG_VERSIONS="$(PG_VERSIONS)" dpkg-buildpackage -b -us -uc -d
+	# Rustup and cargo-pgrx are checked separately from the distribution tools.
+	cd $(BUILD_DIR) && PG_SUPPORTED_VERSIONS="$(PG_VERSIONS)" PG_VERSIONS="$(PG_VERSIONS)" dpkg-buildpackage -b -us -uc
 
 # collect deb
 move:

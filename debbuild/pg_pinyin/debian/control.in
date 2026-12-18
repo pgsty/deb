@@ -2,7 +2,8 @@ Source: pg-pinyin
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), postgresql-all (>= 217~), cargo, clang, rustc
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all,
+ postgresql-server-dev-PGVERSIONS, clang | clang-15 | clang-19 | clang-21
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/aiyou178/pg_pinyin

@@ -32,6 +32,9 @@ override_dh_auto_install:
 # dwz cannot rewrite the indexed Rust DWARF sections. dh_strip splits the full symbols.
 override_dh_dwz:
 
+override_dh_installdocs:
+	dh_installdocs --all sql/data/NOTICE.md sql/data/MIT-sources.txt sql/data/CC-BY-SA-*.txt
+
 # Match the server minor versions supported by the upstream release.
 PG_MIN_15 := 15.20
 PG_MIN_16 := 16.16
