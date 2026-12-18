@@ -1,0 +1,20 @@
+Source: kyber
+Section: database
+Priority: optional
+Maintainer: Ruohang Feng <rh@vonng.com>
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all,
+ postgresql-server-dev-PGVERSIONS
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/reylosql/kyber
+
+Package: postgresql-PGVERSION-kyber
+Architecture: any
+Provides: postgresql-kyber
+Depends: ${postgresql:Depends}, ${shlibs:Depends}, ${misc:Depends}
+Breaks: ${postgresql:Breaks}
+Description: live queries for PostgreSQL PGVERSION
+ Kyber streams changes to SELECT results over SQL. A background worker
+ decodes WAL and updates affected queries under each subscriber's role.
+ Run CREATE EXTENSION kyber as a superuser in each database. Live queries
+ require wal_level = logical before PostgreSQL 19. Preloading is optional.
