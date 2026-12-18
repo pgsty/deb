@@ -2,7 +2,6 @@
 
 export CC = gcc
 export USE_PGXS = 1
-export with_llvm = no
 
 include /usr/share/postgresql-common/pgxs_debian_control.mk
 
@@ -13,7 +12,7 @@ override_dh_auto_test:
 override_dh_auto_clean:
 
 override_dh_auto_install:
-	+pg_buildext -m "USE_PGXS=1 with_llvm=no" loop postgresql-%v-pg-stat-backtrace
+	+pg_buildext -m "USE_PGXS=1" loop postgresql-%v-pg-stat-backtrace
 
 override_dh_installdocs:
 	dh_installdocs --all README.md CHANGELOG.md SECURITY.md

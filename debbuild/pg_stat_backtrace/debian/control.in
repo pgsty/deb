@@ -2,7 +2,8 @@ Source: pg-stat-backtrace
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), postgresql-all (>= 217~), libunwind-dev, pkg-config
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all,
+ postgresql-server-dev-PGVERSIONS, libunwind-dev, pkg-config
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/Nickyoung0/pg_stat_backtrace
