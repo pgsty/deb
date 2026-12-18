@@ -1,3 +1,9 @@
+pgdog (0.1.69-1PGSTY) unstable; urgency=medium
+
+  * Update to 0.1.69 with the locked Git dependencies and version check.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 19:00:00 +0800
+
 pgdog (0.1.68-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 0.1.68.
