@@ -1,3 +1,9 @@
+fsm-core (1.7.0-1PGSTY) unstable; urgency=medium
+
+  * Update to 1.7.0 and ship the upstream incremental SQL scripts.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 19:00:00 +0800
+
 fsm-core (1.4.2-1PGSTY) unstable; urgency=medium
 
   * Update to 1.4.2 and include the upstream upgrade scripts.
