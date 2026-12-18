@@ -5,9 +5,11 @@ PG_VERSION ?= 19.0
 IVORY_MAJOR ?= 6
 IVORY_VERSION ?= 6.0
 else ifeq ($(PG_MAJOR),18)
-PG_VERSION ?= 18.6
+PG_VERSION ?= 18.7
 IVORY_MAJOR ?= 5
-IVORY_VERSION ?= 5.6
+IVORY_VERSION ?= 5.7
+# IVORY_REL_5_STABLE at aa3bf9e36825659d45260a28dfc614da0008c090
+IVORY_SNAPSHOT := -aa3bf9e36825
 else ifeq ($(PG_MAJOR),17)
 PG_VERSION ?= 17.6
 IVORY_MAJOR ?= 4
@@ -24,9 +26,9 @@ else
 $(error ivorysql supports PG_MAJOR=15 through 19)
 endif
 
-PKG_REV ?= $(if $(filter 18 19,$(PG_MAJOR)),2,1)PGSTY
+PKG_REV ?= $(if $(filter 19,$(PG_MAJOR)),2,1)PGSTY
 PACKAGE ?= ivorysql-$(PG_MAJOR)
-TARBALL := ivorysql-$(IVORY_VERSION).tar.gz
+TARBALL := ivorysql-$(IVORY_VERSION)$(IVORY_SNAPSHOT).tar.gz
 
 SOURCE_DIR ?= ../SOURCES
 SOURCE_TARBALL ?= $(SOURCE_DIR)/$(TARBALL)
