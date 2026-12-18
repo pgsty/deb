@@ -16,7 +16,7 @@ override_dh_auto_install:
 	rm -rf debian/postgresql-*-pg-integrity-checksums/usr/share/doc/postgresql-doc-*/
 
 override_dh_installdocs:
-	dh_installdocs --all README.md Changes MIGRATION.md
+	dh_installdocs --all README.md Changes docs/upgrading.md
 
 %:
 	dh $@

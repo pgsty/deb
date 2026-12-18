@@ -1,8 +1,8 @@
 all: move
 
-# Source: https://github.com/VictorNagibator/pg_integrity_checksums/archive/refs/tags/v2.9.2.tar.gz
-# SHA256: c5d5bb0a00a8e366c3b59f87bf82fce316822da4be24fd7acabd1bb531007e35
-TARBALL := pg_integrity_checksums-2.9.2.tar.gz
+# Source: https://github.com/VictorNagibator/pg_integrity_checksums/archive/refs/tags/v2.10.0.tar.gz
+# SHA256: 29b0b8acc87b739f90b187c0ec87cddb67e602f916ead687fed1de09e297370b
+TARBALL := pg_integrity_checksums-2.10.0.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
 BUILD_DIR := build
 PKG_OUTPUT_DIR ?= $(HOME)/ext/pkg

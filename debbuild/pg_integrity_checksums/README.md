@@ -1,13 +1,13 @@
-# pg_integrity_checksums 2.2.0
+# pg_integrity_checksums 2.10.0
 
-上游：<https://github.com/VictorNagibator/pg_integrity_checksums>，tag `v2.2.0`。
-归档 `pg_integrity_checksums-2.2.0.tar.gz`，SHA-256
-`771d85da3dd8c99f99f6498fa38dc1452233f34973da925cccda7b4144aeaaa1`。
-RPM/DEB 使用同一份未修改源码，配方默认 PG14–18。
+上游：<https://github.com/VictorNagibator/pg_integrity_checksums>，tag `v2.10.0`。
+归档 `pg_integrity_checksums-2.10.0.tar.gz`，SHA-256
+`29b0b8acc87b739f90b187c0ec87cddb67e602f916ead687fed1de09e297370b`。
+RPM/DEB 使用同一份未修改源码，配方默认 PG15–19。
 
 这是原 SQL 扩展 `pg_checksums` 的改名版本，与 PGDG 的离线校验工具无关。
 上游保留原 SQL 函数名，因此新旧扩展不能在同一个数据库/schema 共存。
-包安装上游 `MIGRATION.md`，不声明取代 PGDG 工具，也不自动迁移数据库。
+包安装上游 `docs/upgrading.md`，不声明取代 PGDG 工具，也不自动迁移数据库。
 
 在 Linux builder 中先运行 `pig build get pg_integrity_checksums`。
 缺源时只补上述归档到 `~/ext/src/`，然后：
