@@ -1,7 +1,7 @@
-# pg_search 0.28.0
+# pg_search 0.28.2
 
-Build PostgreSQL 15–19 from the official `pg_search-0.28.0.tar.gz`.
-The upstream Cargo.lock pins pgrx 0.20.1. Its SHA-256 is `9faa2aef6c543df2c741cc27a52ab7d6bef9469e0e96c34c7163fd7fcb10a671`.
+Build PostgreSQL 15–19 from the official `pg_search-0.28.2.tar.gz`.
+The upstream Cargo.lock pins pgrx 0.20.1. Its SHA-256 is `bc14dc5fcade24d0f457e9556bd2f05fe339ac814581a6e67e6148e180c308af`.
 
 Lindera 7.2.0 dictionary archives are fetched with curl and checked against
 pinned SHA-256 digests before the offline Cargo build. Set
@@ -11,7 +11,7 @@ dictionaries in its `7.2.0-fmt3` subdirectory and validates cached metadata.
 `CARGO_TARGET_DIR` may point to a persistent builder directory to reuse compiled
 dependencies across PostgreSQL majors; package installation uses that same path.
 
-The builder supplies Rust 1.100.0 through Rustup and cargo-pgrx 0.20.1.
+The builder supplies Rust 1.100.1 through Rustup and cargo-pgrx 0.20.1.
 The recipe checks both versions explicitly rather than depending on the
 unrelated distribution cargo package. Clang (including the versioned
 clang-15, clang-19 and clang-21 packages), OpenBLAS, OpenSSL, ICU and other
