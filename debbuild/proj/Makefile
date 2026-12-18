@@ -1,8 +1,9 @@
 all: check-src setup build move
 .NOTPARALLEL:
 
-TARBALL := proj-9.9.0.tar.gz
+TARBALL := proj-9.9.1.tar.gz
 SOURCE_TARBALL ?= ../SOURCES/$(TARBALL)
+# The two datum grid archives are independent of the PROJ patch release.
 DATUMGRIDS_TARBALL := proj_9.9.0-1.pgdg24.04+1.debian.tar.xz
 SOURCE_DATUMGRIDS ?= ../SOURCES/$(DATUMGRIDS_TARBALL)
 BUILD_DIR := build
