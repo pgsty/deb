@@ -34,7 +34,7 @@ install_dependencies() {
 }
 
 build_package() {
-  test -d "${recipe_dir}/build/debian" || make -C "${recipe_dir}" setup
+  if [[ "$mode" == build ]]; then make -C "${recipe_dir}" setup; fi
   mkdir -p "${output_dir}"
   IVORYSQL_BUILD_JOBS="${jobs}" PKG_OUTPUT_DIR="${output_dir}" \
     make -C "${recipe_dir}" build verify move

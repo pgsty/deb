@@ -1242,6 +1242,17 @@ ivorysql: ivorysql-19
 ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19:
 	$(MAKE) -C ivorysql $@
 
+# The PG18 vectorscale and PG19 anon builds use different cargo-pgrx releases.
+ivorysql-18-contrib: IVORY_HOME = $(IVORYSQL_HOME_18)
+ivorysql-19-contrib: IVORY_HOME = $(IVORYSQL_HOME_19)
+ivorysql-contrib:
+	$(MAKE) ivorysql-18-contrib
+	$(MAKE) ivorysql-19-contrib
+ivorysql-18-contrib ivorysql-19-contrib:
+	$(if $(IVORY_HOME),env RUSTUP_HOME="$${RUSTUP_HOME:-$$HOME/.rustup}" HOME="$(IVORY_HOME)" \
+		CARGO_HOME="$(IVORY_HOME)/.cargo" PATH="$(IVORY_HOME)/.cargo/bin:$$PATH") \
+		$(MAKE) -C ivorysql-contrib PKG_OUTPUT_DIR="$(or $(PKG_OUTPUT_DIR),$(HOME)/ext/pkg)" $@
+
 pgtde: pgtde-18
 babelfish: babelfish-17
 orioledb: orioledb-18
@@ -1335,7 +1346,7 @@ collect:
 	documentdb postgresbson pgtt session_variable pg_variables pg_statement_rollback plpgsql_wrap spat pg_trickle pg_stat_ch fsm_core pg_command_fw pg_dispatch pg_fsql pg_liquid pg_regresql pg_slug_gen pgcalendar pgclone pgelog pglock pgproto re2 rdf_fdw ulak \
 	pglogical_ticker pgl_ddl_deploy pg_failover_slots db_migrator pgactive wal2mongo decoder_raw pg_bulkload logical_ddl pg_fact_loader \
 	pglinter pg_enigma pg_typeid pg_pinyin pg_eviltransform \
-	ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 pgtde pgtde-18 pgtde-19 oriole oriole_16 oriole_17 oriole_18 oriole_all orioledb orioledb-16 orioledb-17 orioledb-18 orioledb-all antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 cloudberry cloudberry-backup cloudberry-pxf polardb agensgraph inchi \
+	ivorysql ivorysql-15 ivorysql-16 ivorysql-17 ivorysql-18 ivorysql-19 ivorysql-contrib ivorysql-18-contrib ivorysql-19-contrib pgtde pgtde-18 pgtde-19 oriole oriole_16 oriole_17 oriole_18 oriole_all orioledb orioledb-16 orioledb-17 orioledb-18 orioledb-all antlr4 babelfish babelfish-17 babelfish-18 babelfish-19 cloudberry cloudberry-backup cloudberry-pxf polardb agensgraph inchi \
 	pgedge-15 pgedge-16 pgedge-17 pgedge-18 pgedge-19
 
 # Extensions added from the September 2026 discovery batch.

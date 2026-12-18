@@ -1,0 +1,5 @@
+ivorysql-@PG_MAJOR@-contrib (@IVORY_VERSION@-@PKG_REV@) unstable; urgency=medium
+
+  * Package the IvorySQL 6.0 extension set including anon and pg_track_settings.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 22:45:00 +0800

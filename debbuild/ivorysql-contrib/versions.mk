@@ -2,14 +2,22 @@ PG_MAJOR ?= 18
 
 ifeq ($(PG_MAJOR),18)
 IVORY_MAJOR ?= 5
-IVORY_VERSION ?= 5.6
+IVORY_VERSION ?= 5.7
+CONTROL_COUNT := 39
+MODULE_COUNT := 39
+else ifeq ($(PG_MAJOR),19)
+IVORY_MAJOR ?= 6
+IVORY_VERSION ?= 6.0
+CONTROL_COUNT := 32
+MODULE_COUNT := 34
 else
-$(error ivorysql-contrib supports PG_MAJOR=18 for now)
+$(error ivorysql-contrib supports PG_MAJOR=18 or 19)
 endif
 
-PKG_REV ?= 5PGSTY
+IVORY_NEXT := $(if $(filter 19,$(PG_MAJOR)),7,6)
+PKG_REV ?= 1PGSTY
 PACKAGE ?= ivorysql-$(PG_MAJOR)-contrib
-TARBALL := $(PACKAGE)-$(IVORY_VERSION)-sources-pgroonga-4.1.1.tar.gz
+TARBALL := $(PACKAGE)-$(IVORY_VERSION)-sources.tar.gz
 
 SOURCE_DIR ?= ../SOURCES
 SOURCE_TARBALL ?= $(SOURCE_DIR)/$(TARBALL)

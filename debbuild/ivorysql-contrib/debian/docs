@@ -2,5 +2,6 @@ EXTENSIONS.md
 SOURCES.sha256
 FILES.sha256
 sources.json
+projects.txt
 expected-controls.txt
 expected-modules.txt

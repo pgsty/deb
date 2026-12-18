@@ -14,8 +14,8 @@ Build-Depends:
  flex,
  gettext,
  git,
- ivorysql-@PG_MAJOR@ (>= 5.0),
- ivorysql-@PG_MAJOR@ (<< 6.0),
+ ivorysql-@PG_MAJOR@ (>= @IVORY_VERSION@),
+ ivorysql-@PG_MAJOR@ (<< @IVORY_NEXT@.0),
  libcgal-dev,
  libboost-filesystem-dev,
  libboost-graph-dev,
@@ -58,6 +58,7 @@ Build-Depends:
  rustfmt,
  perl,
  pkgconf,
+ python3,
  protobuf-c-compiler,
  scws,
  xsltproc,
@@ -72,13 +73,11 @@ Depends:
  ${shlibs:Depends},
  ${perl:Depends},
  ${misc:Depends},
- ivorysql-@PG_MAJOR@ (>= 5.0),
- ivorysql-@PG_MAJOR@ (<< 6.0),
+ ivorysql-@PG_MAJOR@ (>= @IVORY_MAJOR@.0),
+ ivorysql-@PG_MAJOR@ (<< @IVORY_NEXT@.0),
  libgroonga0 (>= @GROONGA_VERSION@),
  python3-psycopg2
 Description: External extensions for IvorySQL @IVORY_MAJOR@ / PostgreSQL @PG_MAJOR@
- This package adds the 39 extension controls and wal2json output plugin that
- are present in the official IvorySQL @IVORY_VERSION@ bundle but absent from
- Pigsty's IvorySQL kernel package. All PostgreSQL modules are compiled against
- /usr/ivory-@PG_MAJOR@ and use normal distribution packages for external
- runtime libraries.
+ This package provides @CONTROL_COUNT@ extension controls and @MODULE_COUNT@ shared modules,
+ including the wal2json output plugin. All modules are compiled against
+ /usr/ivory-@PG_MAJOR@ and use distribution packages for external libraries.

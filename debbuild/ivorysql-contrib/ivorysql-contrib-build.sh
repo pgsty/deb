@@ -1,23 +1,17 @@
 #!/usr/bin/env bash
-#==============================================================#
-# File      :   ivorysql-contrib-build.sh
-# Desc      :   build the official IvorySQL 5 extension gap
-# Ctime     :   2026-07-20
-# Path      :   debbuild/ivorysql-contrib/ivorysql-contrib-build.sh
-#==============================================================#
+# Build the external IvorySQL modules for exactly one private server ABI.
 set -Eeuo pipefail
 
 PGROOT="${IVORYSQL_ROOT:-/usr/ivory-18}"
+PG_MAJOR="${PGROOT##*-}"
 PG_CONFIG="${PGROOT}/bin/pg_config"
-JOBS="${IVORYSQL_BUILD_JOBS:-$(nproc)}"
+JOBS="${IVORYSQL_BUILD_JOBS:-${RPM_BUILD_NCPUS:-4}}"
 SOURCE_DIR="${PWD}/sources"
 WORK_DIR="${PWD}/work"
 STAGE_DIR="${PWD}/stage"
 LOG_DIR="${PWD}/logs"
 SFCGAL_CONFIG="${PWD}/sfcgal-config-pkgconf"
-
-export PATH="${PGROOT}/bin:${PATH}"
-export PG_CONFIG
+export PATH="${PGROOT}/bin:${PATH}" PG_CONFIG
 
 fail() {
   printf '[FAIL] %s\n' "$*" >&2
@@ -26,12 +20,6 @@ fail() {
 
 require_file() {
   [[ -f "$1" ]] || fail "missing file: $1"
-}
-
-extract_source() {
-  local archive="$1"
-  require_file "${SOURCE_DIR}/${archive}"
-  tar -xzf "${SOURCE_DIR}/${archive}" -C "${WORK_DIR}"
 }
 
 run_step() {
@@ -52,25 +40,14 @@ run_step() {
 
 build_pgxs() {
   local directory="$1"
-  make -C "${directory}" -j"${JOBS}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1
+  shift
+  make -C "${directory}" -j"${JOBS}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 "$@"
   make -C "${directory}" PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 \
-    DESTDIR="${STAGE_DIR}" install
-}
-
-build_age() {
-  build_pgxs "${WORK_DIR}/age-1.7.0-pg18"
-}
-
-build_ddlx() {
-  build_pgxs "${WORK_DIR}/pgddl-0.31"
-}
-
-build_http() {
-  build_pgxs "${WORK_DIR}/pgsql-http-1.7.1"
+    DESTDIR="${STAGE_DIR}" "$@" install
 }
 
 build_pgagent() {
-  local source="${WORK_DIR}/pgagent-pgagent-4.2.3"
+  local source="${WORK_DIR}/pgagent"
   local build="${source}/build-ivory"
   mkdir -p "${build}"
   (
@@ -86,28 +63,8 @@ build_pgagent() {
     "${STAGE_DIR}${PGROOT}/share/postgresql/extension/"
 }
 
-build_pgaudit() {
-  build_pgxs "${WORK_DIR}/pgaudit-18.0"
-}
-
-build_pg_bigm() {
-  build_pgxs "${WORK_DIR}/pg_bigm-1.2-20250903"
-}
-
-build_pg_cron() {
-  build_pgxs "${WORK_DIR}/pg_cron-1.6.7"
-}
-
-build_pg_curl() {
-  build_pgxs "${WORK_DIR}/pg_curl-2.4.5"
-}
-
-build_pg_hint_plan() {
-  build_pgxs "${WORK_DIR}/pg_hint_plan-REL18_1_8_0"
-}
-
 build_pg_jieba() {
-  local source="${WORK_DIR}/ivy_jieba-d0ffac8"
+  local source="${WORK_DIR}/pg_jieba"
   local build="${source}/build-ivory"
   cmake -S "${source}" -B "${build}" \
     -DCMAKE_BUILD_TYPE=Release \
@@ -123,12 +80,11 @@ build_pg_jieba() {
   DESTDIR="${STAGE_DIR}" cmake --install "${build}"
 }
 
-build_pg_partman() {
-  build_pgxs "${WORK_DIR}/pg_partman-5.4.2"
-}
-
 build_pgroonga() {
-  local source="${WORK_DIR}/pgroonga-4.1.1"
+  local source="${WORK_DIR}/pgroonga"
+  if [[ -e /etc/redhat-release && "$(rpm --eval '%{rhel}')" == 8 ]]; then
+    export CC=/opt/rh/gcc-toolset-15/root/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu17"
+  fi
   # PGroonga uses Meson and emits shared modules, without PGXS bitcode.
   meson setup "${source}/build-ivory" "${source}" \
     -Dinstall_to_postgresql=true -Dmessage_pack=enabled -Dtest=false \
@@ -138,7 +94,7 @@ build_pgroonga() {
 }
 
 build_pgrouting() {
-  local source="${WORK_DIR}/pgrouting-3.8.0"
+  local source="${WORK_DIR}/pgrouting"
   local build="${source}/build-ivory"
   cmake -S "${source}" -B "${build}" \
     -DCMAKE_BUILD_TYPE=Release \
@@ -150,29 +106,62 @@ build_pgrouting() {
   DESTDIR="${STAGE_DIR}" cmake --install "${build}"
 }
 
-build_pg_show_plans() {
-  build_pgxs "${WORK_DIR}/pg_show_plans-2.1.8"
-}
+build_postgis_rpm() {
+  local directory="${WORK_DIR}/postgis"
+  local geos_prefix proj_prefix gdal_prefix
+  local geotiff_prefix=/usr/libgeotiff17
 
-build_pg_stat_monitor() {
-  build_pgxs "${WORK_DIR}/pg_stat_monitor-2.3.2"
-}
+  if [[ "$(rpm --eval '%{rhel}')" == 8 ]]; then
+    geos_prefix=/usr/geos314
+    proj_prefix=/usr/proj96
+    gdal_prefix=/usr/gdal38
+  else
+    geos_prefix=/usr/geos315
+    proj_prefix=/usr/proj99
+    gdal_prefix=/usr/gdal313
+    if [[ $PG_MAJOR == 18 ]]; then
+      patch -d "${directory}" -p1 --fuzz=0 < "${PWD}/ivorysql-postgis-3.5.4-gdal313.patch"
+    fi
+  fi
 
-build_pg_textsearch() {
-  build_pgxs "${WORK_DIR}/pg_textsearch-1.2.0"
-}
-
-build_plpgsql_check() {
-  build_pgxs "${WORK_DIR}/plpgsql_check-2.8.11"
+  require_file "${SFCGAL_CONFIG}"
+  chmod +x "${SFCGAL_CONFIG}"
+  (
+    cd "${directory}"
+    ./autogen.sh
+    CFLAGS="${CFLAGS:-} -I${gdal_prefix}/include -I${geotiff_prefix}/include" \
+    LDFLAGS="${LDFLAGS:-} -Wl,-rpath,${geos_prefix}/lib64 -Wl,-rpath,${proj_prefix}/lib64 -Wl,-rpath,${gdal_prefix}/lib -L${geos_prefix}/lib64 -L${proj_prefix}/lib64 -L${gdal_prefix}/lib -L${geotiff_prefix}/lib -L/usr/lib64" \
+    PKG_CONFIG_PATH="${proj_prefix}/lib64/pkgconfig:${geotiff_prefix}/lib/pkgconfig:${gdal_prefix}/lib/pkgconfig:/usr/lib64/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}" \
+      ./configure \
+        --prefix="${PGROOT}" \
+        --bindir="${PGROOT}/bin" \
+        --datadir="${PGROOT}/share/postgresql" \
+        --mandir="${PGROOT}/share/man" \
+        --with-pgconfig="${PG_CONFIG}" \
+        --with-projdir="${proj_prefix}" \
+        --with-geosconfig="${geos_prefix}/bin/geos-config" \
+        --with-gdalconfig="${gdal_prefix}/bin/gdal-config" \
+        --with-sfcgal="${SFCGAL_CONFIG}" \
+        --with-protobuf \
+        --enable-rpath
+    make -j"${JOBS}"
+    make DESTDIR="${STAGE_DIR}" install
+  )
 }
 
 build_postgis() {
-  local directory="${WORK_DIR}/postgis-3.5.4"
+  local directory="${WORK_DIR}/postgis"
+  if [[ -e /etc/redhat-release ]]; then
+    build_postgis_rpm
+    return
+  fi
   local sfcgal_config
 
   # GDAL 3.13 removed MIN from cpl_port.h; use PostgreSQL's equivalent macro.
-  sed -i 's/num_bands = MIN(/num_bands = Min(/g' \
-    "${directory}/raster/rt_pg/rtpg_geometry.c"
+  if [[ $PG_MAJOR == 18 ]]; then
+    sed -i 's/num_bands = MIN(/num_bands = Min(/g' \
+      "${directory}/raster/rt_pg/rtpg_geometry.c"
+  fi
 
   if command -v sfcgal-config >/dev/null 2>&1; then
     sfcgal_config="$(command -v sfcgal-config)"
@@ -200,51 +189,19 @@ build_postgis() {
   )
 }
 
-build_redis_fdw() {
-  build_pgxs "${WORK_DIR}/redis_fdw-20a4c07"
-}
-
-build_system_stats() {
-  build_pgxs "${WORK_DIR}/system_stats-4.0"
-}
-
-build_vector() {
-  make -C "${WORK_DIR}/pgvector-1.0.0" -j"${JOBS}" \
-    PG_CONFIG="${PG_CONFIG}" OPTFLAGS=
-  make -C "${WORK_DIR}/pgvector-1.0.0" \
-    PG_CONFIG="${PG_CONFIG}" OPTFLAGS= DESTDIR="${STAGE_DIR}" install
-}
-
-build_wal2json() {
-  build_pgxs "${WORK_DIR}/wal2json-wal2json_2_6"
-}
-
 build_zhparser() {
-  # Pigsty's Debian scws package follows the distro layout (/usr/include and
-  # the multiarch library directory), while upstream zhparser defaults to the
-  # historical /usr/local prefix used by the RPM package.
-  make -C "${WORK_DIR}/zhparser-2.3" -j"${JOBS}" \
-    PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 SCWS_HOME=/usr
-  make -C "${WORK_DIR}/zhparser-2.3" \
-    PG_CONFIG="${PG_CONFIG}" USE_PGXS=1 SCWS_HOME=/usr \
-    DESTDIR="${STAGE_DIR}" install
-}
-
-build_pg_bulkload() {
-  build_pgxs "${WORK_DIR}/pg_bulkload-VERSION3_1_23"
-}
-
-build_pg_profile() {
-  build_pgxs "${WORK_DIR}/pg_profile-4.11"
-}
-
-build_pg_readonly() {
-  # Install the upstream SQL files unchanged; no packaging-authored upgrade SQL.
-  build_pgxs "${WORK_DIR}/pg_readonly-1.0.6"
+  local directory="${WORK_DIR}/zhparser"
+  if [[ -e /etc/debian_version ]]; then
+    build_pgxs "$directory" SCWS_HOME=/usr
+  elif [[ -f /usr/include/scws/scws.h ]]; then
+    build_pgxs "${directory}" PG_CPPFLAGS=-I/usr/include/scws SHLIB_LINK=-lscws
+  else
+    build_pgxs "${directory}"
+  fi
 }
 
 build_pg_repack() {
-  local source="${WORK_DIR}/percona-pg_repack-1.5.3"
+  local source="${WORK_DIR}/pg_repack"
   local pg_version
   # The upstream Makefile's unescaped awk $2 mishandles IvorySQL's suffix.
   pg_version="$("${PG_CONFIG}" --version | awk '{print $2}')"
@@ -254,20 +211,8 @@ build_pg_repack() {
     VERSION="${pg_version}" DESTDIR="${STAGE_DIR}" install
 }
 
-build_pgnodemx() {
-  build_pgxs "${WORK_DIR}/pgnodemx-1.7"
-}
-
-build_pgtt() {
-  build_pgxs "${WORK_DIR}/pgtt-4.5"
-}
-
-build_set_user() {
-  build_pgxs "${WORK_DIR}/percona-pgaudit18_set_user-4.2.0"
-}
-
 build_vectorscale() {
-  local source="${WORK_DIR}/pgvectorscale-0.9.1"
+  local source="${WORK_DIR}/vectorscale"
   local lock_expected=a8d26a2e48dd483bf16187b63bb9f55aac0aaa9e3d670518ffed01be038f1eb0
   export PATH="${HOME}/.cargo/bin:${PATH}"
   [[ "$(cargo pgrx --version)" == 'cargo-pgrx 0.19.2' ]] || \
@@ -299,6 +244,105 @@ build_vectorscale() {
     "${STAGE_DIR}${PGROOT}/share/postgresql/extension/"
 }
 
+# IvorySQL 6.0 inserts tdhasrowid before the flexible array. Attribute rows
+# start at offset 34 + 8 * natts. Bindgen must allow 2-byte aligned rows
+# while retaining the server's field offsets, size and pgrx's checks.
+prepare_anon_bindings() {
+  local inc manifest
+  inc="$("$PG_CONFIG" --includedir-server)"
+  mkdir compat
+  {
+    echo '#if __has_include("postgres.h")'
+    echo '#include "postgres.h"'
+    sed -e '/^CATALOG(pg_attribute,/i #pragma pack(push, 2)' \
+        -e '/^} FormData_pg_attribute;/a #pragma pack(pop)' \
+        "$inc/catalog/pg_attribute.h"
+    echo '#endif'
+  } > compat/ivory-attribute.h
+  export BINDGEN_EXTRA_CLANG_ARGS="${BINDGEN_EXTRA_CLANG_ARGS:-} -I$inc -include $PWD/compat/ivory-attribute.h"
+
+  # Generate compile-time Rust assertions from the unmodified C headers.
+  cat > compat/layout.c <<'EOF'
+#include "postgres.h"
+#include "access/tupdesc.h"
+#undef printf
+#define OFFSET(type, field) \
+  printf("assert!(core::mem::offset_of!(%s, %s) == %zu);\n", #type, #field, offsetof(type, field))
+int main(void) {
+  printf("const _: () = { use pgrx::pg_sys::{FormData_pg_attribute, TupleDescData, CompactAttribute};\n");
+  printf("assert!(core::mem::size_of::<FormData_pg_attribute>() == %zu);\n", sizeof(FormData_pg_attribute));
+  printf("assert!(core::mem::align_of::<FormData_pg_attribute>() == 2);\n");
+  printf("assert!(core::mem::size_of::<CompactAttribute>() == %zu);\n", sizeof(CompactAttribute));
+  OFFSET(TupleDescData, compact_attrs);
+  OFFSET(FormData_pg_attribute, attrelid);
+  OFFSET(FormData_pg_attribute, attname);
+  OFFSET(FormData_pg_attribute, atttypid);
+  OFFSET(FormData_pg_attribute, attlen);
+  OFFSET(FormData_pg_attribute, attnum);
+  OFFSET(FormData_pg_attribute, atttypmod);
+  OFFSET(FormData_pg_attribute, attndims);
+  OFFSET(FormData_pg_attribute, attbyval);
+  OFFSET(FormData_pg_attribute, attalign);
+  OFFSET(FormData_pg_attribute, attstorage);
+  OFFSET(FormData_pg_attribute, attcompression);
+  OFFSET(FormData_pg_attribute, attnotnull);
+  OFFSET(FormData_pg_attribute, atthasdef);
+  OFFSET(FormData_pg_attribute, atthasmissing);
+  OFFSET(FormData_pg_attribute, attidentity);
+  OFFSET(FormData_pg_attribute, attgenerated);
+  OFFSET(FormData_pg_attribute, attisdropped);
+  OFFSET(FormData_pg_attribute, attislocal);
+  OFFSET(FormData_pg_attribute, attisinvisible);
+  OFFSET(FormData_pg_attribute, attinhcount);
+  OFFSET(FormData_pg_attribute, attcollation);
+  printf("};\n");
+  return 0;
+}
+EOF
+  cc -I"$inc" compat/layout.c -o compat/layout
+  printf '\n' >> src/lib.rs
+  compat/layout >> src/lib.rs
+
+  # Patch only a build-local copy. The != operator implicitly borrows the
+  # packed OID, so take its value into an aligned temporary before comparing.
+  manifest="$(cargo metadata --offline --locked --format-version=1 --no-default-features --features pg19 |
+    python3 -c 'import json,sys; p,=[x for x in json.load(sys.stdin)["packages"] if x["name"]=="pgrx" and x["version"]=="0.20.1"];print(p["manifest_path"])')"
+  cp -a "$(dirname "$manifest")" compat/pgrx
+  grep -Fq 'if att.atttypid != array_of_composite_type_oid {' compat/pgrx/src/heap_tuple.rs
+  sed -i 's/if att.atttypid != array_of_composite_type_oid {/if { att.atttypid } != array_of_composite_type_oid {/' compat/pgrx/src/heap_tuple.rs
+  printf '\n[patch.crates-io]\npgrx = { path = "compat/pgrx" }\n' >> Cargo.toml
+  sed -i '/^name = "pgrx"$/,/^$/ { /^source = /d; /^checksum = /d; }' Cargo.lock
+}
+
+build_anon() {
+  local source="${WORK_DIR}/anon"
+  local package="${source}/target/release/anon-pg19${PGROOT}"
+  local extensions="${STAGE_DIR}${PGROOT}/share/postgresql/extension"
+  export PATH="${HOME}/.cargo/bin:${PATH}"
+  [[ "$(cargo pgrx --version)" == 'cargo-pgrx 0.20.1' ]] || \
+    fail 'cargo-pgrx 0.20.1 is required for anon'
+  (
+    cd "$source"
+    export PGRX_HOME="$source/pgrx-home" CARGO_TARGET_DIR="$source/target"
+    export CARGO_BUILD_JOBS="${IVORYSQL_CARGO_BUILD_JOBS:-${JOBS}}"
+    export CARGO_PROFILE_RELEASE_DEBUG=2 CARGO_PROFILE_RELEASE_STRIP=none
+    export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,--no-gc-sections"
+    cargo pgrx init --pg19="$PG_CONFIG" --no-run
+    cargo fetch --locked
+    prepare_anon_bindings
+    sha256sum Cargo.lock > Cargo.lock.sha256
+    cargo fetch --offline --locked
+    CARGO_NET_OFFLINE=true cargo pgrx package --no-default-features \
+      --features pg19 --pg-config "$PG_CONFIG"
+    sha256sum -c Cargo.lock.sha256
+  )
+  install -m 0755 "$package/lib/postgresql/anon.so" "$STAGE_DIR$PGROOT/lib/postgresql/"
+  install -m 0644 "$package/share/postgresql/extension/"anon{.control,*.sql} "$extensions/"
+  install -d "$extensions/anon"
+  install -m 0644 "$source"/data/*.csv "$source"/data/en_US/fake/*.csv "$extensions/anon/"
+  cp -a "$source"/data/{en_US,fr_FR} "$extensions/anon/"
+}
+
 verify_stage() {
   local extension_dir="${STAGE_DIR}${PGROOT}/share/postgresql/extension"
   local module_dir="${STAGE_DIR}${PGROOT}/lib/postgresql"
@@ -321,13 +365,21 @@ verify_stage() {
   diff -u "${expected_controls}" "${actual_controls}"
   diff -u "${expected_modules}" "${actual_modules}"
 
-  grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?2[.]8'?" \
+  local plpgsql_version ddlx_version
+  if [[ "$PG_MAJOR" == 18 ]]; then
+    plpgsql_version='2[.]8'
+    ddlx_version='0[.]31'
+  else
+    plpgsql_version='2[.]11'
+    ddlx_version='0[.]32'
+  fi
+  grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?${plpgsql_version}'?([[:space:]]|$)" \
     "${extension_dir}/plpgsql_check.control"
-  grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?0[.]31'?" \
+  grep -Eq "^default_version[[:space:]]*=[[:space:]]*'?${ddlx_version}'?([[:space:]]|$)" \
     "${extension_dir}/ddlx.control"
 
   while IFS= read -r module; do
-    if ldd "${module}" | grep -q 'not found'; then
+    if ldd "${module}" | grep 'not found' >/dev/null; then
       ldd "${module}" >&2
       fail "unresolved shared-library dependency in ${module}"
     fi
@@ -335,91 +387,47 @@ verify_stage() {
 
   find "${STAGE_DIR}" -type f -print0 | sort -z | \
     xargs -0 sha256sum | sed "s#  ${STAGE_DIR}/#  #" >"${PWD}/FILES.sha256"
-  printf '[ OK ] exact extension gap: 39 controls and 39 modules\n'
+  printf '[ OK ] verified extension controls and shared modules\n'
 }
 
 main() {
-  [[ -x "${PG_CONFIG}" ]] || fail "IvorySQL pg_config not found: ${PG_CONFIG}"
-  [[ "$("${PG_CONFIG}" --version)" == *'PostgreSQL 18.'* ]] || \
-    fail "expected PostgreSQL 18 pg_config: $("${PG_CONFIG}" --version)"
-  [[ -d "${SOURCE_DIR}" ]] || fail "source directory not found: ${SOURCE_DIR}"
-  [[ ! -e "${WORK_DIR}" && ! -e "${STAGE_DIR}" && ! -e "${LOG_DIR}" ]] || \
-    fail 'work, stage, or logs already exists; run debian/rules clean first'
-  mkdir -p "${WORK_DIR}" "${STAGE_DIR}" "${LOG_DIR}"
+  [[ "$PG_MAJOR" == 18 || "$PG_MAJOR" == 19 ]] || fail "unsupported prefix: $PGROOT"
+  [[ -x "$PG_CONFIG" ]] || fail "IvorySQL pg_config not found: $PG_CONFIG"
+  [[ "$("$PG_CONFIG" --version)" == *"PostgreSQL $PG_MAJOR."* ]] || \
+    fail "wrong server version: $("$PG_CONFIG" --version)"
+  [[ "$("$PG_CONFIG" --pkglibdir)" == "$PGROOT/lib/postgresql" ]] || fail 'wrong module path'
+  mkdir "$WORK_DIR" "$STAGE_DIR" "$LOG_DIR"
   sha256sum -c SOURCES.sha256
 
-  local archives=(
-    age-1.7.0-pg18.tar.gz
-    pgddl-0.31.tar.gz
-    pgsql-http-1.7.1.tar.gz
-    pgagent-4.2.3.tar.gz
-    pgaudit-18.0.tar.gz
-    pg_bigm-1.2-20250903.tar.gz
-    pg_cron-1.6.7.tar.gz
-    pg_curl-2.4.5.tar.gz
-    pg_hint_plan-REL18_1_8_0.tar.gz
-    ivy_jieba-d0ffac8.tar.gz
-    pg_partman-5.4.2.tar.gz
-    pgroonga-4.1.1.tar.gz
-    pgrouting-3.8.0.tar.gz
-    pg_show_plans-2.1.8.tar.gz
-    pg_stat_monitor-2.3.2.tar.gz
-    pg_textsearch-1.2.0.tar.gz
-    plpgsql_check-2.8.11.tar.gz
-    postgis-3.5.4.tar.gz
-    redis_fdw-20a4c07.tar.gz
-    system_stats-4.0.tar.gz
-    pgvector-1.0.0.tar.gz
-    wal2json-2.6.tar.gz
-    zhparser-2.3.tar.gz
-    pg_bulkload-VERSION3_1_23.tar.gz
-    pg_profile-4.11.tar.gz
-    pg_readonly-1.0.6.tar.gz
-    percona-pg_repack-1.5.3.tar.gz
-    pgnodemx-1.7.tar.gz
-    pgtt-4.5.tar.gz
-    percona-pgaudit18_set_user-4.2.0.tar.gz
-    pgvectorscale-0.9.1.tar.gz
-  )
-  local archive
-  for archive in "${archives[@]}"; do
-    extract_source "${archive}"
-  done
+  local project archive
+  while read -r project archive; do
+    mkdir "$WORK_DIR/$project"
+    tar -xzf "$SOURCE_DIR/$archive" --strip-components=1 -C "$WORK_DIR/$project"
+  done < projects.txt
 
-  patch -d "${WORK_DIR}/postgis-3.5.4" -p1 --fuzz=0 < "${PWD}/postgis-CVE-2026-144604.patch"
-  patch -d "${WORK_DIR}/postgis-3.5.4" -p1 --fuzz=0 < "${PWD}/postgis-CVE-2026-144605.patch"
+  patch -d "$WORK_DIR/postgis" -p1 --fuzz=0 < postgis-CVE-2026-144604.patch
+  patch -d "$WORK_DIR/postgis" -p1 --fuzz=0 < postgis-CVE-2026-144605.patch
+  if [[ $PG_MAJOR == 19 ]]; then
+    patch -d "$WORK_DIR/anon" -p1 --fuzz=0 < pg-anon-3.4.0-pgrx-0.20.1.patch
+    patch -d "$WORK_DIR/anon" -p1 --fuzz=0 < pg-anon-3.4.0-sql-order.patch
+    patch -d "$WORK_DIR/zhparser" -p1 --fuzz=0 < zhparser-2.3-pg19-lsyscache.patch
+    patch -d "$WORK_DIR/pg_curl" -p1 --fuzz=0 < pg_curl-2.5.0-minimal-reset.patch
+  fi
 
-  run_step pg_bulkload build_pg_bulkload
-  run_step pg_profile build_pg_profile
-  run_step pg_readonly build_pg_readonly
-  run_step pg_repack build_pg_repack
-  run_step pgnodemx build_pgnodemx
-  run_step pgtt build_pgtt
-  run_step set_user build_set_user
-  run_step postgis build_postgis
-  run_step pgrouting build_pgrouting
-  run_step pgroonga build_pgroonga
-  run_step age build_age
-  run_step ddlx build_ddlx
-  run_step http build_http
-  run_step pgagent build_pgagent
-  run_step pgaudit build_pgaudit
-  run_step pg_bigm build_pg_bigm
-  run_step pg_cron build_pg_cron
-  run_step pg_curl build_pg_curl
-  run_step pg_hint_plan build_pg_hint_plan
-  run_step pg_jieba build_pg_jieba
-  run_step pg_partman build_pg_partman
-  run_step pg_show_plans build_pg_show_plans
-  run_step pg_stat_monitor build_pg_stat_monitor
-  run_step pg_textsearch build_pg_textsearch
-  run_step plpgsql_check build_plpgsql_check
-  run_step redis_fdw build_redis_fdw
-  run_step system_stats build_system_stats
-  run_step vector build_vector
-  run_step wal2json build_wal2json
-  run_step zhparser build_zhparser
-  run_step vectorscale build_vectorscale
+  while read -r project archive; do
+    case "$project" in
+      anon|vectorscale) continue ;;  # Build Rust after the PGXS modules.
+      pgagent|pg_jieba|pgroonga|pgrouting|postgis|zhparser|pg_repack)
+        run_step "$project" "build_$project" ;;
+      vector) run_step vector build_pgxs "$WORK_DIR/vector" OPTFLAGS= ;;
+      *) run_step "$project" build_pgxs "$WORK_DIR/$project" ;;
+    esac
+  done < projects.txt
+  if [[ $PG_MAJOR == 18 ]]; then
+    run_step vectorscale build_vectorscale
+  else
+    run_step anon build_anon
+  fi
   verify_stage
 }
 
