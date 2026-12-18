@@ -18,10 +18,10 @@ setup:
 	OS_CODENAME=$$( (lsb_release -sc 2>/dev/null) || (. /etc/os-release 2>/dev/null; echo $${VERSION_CODENAME:-$${UBUNTU_CODENAME:-unknown}}) ); \
 	sed -i "1s/PGSTY)/PGSTY~$${OS_CODENAME})/" build/debian/changelog; \
 	if [ "$$OS_CODENAME" != "bookworm" ]; then \
-		sed -i 's/libgroonga\(-dev\|0\) (>= 16\.0\.5)/libgroonga\1 (>= 16.1.8)/g' build/debian/control.in; \
+		sed -i 's/libgroonga\(-dev\|0\) (>= 16\.0\.5)/libgroonga\1 (>= 16.2.0)/g' build/debian/control.in; \
 	fi; \
 	if [ "$$OS_CODENAME" = "resolute" ]; then \
-		sed -i 's/libgroonga0 (>= 16.1.8)/libgroonga0 (>= 16.1.8) | libgroonga0t64 (>= 16.1.8)/' build/debian/control.in; \
+		sed -i 's/libgroonga0 (>= 16.2.0)/libgroonga0 (>= 16.2.0) | libgroonga0t64 (>= 16.2.0)/' build/debian/control.in; \
 	fi
 
 # building deb
