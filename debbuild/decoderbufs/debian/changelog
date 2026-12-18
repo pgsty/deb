@@ -1,3 +1,9 @@
+decoderbufs (3.8.0-1PGSTY) unstable; urgency=medium
+
+  * Update to 3.8.0.Final with upstream PostgreSQL 19 support.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 19:00:00 +0800
+
 decoderbufs (3.7.1-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 3.7.1.
