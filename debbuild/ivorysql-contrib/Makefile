@@ -21,10 +21,10 @@ setup: check-src
 		OS_CODENAME=$${VERSION_CODENAME:-$${UBUNTU_CODENAME:-}}; \
 	fi; \
 	OS_CODENAME=$${OS_CODENAME:-unknown}; \
-	groonga_version=16.1.8; if [ "$$OS_CODENAME" = bookworm ]; then groonga_version=16.0.5; fi; \
+	groonga_version=16.2.0; if [ "$$OS_CODENAME" = bookworm ]; then groonga_version=16.0.5; fi; \
 	sed -i "s/@GROONGA_VERSION@/$$groonga_version/g" $(BUILD_DIR)/debian/control; \
 	if [ "$$OS_CODENAME" = resolute ]; then \
-		sed -i 's/libgroonga0 (>= 16.1.8)/libgroonga0 (>= 16.1.8) | libgroonga0t64 (>= 16.1.8)/' $(BUILD_DIR)/debian/control; \
+		sed -i 's/libgroonga0 (>= 16.2.0)/libgroonga0 (>= 16.2.0) | libgroonga0t64 (>= 16.2.0)/' $(BUILD_DIR)/debian/control; \
 	fi; \
 	perl -pi -e 'if ($$. == 1) { s/PGSTY\)/PGSTY~'"$${OS_CODENAME}"'\)/ }' $(BUILD_DIR)/debian/changelog
 
