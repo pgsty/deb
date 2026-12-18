@@ -2,7 +2,7 @@ Source: pg-vectorsearch
 Section: database
 Priority: optional
 Maintainer: Ruohang Feng <rh@vonng.com>
-Build-Depends: debhelper-compat (= 13), postgresql-common-dev, postgresql-server-dev-18, gcc (>= 11), make, meson (>= 0.61), ninja-build, python3, pkg-config, libopenblas-dev
+Build-Depends: debhelper-compat (= 13), postgresql-common-dev | postgresql-server-dev-all, postgresql-server-dev-PGVERSIONS, gcc (>= 11), make, meson (>= 0.61), ninja-build, python3, pkg-config, libopenblas-dev
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/timescale/pg_vectorsearch

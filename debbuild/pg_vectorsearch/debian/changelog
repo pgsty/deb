@@ -1,3 +1,9 @@
+pg-vectorsearch (0.3.0-1PGSTY) unstable; urgency=medium
+
+  * Update to 0.3.0 and drop the upstreamed Clang 15 atomic initialization fix.
+
+ -- Ruohang Feng <rh@vonng.com>  Fri, 18 Dec 2026 19:00:00 +0800
+
 pg-vectorsearch (0.2.0-1PGSTY) unstable; urgency=medium
 
   * Update to upstream 0.2.0 for PostgreSQL 18 and 19.
